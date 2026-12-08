@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pratika teknik deney</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#F3F4F7">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pratika">
+<style>
+/* VOICE: sakin, kesin bir çalışma aracı; mentorun dinleme masası.
+   IDEA: kenar notlu bir ses kaydı; zaman çizelgesi bir partisyon gibi işaretlenir.
+   PICTURE: oynatıcı ve işaretli zaman çizelgesi ilk ekranın kendisi.
+   COLOUR/TYPE: beyaz zemin, mürekkep, mentor için camgöbeği, aday için turuncu, odak için sarı; Manrope.
+   LAYOUT: üstte kayıt ve çizelge, yanında notlar; altında karar, odak ve form; ayrı sekmede gelişim izi. */
+:root{color-scheme:light dark;--bg:light-dark(#f7f7f4,#121413);--panel:light-dark(#ffffff,#1b1e1d);--ink:light-dark(#14181a,#eceeec);--mute:light-dark(#575e65,#a6ada9);--line:light-dark(#e1e2dd,#2f3432);--teal:light-dark(#0e6b63,#55c6b7);--tealbg:light-dark(#e2f0ee,#153935);--amber:light-dark(#9a4806,#f2a65e);--amberbg:light-dark(#fcefe0,#3a2a18);--focus:light-dark(#ffd84a,#c9a82a);--danger:light-dark(#a3261c,#ff8f84)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.15;text-wrap:balance}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.btn{min-height:44px;padding:9px 16px;border-radius:9px;border:1px solid var(--teal);background:var(--teal);color:light-dark(#fff,#0c1514);font-weight:700}
+.btn2{min-height:44px;padding:9px 16px;border-radius:9px;border:1px solid var(--line);background:var(--panel);font-weight:600}
+.btn2:hover{border-color:var(--teal)}
+.btn:disabled,.btn2:disabled{opacity:.5;cursor:not-allowed}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.mute{color:var(--mute);font-size:14px}
+input[type=text],input[type=date],select,textarea{width:100%;min-height:44px;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:var(--panel)}
+textarea{resize:vertical;min-height:84px}
+label{font-size:14px;font-weight:600;display:block;margin-bottom:5px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+
+</head>
+<body>
+
+<style>
+.top{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between;padding:16px max(4vw,16px);background:var(--panel);border-bottom:1px solid var(--line)}
+.brand{display:flex;gap:12px;align-items:center}
+.brand b{font-size:20px;letter-spacing:-.01em}
+.seg{display:flex;gap:4px;padding:4px;border-radius:11px;background:light-dark(#eef0ec,#262a28)}
+.seg button{min-height:40px;padding:6px 14px;border:0;border-radius:8px;background:transparent;font-weight:700;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--panel);color:var(--teal);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.privacy summary{cursor:pointer;display:inline}.privacy[open] summary .mute{display:none}
+.privacy{margin:0;padding:10px max(4vw,16px);font-size:14px;background:var(--tealbg);color:var(--ink);border-bottom:1px solid var(--line)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;padding:16px max(4vw,16px) 0}
+.tabs button{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-bottom:0;border-radius:10px 10px 0 0;background:transparent;font-weight:700}
+.tabs button[aria-selected=true]{background:var(--panel);color:var(--teal)}
+.wrap{padding:0 max(4vw,16px) 40px;max-width:1320px;margin:0 auto}
+</style>
+<style>
+.brand small.sub{display:block;font-size:13px;color:var(--mute);font-weight:500;margin-top:2px}
+.shell{display:grid;grid-template-columns:232px minmax(0,1fr);align-items:start}
+.side{position:sticky;top:0;align-self:start;min-height:calc(100vh - 120px);border-right:1px solid var(--line);background:var(--panel);padding:18px 12px;display:flex;flex-direction:column;gap:4px}
+.side .grp{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);padding:10px 12px 4px}
+.side button{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 12px;border:0;border-radius:10px;background:transparent;font-weight:600;text-align:left}
+.side button svg{flex:none;opacity:.8}
+.side button:hover{background:light-dark(#f0f2ef,#232725)}
+.side button[aria-current=page]{background:var(--tealbg);color:var(--teal)}
+.side .cnt{margin-left:auto;font-size:12px;font-weight:800;background:var(--amberbg);color:var(--amber);border-radius:20px;padding:1px 8px}
+.side .foot{margin-top:auto;padding:12px;font-size:12px;color:var(--mute)}
+@media(max-width:900px){.shell{grid-template-columns:minmax(0,1fr)}.side{position:static;min-height:0;flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px 10px}.side .grp,.side .foot{display:none}.side button{white-space:nowrap;flex:none}}
+.home{padding:24px max(3vw,16px) 56px;max-width:1180px}
+.hero{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center;justify-content:space-between;padding:24px;border-radius:18px;background:linear-gradient(120deg,var(--tealbg) 0%,var(--panel) 75%);border:1px solid var(--line)}
+.hero h1{font-size:clamp(24px,3vw,32px);letter-spacing:-.015em;margin:4px 0 6px}
+.hero p{margin:0}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
+@media(max-width:820px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;text-align:left;min-height:100px;display:flex;flex-direction:column;justify-content:space-between;border-top:4px solid var(--f,var(--line))}
+button.stat:hover{border-color:var(--teal)}
+.stat b{font-size:32px;font-variant-numeric:tabular-nums;line-height:1}
+.stat span{font-size:14px;font-weight:600;color:var(--mute)}
+.next{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;margin-top:16px;padding:16px 18px;border-radius:14px;border:1px solid var(--teal);background:var(--panel)}
+.next .k{font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--teal)}
+.lhead{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin:28px 0 4px}
+.lhead h2{font-size:20px}
+.fchips{display:flex;flex-wrap:wrap;gap:6px}
+.fchips button{min-height:36px;padding:4px 12px;border-radius:20px;border:1px solid var(--line);background:var(--panel);font-weight:600;font-size:14px}
+.fchips button[aria-pressed=true]{border-color:var(--teal);color:var(--teal);background:var(--tealbg)}
+.clist{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.crow{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.1fr) auto;gap:12px;align-items:center;padding:14px 16px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.crow.live{border-color:var(--teal);box-shadow:0 1px 0 var(--teal)}
+.crow.sample{opacity:.7}
+.crow .lbl{display:block;font-size:12px;color:var(--mute);font-weight:600;margin-bottom:3px}
+@media(max-width:820px){.crow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.crow .who{grid-column:1/-1}.crow .go{grid-column:1/-1}}
+.who{display:flex;gap:12px;align-items:center}
+.av{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:15px;color:#fff;background:var(--c,#0e6b63)}
+.st{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:13px;font-weight:700;background:var(--b);color:var(--f);white-space:nowrap}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:0 8px;border-radius:20px;border:1px solid var(--line);color:var(--mute);margin-left:6px;vertical-align:2px}
+.tag.live{border-color:var(--teal);color:var(--teal)}
+.scards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+@media(max-width:820px){.scards{grid-template-columns:minmax(0,1fr)}}
+.scard{text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px;min-height:170px}
+.scard:hover{border-color:var(--teal)}
+.scard h3{font-size:18px}
+.scard .st{align-self:flex-start}
+.scard .go2{margin-top:auto;font-weight:700;color:var(--teal)}
+.crumb{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:16px max(4vw,16px) 0}
+.crumb .back{min-height:40px;padding:6px 12px;border-radius:9px;border:1px solid var(--line);background:var(--panel);font-weight:700}
+</style>
+<div class="appbar" id="appBar" hidden><span id="appBarText"></span><button type="button" class="btn2" id="appBarBtn"></button><button type="button" class="btn2" id="appBarX" aria-label="Kapat">×</button></div>
+<header class="top">
+  <div class="brand">
+    <svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#E9E3F4"/><path d="M7 22 C 10 22, 11 15, 14 15 S 18 27, 21 27 S 25 13, 28 13 S 32 22, 34 22" fill="none" stroke="#72589F" stroke-width="2.4" stroke-linecap="round"/><circle cx="28" cy="13" r="3.2" fill="#E3BE74" stroke="#E9E3F4" stroke-width="1.2"/></svg>
+    <div><b>Pratika</b><small class="sub">Dinle. Yakala. Geliştir. <span class="ver">· Sandbox v0.6.0</span></small></div>
+  </div>
+  <div class="seg" role="group" aria-label="Görünüm">
+    <button type="button" data-view="mentor" aria-pressed="true">Mentor görünümü</button>
+    <button type="button" data-view="aday" aria-pressed="false">Aday görünümü</button>
+  </div>
+</header>
+<details class="privacy" id="privD"><summary><b>Kayıt bu cihazdan çıkmaz.</b> <span class="mute">Ayrıntı</span></summary> Seçtiğiniz dosya yalnızca bu cihazda oynatılır ve hiçbir yere yüklenmez. Uygulama kapanıp yeniden açıldığında kaldığınız yerden devam edebilmeniz için dosyanın bir kopyası, kayıt silinene ya da deney sıfırlanana kadar bu cihazda saklanır. Notlar da yalnızca bu cihazda saklanır. Bu bir teknik deneydir: gerçek giriş ve rol ayrımı yoktur, burada onaylanan form resmî ICF kanıtı değildir. Yalnızca kurgusal görüşme kayıtları kullanın. Kayıt açılmadan önce görüşme arkadaşının (koçinin) izni ve saklama süresi kaydedilir; kayıt istenince silinir, değerlendirme izi korunur.</details>
+<div id="saveWarn" style="padding:0 max(4vw,16px)"></div>
+<div class="shell"><nav class="side" id="side" aria-label="Menü"></nav><div class="main">
+<section class="home" id="home" hidden></section>
+<div id="work">
+<div class="crumb" id="crumb"></div>
+<nav class="tabs" role="tablist" aria-label="Görüşmeler">
+  <button type="button" role="tab" data-tab="g1" aria-selected="true">Görüşme 1</button>
+  <button type="button" role="tab" data-tab="g2" aria-selected="false">Görüşme 2</button>
+  <button type="button" role="tab" data-tab="iz" aria-selected="false">Gelişim izi</button>
+</nav>
+
+<style>
+.desk{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:18px;align-items:start;background:var(--panel);border:1px solid var(--line);border-radius:0 14px 14px 14px;padding:18px}
+@media(max-width:900px){.desk{grid-template-columns:minmax(0,1fr)}}
+.meta{display:grid;grid-template-columns:minmax(0,1.7fr) repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+@media(max-width:700px){.meta{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.drop{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:16px;border:2px dashed var(--line);border-radius:12px}
+.drop.empty{min-height:200px;justify-content:center;text-align:center;flex-direction:column}
+.drop input{position:absolute;width:1px;height:1px;opacity:0}
+.stage{margin-top:12px;border-radius:12px;background:#15191b;overflow:hidden}
+.stage video{display:block;width:100%;max-height:340px;background:#000}
+.stage .audioface{display:flex;align-items:center;justify-content:center;height:120px;color:#cfd6d3;font-size:14px;gap:10px}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px;color:#eef2f0}
+.ctrl button{min-height:44px;min-width:44px;border-radius:9px;border:1px solid #46596A;background:#2E3F49;color:#F3F1EC;font-weight:700;padding:6px 12px}
+.ctrl .clock{font-variant-numeric:tabular-nums;font-size:15px;margin-inline:6px;white-space:nowrap}
+.ctrl select{width:auto;min-height:44px;background:#2E3F49;color:#F3F1EC;border-color:#3a4245}
+.tl{position:relative;height:46px;margin:4px 12px 14px;cursor:pointer}
+.tl .rail{position:absolute;left:0;right:0;top:20px;height:6px;border-radius:3px;background:#3c4447}
+.tl .done{position:absolute;left:0;top:20px;height:6px;border-radius:3px;background:#7fd1c7}
+.mk{position:absolute;top:10px;width:18px;height:26px;margin-left:-9px;border:0;padding:0;background:transparent}
+.mk::before{content:"";position:absolute;left:4px;top:0;width:10px;height:26px;border-radius:5px;background:var(--c)}
+.mk.isfocus::after{content:"";position:absolute;left:0;top:-4px;width:18px;height:4px;border-radius:2px;background:var(--focus)}
+.add{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.kbd{font-size:13px;color:var(--mute)}
+.composer{margin-top:12px;padding:14px;border:1px solid var(--teal);border-radius:12px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px}
+.composer .time{display:flex;gap:6px;align-items:center;font-variant-numeric:tabular-nums;font-weight:700}
+.composer .time button{min-height:40px;min-width:44px;border-radius:8px;border:1px solid var(--line);background:var(--panel)}
+.composer .full{grid-column:1/-1}
+.kinds{display:flex;flex-wrap:wrap;gap:8px}
+.kinds label{display:flex;gap:8px;align-items:center;font-weight:600;padding:8px 12px;border:1px solid var(--line);border-radius:9px;margin:0;min-height:44px}
+.tsl{min-height:32px;padding:0 6px;margin:0 1px;border-radius:6px;border:1px solid var(--line);background:var(--panel);font-weight:700;font-variant-numeric:tabular-nums;color:var(--teal)}
+.consent{margin-bottom:12px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.consent label.chk{display:flex;gap:8px;align-items:flex-start;font-weight:500;margin:0 0 10px}
+.rounds{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.rounds details{border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.rounds summary{cursor:pointer;font-weight:700;min-height:32px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.focusbar{margin-bottom:12px;padding:10px 14px;border-radius:10px;background:light-dark(#fff6cf,#3a3313);border-left:6px solid var(--focus);font-size:15px}
+</style>
+<div class="wrap">
+<section class="desk" id="desk">
+  <div>
+    <div id="focusbar"></div>
+    <div class="meta" id="meta"></div>
+    <p class="mute typehint" id="typeHint"></p>
+    <div id="consent"></div>
+    <div class="drop empty" id="drop">
+      <div id="dropText"><b>Görüşme kaydını seçin</b><br><span class="mute">Ses (MP3, WAV, M4A) ya da video (MP4, WebM). Dosya bu cihazda kalır.</span></div>
+      <label class="btn" for="file" style="margin:0;display:inline-flex;align-items:center">Dosya seç</label>
+      <input type="file" id="file" accept="audio/*,video/*">
+    </div>
+    <div id="fileWarn"></div>
+    <div class="stage" id="stage" hidden>
+      <video id="vid" playsinline hidden></video>
+      <audio id="aud" hidden></audio>
+      <div class="audioface" id="audioface" hidden><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4M8 6v12M12 9v6M16 4v16M20 8v8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span id="fname"></span></div>
+      <div class="ctrl">
+        <button type="button" id="back" class="skip" aria-label="5 saniye geri"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 6.5 4.5 12 11 17.5zM19.5 6.5 13 12l6.5 5.5z" fill="currentColor"/></svg><small>5</small></button>
+        <button type="button" id="play" class="playb" aria-label="Oynat"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></button>
+        <button type="button" id="fwd" class="skip" aria-label="5 saniye ileri"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 6.5 19.5 12 13 17.5zM4.5 6.5 11 12l-6.5 5.5z" fill="currentColor"/></svg><small>5</small></button>
+        <span class="clock" id="clock">0:00 / 0:00</span>
+        <label for="rate" class="ratel">Hız</label>
+        <select id="rate"><option value="0.75">0,75×</option><option value="1" selected>1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option><option value="1.75">1,75×</option><option value="2">2×</option></select>
+      </div>
+      <div class="tl" id="tl" aria-label="Zaman çizelgesi; tıklayarak konuma gidin">
+        <div class="rail" id="rail"></div><div class="done" id="done"></div>
+        <div id="marks"></div>
+      </div>
+      <div class="tlx" id="tlx" aria-hidden="true"></div>
+      <div class="tlg" id="tlg"></div>
+    </div>
+    <div class="add">
+      <button type="button" class="btn" id="addBtn">Bu ana not ekle</button>
+      <button type="button" class="btn2" id="pocketBtn" disabled>Dinleme modu</button>
+      <span class="kbd" id="addHint"></span>
+    </div>
+    <form class="composer" id="composer" hidden>
+      <div class="full cq" id="cQueue" hidden><span id="cqInfo"></span><span class="cqBtns"><button type="button" class="btn2" id="cqPlay">▶ Bu anı dinle</button><button type="button" class="btn2" id="cqVoice" hidden>▶ Sesli not</button><button type="button" class="btn2" id="cqDrop">İşareti at</button></span></div>
+      <div class="time"><button type="button" id="tMinus" aria-label="Not zamanını 2 saniye geri al">−2</button><span id="tShow">0:00</span><button type="button" id="tPlus" aria-label="Not zamanını 2 saniye ileri al">+2</button></div>
+      <div><label for="cComp">Yetkinlik (ICF temel yetkinlikleri)</label><select id="cComp"></select></div>
+      <div class="full kinds" id="cKinds"></div>
+      <div class="full"><label for="cText" id="cTextLabel">Not</label><textarea id="cText" placeholder="Koçiyi değil, koçun davranışını anlatın."></textarea></div>
+      <div class="full" style="display:flex;gap:10px;flex-wrap:wrap"><button type="submit" class="btn" id="cSave">Notu kaydet</button><button type="button" class="btn2" id="cCancel">Vazgeç</button></div>
+    </form>
+  </div>
+  <aside id="notes" aria-live="polite"></aside>
+</section>
+
+<style>
+.below #formCard{grid-column:1/-1}
+.nf{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.nf button{min-height:36px;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-size:14px;font-weight:600}
+.nf button[aria-pressed=true]{border-color:var(--teal);color:var(--teal);background:var(--tealbg)}
+.acts{display:flex;flex-direction:column;gap:2px}
+.below{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-top:16px}
+.notehead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px}
+.nl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;max-height:620px;overflow:auto}
+.nl li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px;border:1px solid var(--line);border-radius:10px;border-left:5px solid var(--c)}
+.nl li.isfocus{box-shadow:inset 0 0 0 2px var(--focus)}
+.nl .ts{min-height:40px;min-width:58px;border-radius:8px;border:1px solid var(--line);background:var(--panel);font-weight:700;font-variant-numeric:tabular-nums}
+.nl .del,.nl .edit{min-height:36px;min-width:40px;border:0;background:transparent;color:var(--mute);font-size:18px}
+.chip{display:inline-block;font-size:13px;font-weight:700;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.cm{background:var(--tealbg);color:var(--teal)}.ca{background:var(--amberbg);color:var(--amber)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}
+.levels{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.levels label{display:flex;gap:8px;align-items:center;margin:0;padding:8px 12px;border:1px solid var(--line);border-radius:9px;min-height:44px;font-weight:600}
+.status{display:inline-block;margin-top:10px;font-weight:700}
+.stamp{margin-top:10px;padding:10px 12px;border-radius:9px;background:var(--tealbg);font-weight:600}
+.warn{margin-top:10px;padding:10px 12px;border-radius:9px;background:var(--amberbg)}
+.formtbl{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+.formtbl th,.formtbl td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:flex;gap:12px;align-items:center;padding:10px 14px;border-radius:12px;background:#2E3F49;color:#F3F1EC;box-shadow:0 6px 20px rgba(0,0,0,.25);z-index:5}
+.toast button{min-height:40px;border-radius:8px;border:1px solid #556;background:#2b3336;color:#fff;font-weight:700;padding:4px 12px}
+</style>
+<section class="below" id="below"></section>
+
+<style>
+.trace{background:var(--panel);border:1px solid var(--line);border-radius:0 14px 14px 14px;padding:20px}
+.flow{display:grid;grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr) 22px minmax(0,1fr) 22px minmax(0,1fr);gap:8px;align-items:stretch;margin:14px 0 22px}
+.flow .arrow{display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:22px}
+@media(max-width:1100px){.flow{grid-template-columns:minmax(0,1fr)}.flow .arrow{transform:rotate(90deg);height:24px}}
+.step{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--bg)}
+.step .n{font-size:13px;font-weight:700;color:var(--mute)}
+.big{font-size:20px;font-weight:700;margin:4px 0}
+.scroll{overflow-x:auto}
+table.cmp{border-collapse:collapse;width:100%;font-size:14px}
+table.cmp th,table.cmp td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+table.cmp th:first-child,table.cmp td:first-child{text-align:left;white-space:normal}
+table.cmp tr.isfocus td{background:light-dark(#fff6cf,#3a3313)}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:12px 0}
+</style>
+<section class="trace" id="trace" hidden></section>
+</div>
+</div></div></div>
+<div class="pocket" id="pocket" hidden role="dialog" aria-modal="true" aria-label="Dinleme modu">
+  <div class="pkTop"><div><b id="pkTitle"></b><div class="mute" id="pkSub"></div></div><button type="button" class="btn2" id="pkClose">Kapat</button></div>
+  <div class="pkTime"><span id="pkClock">0:00</span> <small id="pkDur">/ 0:00</small></div>
+  <div class="pkBar" id="pkBar"><div class="wvb" id="pkWB"></div><div class="wvp" id="pkDone"></div><div class="pkMarks" id="pkMarks"></div></div>
+  <div class="pkCtl"><button type="button" id="pkBack" class="skip" aria-label="10 saniye geri"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 6.5 4.5 12 11 17.5zM19.5 6.5 13 12l6.5 5.5z" fill="currentColor"/></svg><small>10</small></button><button type="button" id="pkPlay" class="playb" aria-label="Oynat"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></button><button type="button" id="pkFwd" class="skip" aria-label="10 saniye ileri"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 6.5 19.5 12 13 17.5zM4.5 6.5 11 12l-6.5 5.5z" fill="currentColor"/></svg><small>10</small></button><button type="button" id="pkRate" aria-label="Oynatma hızı">1×</button></div>
+  <button type="button" class="pkMark" id="pkMark"><span>İşaretle</span><small id="pkMarkHint"></small></button>
+  <button type="button" class="pkVoice" id="pkVoice">Basılı tut: sesli not</button>
+  <input type="file" id="pkCap" accept="audio/*" capture hidden>
+  <div class="mute pkMic" id="pkMic" aria-live="polite"></div>
+  <div class="pkRow"><label for="pkBackSel">İşaret şu kadar geriye düşsün</label><select id="pkBackSel"><option value="0">0 sn</option><option value="3">3 sn</option><option value="6">6 sn</option><option value="10">10 sn</option></select></div>
+  <div class="pkLast" id="pkLast" aria-live="polite"></div>
+  <details class="mute pkHelp"><summary>Nasıl kullanılır?</summary><p>Önce yakalayın, sonra sınıflandırın: işaretler notlar listesine düşer; yetkinliği ve notu sonra eklersiniz. Tarayıcı destekliyorsa kulaklığın ya da kilit ekranının "sonraki parça" tuşu da işaret bırakır. Sesli notlar yalnızca bu cihazda saklanır ve yedeğe girmez. Sesli not için düğmeyi basılı tutup konuşun, bırakınca kaydedilir; kısa dokunursanız kayıt, yeniden dokunana kadar sürer.</p></details>
+</div>
+<div class="toast" id="toast" hidden><span id="toastText"></span><button type="button" id="toastBtn">Geri al</button></div>
+
+<script>
+{
+const COMPS=['Etik uygulamaları gösterir','Koçluk zihniyetini somutlaştırır','Anlaşmaları oluşturur ve sürdürür','Güven ve emniyet ortamı geliştirir','Varlığını sürdürür','Aktif dinler','Farkındalık uyandırır','Danışanın gelişimini kolaylaştırır'];
+const METHODS={kayit:'Kayıttan gözlem (kayıt burada incelendi)',canli:'Canlı gözlem (mentor görüşmeye katıldı)',onceden:'Önceden yapılmış gözlem (kayıt daha önce dinlendi)'};
+const TYPES={egitim:'Eğitim içi uygulama',gozlem:'Gözlemlenen koçluk görüşmesi',mentor:'Resmî mentor koçluğu'};
+const LEVELS=['Belirgin ilerleme','Kısmi ilerleme','Değişim görülmedi','Yeterli gözlem oluşmadı'];
+const NOOBS='Yeterli gözlem oluşmadı',VER='Sandbox v0.6.0 · 08.12.2026';
+const RET={tamam:'Değerlendirme tamamlanınca silinecek',gun30:'En geç 30 gün içinde silinecek',egitim:'Eğitim programı süresince saklanacak'};
+const KEY='pratika-teknik-deney-v1';
+const blank=()=>({type:'egitim',coach:'',coachee:'',date:'',fileName:'',fileSig:'',fileHash:'',fileHashKind:'',dur:0,pos:0,notes:[],decision:'',general:'',obsMethod:'kayit',decisionDigest:'',focus:{comp:'',goal:'',version:1,history:[],evidence:null,evidenceGen:'',evidenceAt:''},focusObs:{level:'',text:'',comp:'',ver:0,goal:''},selfFocus:{level:'',text:'',comp:'',ver:0,goal:''},approval:null,approvalLog:[],consent:{status:'bekleniyor',ok:false,at:'',retention:'',by:'',hash:'',withdrawnAt:''},consentLog:[],corrections:[],rounds:[],recDeleted:null,active:0,time:{play:0,write:0,other:0,idle:0,aday:0,bg:0}});
+let S={view:'mentor',tab:'g1',screen:'home',sessions:{g1:blank(),g2:blank()}};
+try{const p=JSON.parse(localStorage.getItem(KEY)||'null');if(p&&p.sessions){S.view=p.view||'mentor';S.tab=p.tab||'g1';S.screen=p.screen==='aday'?'aday':'home';S.showSamples=p.showSamples!==false;S.pk=p.pk===true;['g1','g2'].forEach(k=>{const b=blank(),o=p.sessions[k]||{};const s=Object.assign(b,o);s.focus=Object.assign(blank().focus,o.focus);s.focusObs=Object.assign(blank().focusObs,o.focusObs);s.selfFocus=Object.assign(blank().selfFocus,o.selfFocus);s.time=Object.assign(blank().time,o.time);s.consent=Object.assign(blank().consent,o.consent);if(!s.consent.status)s.consent.status=s.consent.ok?(s.consent.withdrawnAt?'geri_cekildi':'gecerli'):'bekleniyor';s.consent.ok=s.consent.status==='gecerli';if(!Array.isArray(s.consentLog))s.consentLog=[];if(!Array.isArray(s.corrections))s.corrections=[];if(!Array.isArray(s.rounds))s.rounds=[];if(!s.recDeleted||typeof s.recDeleted!=='object')s.recDeleted=null;if(!Array.isArray(s.approvalLog))s.approvalLog=[];if(s.approval&&!s.approval.parts){s.approvalLog.push({by:s.approval.by,at:s.approval.at,digest:'-',endedAt:new Date().toLocaleString('tr-TR'),why:'eski sürümde verilen onay içerik özeti taşımıyor'});s.approval=null}S.sessions[k]=s})}}catch(e){}
+/* Gelişim izi tek bir koç adayına aittir: aday adı iki görüşmede ortaktır. */
+{const a=S.sessions.g1,b=S.sessions.g2,c=a.coach||b.coach;a.coach=b.coach=c}
+let focusEdit=false,pendingFile=null,editId=null,noteFilter='all';
+/* Odak sürümü: gözlem ve öz değerlendirme yetkinlik adına değil, sürüm numarasına ve o sürümün hedef metnine bağlanır. */
+function focusOfVer(v){const f=S.sessions.g1.focus;if(!v||v===f.version)return f;return f.history.find(x=>x.version===v)||f}
+/* Odağın dayandığı ilk görüşme kanıtı, odak bir gözleme bağlandığı anda dondurulur; sonradan değişen notlar geçmişi değiştirmez. */
+function captureEvidence(){const g1=S.sessions.g1,f=g1.focus;if(!f.comp)return;f.evidence=g1.notes.filter(n=>n.who==='mentor'&&n.comp===f.comp).sort((a,b)=>a.t-b.t).map(n=>({id:n.id,who:'mentor',t:n.t,kind:n.kind,text:n.text}));f.evidenceGen=g1.decision?g1.general:'';f.evidenceAt=new Date().toLocaleString('tr-TR')}
+function pinFocus(s,o){const f=S.sessions.g1.focus;if(s[o].comp||!f.comp)return;s[o].comp=f.comp;s[o].ver=f.version;s[o].goal=f.goal;if(!f.evidenceAt)captureEvidence()}
+const boundGoal=x=>x.comp?(x.goal||focusOfVer(x.ver).goal||''):S.sessions.g1.focus.goal;
+const sigOf=f=>[f.name,f.size,f.lastModified].join('|');
+const g2Started=()=>{const g=S.sessions.g2;return g.notes.length>0||!!g.focusObs.level||!!g.focusObs.text.trim()||!!g.selfFocus.level||!!g.selfFocus.text.trim()};
+const focusLocked=()=>g2Started()&&!focusEdit;
+function decideIssues(s){const r=[],cs=(s.consent||{}).status;if(cs!=='gecerli'&&cs!=='geri_cekildi')r.push('koçi onayı kaydedilmedi');else if(cs==='geri_cekildi'&&!s.decision)r.push('koçi onayı geri çekildi; değerlendirme tamamlanamaz');if(s.recDeleted){if(!s.decision)r.push('kayıt değerlendirme tamamlanmadan silindi; görüşme eksik olarak kapandı');if((s.obsMethod==='kayit'||!s.obsMethod)&&!(s.time.play>0))r.push('kayıt dinlenmeden silindi')}else if(s.obsMethod==='kayit'||!s.obsMethod){if(!s.fileName)r.push('kayıt açılmadı');else if(!(s.time.play>0))r.push('kayıt henüz oynatılmadı')}else if(!s.fileName)r.push('notların bağlanacağı kayıt açılmadı');if(!s.notes.some(n=>n.who==='mentor'&&!n.mark))r.push('en az bir mentor notu gerekli');{const um=s.notes.filter(n=>n.who==='mentor'&&n.mark).length;if(um)r.push(um+' işaret henüz sınıflandırılmadı')}if((s.general||'').trim().length<20)r.push('genel geri bildirim en az 20 karakter olmalı');
+  if(s===S.sessions.g2&&S.sessions.g1.focus.comp){const oc=s.focusObs.comp||S.sessions.g1.focus.comp;if(!s.focusObs.level)r.push('odak gözlemi düzeyi seçilmeli');else if(s.focusObs.level===NOOBS){if(!(s.focusObs.text||'').trim())r.push('gözlemin neden oluşmadığı açıklanmalı')}else if(!(s.focusObs.text||'').trim()&&!s.notes.some(n=>n.who==='mentor'&&n.comp===oc))r.push('odak yetkinliğinde bir mentor notu ya da odak gözlemi açıklaması gerekli')}
+  return r}
+function approveIssues(s){if(s.type==='egitim')return['eğitim içi uygulamada form onaylanmaz'];const r=decideIssues(s);if(!s.decision)r.push('önce değerlendirme kararı verilmeli');return r}
+const decLabel=s=>s.decision==='tamam'?'Tamamlandı':s.decision==='yeniden'?'Yeniden çalışma istendi':'Karar verilmedi';
+const nowStr=()=>new Date().toLocaleString('tr-TR');
+/* Geri bildirim metnindeki 4:25 ya da 1:04:25 biçimli zamanlar kayıtta o ana giden düğmelere dönüşür. */
+const recIdOf=s=>s.fileHash||s.fileSig||'';
+const cValid=s=>s.consent.status==='gecerli';
+const CST={bekleniyor:'Bekleniyor',gecerli:'Geçerli',geri_cekildi:'Geri çekildi'};
+let pendingConsent=null,pendingConsentCand=null;
+function linkT(text,live){if(live===false)return esc(text);return esc(text).replace(/(^|[^\d:])((?:\d{1,2}:)?\d{1,2}:[0-5]\d)(?![\d:])/g,(m,p,t)=>{const a=t.split(':').map(Number),sec=a.length===3?a[0]*3600+a[1]*60+a[2]:a[0]*60+a[1];return p+`<button type="button" class="tsl" data-seek="${sec}" aria-label="${t} konumuna git">${t}</button>`})}
+/* Her karar ayrı bir değerlendirme turu olarak saklanır; yeni geri bildirim eskisinin üzerine yazılmaz. */
+function addRound(s,decision){const notes=s.notes.filter(n=>n.who==='mentor'&&!n.mark).sort((a,b)=>a.t-b.t).map(n=>({t:n.t,comp:n.comp,kind:n.kind,text:n.text})),general=(s.general||'').trim(),rec=recIdOf(s),last=s.rounds[s.rounds.length-1];
+  /* Tur, kararla birlikte hangi kayda, hangi aday adına, hangi onayla ve hangi gözlem yöntemiyle verildiğini saklar. */
+  const k=s===S.sessions.g2?'g2':'g1',digest=decDigest(k)+'|'+s.type;
+  if(last&&last.decision===decision&&(last.digest?last.digest===digest:(last.general===general&&last.rec===rec&&JSON.stringify(last.notes)===JSON.stringify(notes))))return;
+  s.rounds.push({n:s.rounds.length+1,decision,general,notes,at:nowStr(),rec,digest,type:s.type,focusObs:k==='g2'?{comp:s.focusObs.comp,ver:s.focusObs.ver,level:s.focusObs.level,text:(s.focusObs.text||'').trim()}:null,recName:s.fileName,coach:s.coach,obsMethod:s.obsMethod||'kayit',consentAt:s.consent.at,focusVer:s===S.sessions.g2?(s.focusObs.ver||0):0})}
+/* Turdaki zamanlar yalnızca turun ait olduğu kayıt açıkken tıklanabilir. */
+const roundLive=(s,r)=>!!r.rec&&r.rec===recIdOf(s)&&!s.recDeleted;
+function roundNote(s,r){const a=[];if(!r.rec)a.push('Bu turun kayıt bilgisi yok; zamanlar açılmaz.');else if(r.rec!==recIdOf(s))a.push(`Bu tur başka bir kayda ait (${esc(r.recName||'adı yok')}); zamanlar o kayda göredir ve burada açılmaz.`);else if(s.recDeleted)a.push('Kayıt silindi; zamanlar açılmaz.');
+  if(typeof r.coach==='string'&&r.coach!==s.coach)a.push(r.coach?`Bu tur "${esc(r.coach)}" adına verildi.`:'Bu tur aday adı girilmeden verildi.');return a.length?`<p class="mute" style="margin:6px 0 0">${a.join(' ')}</p>`:''}
+const roundLabel=d=>d==='tamam'?'Tamamlandı':'Yeniden çalışma istendi';
+function roundsCard(s,cand){if(!s.rounds.length)return'';const list=[...s.rounds].reverse();
+  return `<div class="card" id="roundsCard"><h3>Değerlendirme geçmişi</h3><p class="mute" style="margin:6px 0 0">${cand?'Mentorun her turdaki geri bildirimi burada kalır; düzeltme yaparken önceki geri bildirimi okuyabilirsin.':'Her karar ayrı bir tur olarak saklanır; yeni geri bildirim öncekinin üzerine yazılmaz. Turun kaydı açıkken zamanlara basınca o ana gidilir.'}</p><ul class="rounds">${list.map((r,i)=>{const live=roundLive(s,r);return `<li><details${i===0?' open':''}><summary>Tur ${r.n} · ${esc(roundLabel(r.decision))} <span class="mute" style="font-weight:500">${esc(r.at)}</span></summary>${roundNote(s,r)}${r.general?`<p style="margin:6px 0">${linkT(r.general,live)}</p>`:''}${r.notes.length?`<p class="mute" style="margin:6px 0 0">O andaki mentor notları (${r.notes.length})</p><ul style="margin:4px 0 0;padding-left:18px">${r.notes.map(n=>`<li>${live?`<button type="button" class="tsl" data-seek="${n.t}">${fmt(n.t)}</button>`:`<b>${fmt(n.t)}</b>`} ${esc(n.comp)} · ${esc(n.kind==='guclu'?'Güçlü an':'Gelişim alanı')}: ${esc(n.text)}</li>`).join('')}</ul>`:''}</details></li>`}).join('')}</ul></div>`}
+function recCard(s){const m=S.view==='mentor',c=s.consent,done=s.decision==='tamam'&&(s.type==='egitim'||!!s.approval);
+  let h=`<div class="card" id="recCard"><h3>Kayıt ve saklama</h3>`;
+  const by=c.by?' · '+esc(c.by==='mentor'?'mentor':'aday')+' kaydetti':'';
+  if(c.status==='gecerli')h+=`<p style="margin:6px 0 0">Koçi onayı: <b>Geçerli</b> · ${esc(c.at)}${by}<br>Saklama: <b>${esc(RET[c.retention]||'-')}</b></p>`;
+  else if(c.status==='geri_cekildi')h+=`<p style="margin:6px 0 0">Koçi onayı: <b>Geri çekildi</b> · ${esc(c.withdrawnAt)}</p><p class="mute" style="margin:4px 0 0">Onay ${esc(c.at)} tarihinde verilmişti; geri çekilmeden önce yapılan değerlendirme o onaya dayanır. Kayda yeni erişim yok.</p>`;
+  else h+='<p class="mute" style="margin:6px 0 0">Koçi onayı bekleniyor. Kayıt açılmadan önce yukarıda kaydedilir.</p>';
+  if(s.consentLog.length)h+=`<p class="mute" style="margin:6px 0 0">Önceki onaylar: ${s.consentLog.map(x=>esc(x.at)+' → '+esc(x.endedAt)+' ('+esc(x.why)+')').join(' · ')}</p>`;
+  if(s.recDeleted){h+=`<div class="stamp">Kayıt silindi: ${esc(s.recDeleted.at)} · ${esc(s.recDeleted.why)}${s.recDeleted.hash?' · dosya özeti '+esc(s.recDeleted.hash.slice(0,12))+' korunuyor':''}</div>`;
+    h+=s.decision?'<p class="mute" style="margin:6px 0 0">Değerlendirme, kayıt silindiği andaki hâliyle salt okunur. Notlar, turlar, karar ve onay izi duruyor. Zorunlu bir düzeltme gerekirse geçmiş değiştirilmez; aşağıya gerekçeli düzeltme notu eklenir.</p>':'<div class="warn">Kayıt değerlendirme tamamlanmadan silindi; görüşme eksik olarak kapandı ve artık değerlendirilemez.</div>';
+    if(s.corrections.length)h+=`<p class="mute" style="margin:10px 0 4px">Düzeltme notları</p><ul style="margin:0;padding-left:18px">${s.corrections.map(x=>`<li>${esc(x.at)} · ${esc(x.text)}</li>`).join('')}</ul>`;
+    if(m&&s.decision)h+=`<label for="corrText" style="margin-top:10px">Gerekçeli düzeltme notu</label><textarea id="corrText" placeholder="Neyi neden düzeltiyorsunuz?"></textarea><button type="button" class="btn2" style="margin-top:8px" data-act="correct">Düzeltme notu ekle</button>`}
+  else if(s.fileName&&c.status==='gecerli'){if(c.retention==='tamam'&&done)h+='<div class="warn">Saklama tercihi gereği değerlendirme tamamlandı; kaydı şimdi silin.</div>';
+    h+=`<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">${m?'<button type="button" class="btn2" data-act="delrec">Kaydı şimdi sil</button>':''}<button type="button" class="btn2" data-act="withdraw">Koçi onayını geri çekti</button></div><details class="mute fine"><summary>Silme hakkında</summary><p>Silinen kayıt geri getirilemez. Değerlendirme tamamlandıysa salt okunur olarak kalır; tamamlanmadıysa görüşme eksik olarak kapanır.</p><p>Bu deney saklama tercihini kaydeder ama süreyi izlemez ve kaydı kendiliğinden silmez; süre takibi Academy sürümünde uygulanır. Silme, bu cihazda saklanan kopyayı da siler; telefonunuzdaki ya da bilgisayarınızdaki özgün dosyaya dokunmaz.</p></details>`}
+  return h+'<div id="recMsg"></div></div>'}
+function deleteRecord(k,why){const s=S.sessions[k];undo=null;mGen++;$('toast').hidden=true;pendingFile=null;pendingConsent=null;pendingConsentCand=null;if(urls[k]){try{URL.revokeObjectURL(urls[k])}catch(e){}urls[k]=null}kinds[k]='';ready[k]=false;
+  if(S.tab===k){['vid','aud'].forEach(id=>{const el=$(id);el.pause();el.removeAttribute('src');delete el.dataset.k;el.load()});$('stage').hidden=true}
+  dropVoices(s,true);closePocket();s.recDeleted={at:nowStr(),why,hash:s.fileHash||'',name:s.fileName,by:S.view==='mentor'?'mentor':'aday'};closeComposer();save();renderAll();mdelCk(k)}
+function renderConsent(){const s=cur(),c=s.consent;
+  if(s.recDeleted){$('consent').innerHTML=`<div class="consent"><b>Bu görüşmenin kaydı silindi</b> (${esc(s.recDeleted.at)}, ${esc(s.recDeleted.why)}).<br><span class="mute">${esc(s.recDeleted.name||'')}${s.recDeleted.hash?' · dosya özeti '+esc(s.recDeleted.hash.slice(0,12)):''} · ${s.decision?'değerlendirme salt okunur olarak korunuyor':'görüşme eksik olarak kapandı'}.</span>${s.recDeleted.copy==='silindi'?'<br><span class="mute">Bu cihazdaki kopya da silindi.</span>':s.recDeleted.copy?`<div class="warn" role="alert" style="margin-top:8px">Kaydın bu cihazdaki kopyası ${s.recDeleted.copy==='silinemedi'?'silinemedi':'için silme doğrulanamadı'}. Uygulama her açılışta yeniden dener. <button type="button" class="btn2" data-act="redelcopy" style="margin-left:6px">Şimdi yeniden dene</button></div>`:''}</div>`;return}
+  const pf=pendingConsent&&pendingConsent.k===S.tab?pendingConsent:null;
+  if(c.status==='gecerli'&&!pf){$('consent').innerHTML=`<p class="mute" style="margin:0 0 10px">Koçi onayı geçerli (${esc(c.at)}) · ${esc(RET[c.retention]||'')}${c.hash&&s.fileName?' · bu kayda bağlı':''}</p>`;return}
+  if(c.status==='geri_cekildi'){$('consent').innerHTML=`<div class="consent"><b>Koçi onayı geri çekildi</b> (${esc(c.withdrawnAt)}); kayıt açılamaz.</div>`;return}
+  $('consent').innerHTML=`<div class="consent"><b>${pf?'Yeni kayıt için koçi onayı':'Kaydı açmadan önce'}: koçi onayı ve saklama süresi</b><p class="mute" style="margin:4px 0 10px">Kayıt koçinin sesini içerir; onay yalnızca bu kayıt için geçerlidir.</p><details class="mute fine" style="margin:-4px 0 10px"><summary>Ayrıntı</summary><p>Kayıt görüşme arkadaşının sesini ya da görüntüsünü içerir. Onay, açılan kayda bağlanır; içeriği farklı başka bir kayıt için yeniden alınır. Onay ve saklama süresi form taslağında da görünür. Bu deneyde onayı kaydı açan kişi işaretler; Academy'de onay koçiden önceden alınır.</p></details>${pf?`<div class="warn" style="margin-bottom:10px">Seçtiğiniz dosya (${esc(pf.f.name)}) önceki onayın verildiği kayıttan farklı. Bu kayıt için onayı kaydettiğinizde dosya açılır. Vazgeçerseniz mevcut kayıt, onay ve değerlendirme değişmeden kalır.</div>`:''}<label class="chk"><input type="checkbox" id="cOk" style="margin-top:4px"> Koçi, bu kaydın mentor değerlendirmesinde kullanılmasına izin verdi.</label><label for="cRet">Kayıt ne zaman silinecek?</label><select id="cRet"><option value="">Seçin</option>${Object.entries(RET).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select><button type="button" class="btn" style="margin-top:10px" data-act="consent">Onayı kaydet</button>${pf?' <button type="button" class="btn2" style="margin-top:10px" data-act="consentCancel">Vazgeç</button>':''}<div id="consentMsg"></div></div>`}
+const h32=str=>{let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(16).padStart(8,'0')};
+/* Onaya esas içerik: parça parça özetlenir; hangi parçanın değiştiği böylece söylenebilir. */
+function parts(k){const s=S.sessions[k],f=S.sessions.g1.focus;const p={'görüşme türü':s.type,'görüşme bilgileri':[s.coach,s.coachee,s.date].join('|'),'kayıt':s.fileHash||s.fileSig,'mentor notları':JSON.stringify(s.notes.filter(n=>n.who==='mentor'&&!n.mark).map(n=>[n.t,n.comp,n.kind,n.text]).sort()),'genel geri bildirim':(s.general||'').trim(),'değerlendirme kararı':s.decision,'gözlem yöntemi':s.obsMethod||'kayit','koçi onayı':JSON.stringify([s.consent.at,s.consent.retention,s.consent.hash])};
+  if(k==='g2'){p['odak gözlemi']=JSON.stringify([s.focusObs.comp,s.focusObs.ver,s.focusObs.goal,s.focusObs.level,(s.focusObs.text||'').trim()]);p['adayın odağı']=JSON.stringify([f.version,f.comp,f.goal])}
+  const o={};Object.keys(p).forEach(x=>o[x]=h32(String(p[x])));return o}
+const digestOf=o=>h32(JSON.stringify(o));
+/* Karar, verildiği andaki değerlendirme içeriğine bağlıdır. */
+function decDigest(k){const s=S.sessions[k];return h32(JSON.stringify([(s.general||'').trim(),s.notes.filter(n=>n.who==='mentor'&&!n.mark).map(n=>[n.t,n.comp,n.kind,n.text]).sort(),s.fileHash||s.fileSig,s.obsMethod||'kayit',k==='g2'?[s.focusObs.comp,s.focusObs.ver,s.focusObs.level,(s.focusObs.text||'').trim()]:0]))}
+/* Bütünlük: koşulu bozulan karar geri alınır; onaylanan içeriğin herhangi bir parçası değişirse onay düşer ve geçmişe yazılır. */
+function integrity(){const msgs=[];['g1','g2'].forEach(k=>{const s=S.sessions[k],no=k==='g1'?1:2;
+  if(s.decision&&s.decisionDigest&&s.decisionDigest!==decDigest(k)){s.decision='';s.decisionDigest='';msgs.push(`Görüşme ${no}: değerlendirme içeriği değişti; kararı yeniden verin.${s.rounds.length?' Önceki geri bildirim değerlendirme geçmişinde duruyor.':''}`)}
+  if(s.decision&&decideIssues(s).length){s.decision='';s.decisionDigest='';msgs.push(`Görüşme ${no}: koşullar bozulduğu için değerlendirme kararı geri alındı.`)}
+  if(s.approval){const now=parts(k),was=s.approval.parts||{};const ch=Object.keys(now).filter(x=>now[x]!==was[x]);
+    if(ch.length||!s.decision||s.type==='egitim'){const why=ch.length?ch.join(', ')+' değişti':'değerlendirme kararı yok';s.approvalLog.push({by:s.approval.by,at:s.approval.at,digest:s.approval.digest,endedAt:nowStr(),why});s.approval=null;msgs.push(`Görüşme ${no}: form onayı düştü (${why}). Yeniden onay gerekir.`)}}});
+  return msgs}
+function sync(){const m=integrity();if(m.length)showToast(m[m.length-1],false);return m.length>0}
+let saveFailed=false;
+function renderSaveWarn(){$('saveWarn').innerHTML=saveFailed?'<div class="warn" role="alert"><b>Notlar bu tarayıcıya kaydedilemiyor.</b> Sayfa kapanırsa çalışmanız kaybolur. <button type="button" class="btn2" data-act="export" style="margin-left:8px">Yedek al</button><div id="saveMsg"></div></div>':''}
+const save=()=>{sync();let ok=true;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){ok=false}if(ok===saveFailed){saveFailed=!ok;renderSaveWarn()}return ok};
+async function hashFile(f){try{if(!(window.crypto&&crypto.subtle))throw 0;const LIM=64*1048576,P=8*1048576;let buf,kind;
+  if(f.size<=LIM){buf=await f.arrayBuffer();kind='tam içerik'}
+  else{const a=await f.slice(0,P).arrayBuffer(),b=await f.slice(f.size-P).arrayBuffer();const u=new Uint8Array(P*2+8);u.set(new Uint8Array(a),0);u.set(new Uint8Array(b),P);new DataView(u.buffer).setFloat64(P*2,f.size);buf=u.buffer;kind='baş ve son 8 MB ile boyut'}
+  const d=await crypto.subtle.digest('SHA-256',buf);return{hash:[...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,'0')).join(''),kind}}catch(e){return{hash:'',kind:''}}}
+const urls={g1:null,g2:null},kinds={g1:'',g2:''},ready={g1:false,g2:false},sizes={g1:0,g2:0};
+/* v0.6.0: kayıt değiştiğinde (yeni dosya, silme, sıfırlama, yedek yükleme) artar; geciken geri yükleme eski kaydı yeni çalışmaya bağlayamaz. */
+let mGen=0;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=t=>{t=Math.max(0,Math.floor(t||0));const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s).padStart(2,'0')};
+const mins=s=>s<60?(s+' sn'):(Math.round(s/60)+' dk');
+const cur=()=>S.sessions[S.tab];
+const isSession=()=>S.tab==='g1'||S.tab==='g2';
+const media=()=>kinds[S.tab]==='video'?$('vid'):$('aud');
+const focusComp=()=>S.sessions.g1.focus.comp;
+let lastAct=Date.now(),lastKey=0,compT=0,lastComp='',undo=null,toastTimer=0;
+
+function setPath(o,path,v){const k=path.split('.');let x=o;for(let i=0;i<k.length-1;i++)x=x[k[i]];x[k[k.length-1]]=v}
+
+function renderHead(){
+  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===S.view)));
+  document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===S.tab)));
+  $('desk').hidden=!isSession();$('below').hidden=!isSession();$('trace').hidden=isSession();
+  $('addBtn').textContent=S.view==='mentor'?'Bu ana mentor notu ekle':'Bu ana öz değerlendirme notu ekle';
+}
+function renderFocusbar(){
+  const f=S.sessions.g1.focus;if(S.tab!=='g2'){$('focusbar').innerHTML='';return}
+  /* İkinci görüşmedeki her bileşen aynı bağlı odaktan beslenir: mentor için gözlemin, aday için öz değerlendirmenin bağlandığı sürüm. */
+  const b=S.view==='mentor'?S.sessions.g2.focusObs:S.sessions.g2.selfFocus;
+  const comp=b.comp||f.comp,goal=boundGoal(b),ver=b.ver||f.version,moved=!!b.comp&&b.ver!==f.version;
+  $('focusbar').innerHTML=comp?`<div class="focusbar"><b>Bu görüşmede değerlendirilen odak (sürüm ${ver}):</b> ${esc(comp)}${goal?' · '+esc(goal):''}${moved?`<br><span class="mute">Aday sonraki görüşme için yeni bir hedef yazdı (sürüm ${f.version}): ${esc(f.comp||'yetkinlik henüz seçilmedi')}${f.goal?' · '+esc(f.goal):''}. Bu görüşme burada gösterilen sürüm ${ver} ile değerlendirilir.</span>`:''}</div>`:'';
+}
+function renderMeta(){
+  const s=cur(),ro=s.recDeleted?' disabled':'';
+  $('meta').innerHTML=`<div><label for="mType">Görüşme türü</label><select id="mType" data-meta="type"${ro}>${Object.entries(TYPES).map(([k,v])=>`<option value="${k}"${s.type===k?' selected':''}>${v}</option>`).join('')}</select></div>
+  <div><label for="mCoach">Koç adayı</label><input type="text" id="mCoach" data-meta="coach"${ro} value="${esc(s.coach)}" placeholder="Ad Soyad"></div>
+  <div><label for="mCoachee">Koçi</label><input type="text" id="mCoachee" data-meta="coachee"${ro} value="${esc(s.coachee)}" placeholder="Ad Soyad"></div>
+  <div><label for="mDate">Tarih</label><input type="date" id="mDate" data-meta="date"${ro} value="${esc(s.date)}"></div>`;
+}
+function loadMedia(){
+  const k=S.tab,v=$('vid'),a=$('aud');v.pause();a.pause();
+  if(!isSession())return;
+  const s=cur();
+  if(s.recDeleted||!cValid(s)){$('stage').hidden=true;$('drop').hidden=true;return}
+  $('drop').hidden=false;
+  if(!urls[k]){
+    $('stage').hidden=true;$('drop').classList.add('empty');
+    $('dropText').innerHTML=(s.fileName&&mRestoring)?`<b>Kayıt bu cihazdan açılıyor…</b>`:s.fileName?`<b>Bu görüşmenin kaydını yeniden seçin</b><br><span class="mute">Son açılan dosya: ${esc(s.fileName)}. Notlarınız duruyor; bu cihazda saklanmış bir kopyası bulunamadı.</span>`:`<b>Görüşme kaydını seçin</b><br><span class="mute">Ses (MP3, WAV, M4A) ya da video (MP4, WebM). Dosya bu cihazda kalır.</span>`;
+    return;
+  }
+  $('stage').hidden=false;$('drop').classList.remove('empty');
+  $('dropText').innerHTML=`<b>${esc(s.fileName)}</b>`;
+  const isV=kinds[k]==='video';v.hidden=!isV;$('audioface').hidden=isV;$('fname').textContent=s.fileName;
+  const el=isV?v:a;
+  if(el.dataset.k!==k||el.src!==urls[k]){el.dataset.k=k;el.src=urls[k];el.addEventListener('loadedmetadata',()=>{try{el.currentTime=Math.min(s.pos||0,el.duration||0)}catch(e){}},{once:true})}
+  el.playbackRate=Number($('rate').value);
+  tick();
+}
+function renderTimeline(){
+  const s=cur();if(!isSession())return;
+  const d=s.dur||0,f=focusComp();
+  drawWave();$('marks').innerHTML=d?s.notes.map(n=>`<button type="button" class="mk${n.mark?' raw':''}${S.tab==='g2'&&n.comp===(n.focusAt||f)?' isfocus':''}" style="left:${Math.min(100,n.t/d*100).toFixed(2)}%;--c:${n.who==='mentor'?'var(--teal)':'var(--amber)'}" data-seek="${n.t}" aria-label="${fmt(n.t)}: ${esc(n.who==='mentor'?'mentor':'aday')} notu, ${esc(n.comp)}"></button>`).join(''):'';
+  $('tlx').innerHTML=d?`<span>0:00</span><span>${fmt(d/2)}</span><span>${fmt(d)}</span>`:'';
+  const hasM=s.notes.some(n=>!n.mark&&n.who==='mentor'),hasA=s.notes.some(n=>!n.mark&&n.who!=='mentor'),hasR=s.notes.some(n=>n.mark);
+  $('tlg').innerHTML=d&&s.notes.length?`${hasM?'<span><i style="background:var(--teal)"></i>Mentor notu</span>':''}${hasA?'<span><i style="background:var(--amber)"></i>Aday notu</span>':''}${hasR?'<span><i class="raw"></i>Ham işaret</span>':''}`:'';
+}
+function renderNotes(){
+  if(!isSession())return;
+  const s=cur(),f=focusComp(),me=S.view==='mentor'?'mentor':'aday';
+  const isF=n=>S.tab==='g2'&&n.comp===(n.focusAt||f);
+  const list=[...s.notes].sort((a,b)=>a.t-b.t).filter(n=>noteFilter==='all'||(noteFilter==='odak'?isF(n):n.who===noteFilter));
+  const mc=s.notes.filter(n=>n.who==='mentor').length,ac=s.notes.length-mc;
+  const fb=(k,l)=>`<button type="button" data-nf="${k}" aria-pressed="${noteFilter===k}">${l}</button>`;
+  $('notes').innerHTML=`<div class="notehead"><h2>Notlar</h2><span class="mute">${mc} mentor · ${ac} aday</span></div>${(()=>{const q=s.notes.filter(n=>n.who===me&&n.mark).length;if(!q&&!(undo&&undo.queue))cqRun=null;return q&&!s.recDeleted?`<button type="button" class="btn qstart" data-queue="1">${q} işareti sınıflandır</button>`:''})()}
+  ${s.notes.length?`<div class="nf" role="group" aria-label="Not süzgeci">${fb('all','Tümü')}${fb('mentor','Mentor')}${fb('aday','Aday')}${S.tab==='g2'&&f?fb('odak','Odak'):''}</div>`:''}
+  ${list.length?`<ul class="nl">${list.map(n=>`<li class="${isF(n)?'isfocus':''}" style="--c:${n.who==='mentor'?'var(--teal)':'var(--amber)'}"><button type="button" class="ts" data-seek="${n.t}" aria-label="${fmt(n.t)} konumuna git">${fmt(n.t)}</button><div><div class="tags"><span class="chip ${n.who==='mentor'?'cm':'ca'}">${n.who==='mentor'?'Mentor':'Aday'}</span>${n.mark?'<span class="chip cmark">İşaret · sınıflandırılacak</span>':`<span class="chip" style="background:var(--bg)">${esc(n.comp)}</span><span class="chip" style="background:var(--bg)">${esc(kindLabel(n))}</span>`}${n.edited?'<span class="chip" style="background:var(--bg)">düzenlendi</span>':''}</div><div>${n.text?esc(n.text):(n.mark?'<span class="mute">Telefonda bırakılan işaret; not yazılmadı.</span>':'')}</div>${n.voice?(n.voice.deleted?'<div class="mute">Sesli not kayıtla birlikte silindi.</div>':n.voice.away?'<div class="mute">Sesli not bu cihazda yok (başka cihazda kaydedilmiş ya da kalıcı kaydedilememiş).</div>':`<button type="button" class="vplay" data-voice="${esc(n.id)}">▶ Sesli not${n.voice.dur?' · '+n.voice.dur+' sn':''}${n.voice.temp?' · kalıcı kaydedilemedi':''}</button>`):''}</div>${n.who===me?`<div class="acts"><button type="button" class="edit" data-edit="${esc(n.id)}" aria-label="${n.mark?'İşareti sınıflandır':'Notu düzenle'}">${n.mark?'Sınıflandır':'✎'}</button><button type="button" class="del" data-del="${esc(n.id)}" aria-label="Notu sil">×</button></div>`:'<span></span>'}</li>`).join('')}</ul>`:`<p class="mute">${s.notes.length?'Bu süzgeçte not yok.':S.view==='mentor'?'Henüz not yok. Önemli bir anda "Bu ana mentor notu ekle"ye basın.':'Henüz not yok. İyi giden ya da farklı yapabileceğiniz anları işaretleyin.'}</p>`}`;
+}
+function kindLabel(n){return n.kind==='guclu'?(n.who==='mentor'?'Güçlü an':'İyi giden an'):(n.who==='mentor'?'Gelişim alanı':'Farklı yapabileceğim an')}
+
+function renderBelow(){
+  if(!isSession())return;
+  sync();renderFocusbar();
+  const s=cur(),g1=S.sessions.g1,f=g1.focus,m=S.view==='mentor',ro=!!s.recDeleted;
+  const mc=s.notes.filter(n=>n.who==='mentor');
+  const decTxt=decLabel(s);
+  const obsComp=s.focusObs.comp||f.comp,obsGoal=boundGoal(s.focusObs);
+  let h='';
+  {const th=$('typeHint');if(th)th.textContent=s.type==='egitim'?'Eğitim içi uygulama kredensiyal kanıtı üretmez; geri bildirim ve odak izi için kullanılır.':s.type==='gozlem'?'Gözlemlenen koçluk görüşmesi: mentorun notları gözlem formu taslağına aktarılır, form mentor onaylayınca geçerli olur.':'Resmî mentor koçluğu: gözlem formu taslağı mentorun onayıyla geçerli olur. Bu deney ICF\'nin resmî formunun yerine geçmez.';}
+  if(m){
+    const iss=decideIssues(s);
+    h+=`<div class="card"><h3>Genel değerlendirme</h3><label for="bGen" style="margin-top:10px">Adaya genel geri bildirim</label><textarea id="bGen" data-field="general"${ro?' readonly':''} placeholder="Bu görüşmenin en güçlü yanı ve bir sonraki görüşmede üzerinde çalışılacak tek şey.">${esc(s.general)}</textarea>
+    <label for="bOm" style="margin-top:10px">Gözlem yöntemi</label><select id="bOm" data-field="obsMethod"${ro?' disabled':''}>${Object.entries(METHODS).map(([k,v])=>`<option value="${k}"${(s.obsMethod||'kayit')===k?' selected':''}>${v}</option>`).join('')}</select>${ro?`<p class="mute" style="margin:10px 0 0">${s.decision?'Kayıt silindi; değerlendirme salt okunur.':'Kayıt değerlendirme tamamlanmadan silindi; görüşme eksik olarak kapandı.'}</p><p class="mute" id="decWhy" style="margin:4px 0 0">${iss.length?esc(iss.join('; ')):''}</p>`:`<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn" data-act="decide" data-val="tamam" ${iss.length?'disabled':''}>Tamamlandı</button><button type="button" class="btn2" data-act="decide" data-val="yeniden" ${iss.length?'disabled':''}>Yeniden çalışma iste</button></div><p class="mute" id="decWhy" style="margin:8px 0 0">${iss.length?'Karar için: '+esc(iss.join('; ')):''}</p>`}<span class="status" id="decStatus">Karar: ${decTxt}</span></div>`;
+    h+=roundsCard(s,false);
+    if(S.tab==='g2'){
+      h+=obsComp?`<div class="card"><h3>Odak gözlemi</h3><p class="mute" style="margin:6px 0 0">Gözlemlenen odak: <b>${esc(obsComp)}</b> (sürüm ${s.focusObs.ver||f.version})${obsGoal?' · hedef: '+esc(obsGoal):''}</p>${s.focusObs.ver&&s.focusObs.ver!==f.version?`<div class="warn">Aday odağını sonradan değiştirdi (güncel: ${esc(f.comp||'yok')}, sürüm ${f.version}). Bu gözlem önceki odak sürümüne ve o sürümün hedefine bağlı kalır; yeniden yorumlanmaz.</div>`:''}${levelRadios('focusObs.level',s.focusObs.level,'fo',ro)}<label for="bFo">Bu görüşmede odakta ne gözlemledin? Gözlem oluşmadıysa nedenini yaz.</label><textarea id="bFo" data-field="focusObs.text"${ro?' readonly':''}>${esc(s.focusObs.text)}</textarea><p class="mute">Bu odaktaki mentor notu: ${mc.filter(n=>n.comp===obsComp).length}</p></div>`:`<div class="card"><h3>Odak gözlemi</h3><p class="mute">Görüşme 1'de henüz odak seçilmedi. Aday görünümünde Görüşme 1'e dönüp odak seçin.</p></div>`;
+    }else{
+      h+=`<div class="card"><h3>Adayın seçtiği odak</h3>${f.comp?`<p class="big">${esc(f.comp)}</p><p class="mute" style="margin:0">${esc(f.goal||'Hedef yazılmadı')} · sürüm ${f.version}</p>`:'<p class="mute">Aday henüz odak seçmedi. Odak aday görünümünde seçilir.</p>'}</div>`;
+    }
+    if(s.type!=='egitim')h+=formCard(s);
+    h+=recCard(s);
+  }else{
+    const lr=s.rounds[s.rounds.length-1];
+    h+=s.decision&&s.general?`<div class="card"><h3>${s.decision==='yeniden'?'Mentorun istediği düzeltme':'Mentorun değerlendirmesi'}</h3><span class="status">${decTxt}</span><p style="margin:8px 0 0">${linkT(s.general,!ro)}</p></div>`:lr?`<div class="card"><h3>${lr.decision==='yeniden'?'Mentorun istediği düzeltme':'Mentorun son değerlendirmesi'}</h3><span class="status">Tur ${lr.n} · ${esc(roundLabel(lr.decision))}</span><p style="margin:8px 0 0">${linkT(lr.general,roundLive(s,lr))}</p><p class="mute" style="margin:8px 0 0">${esc(lr.at)} tarihli geri bildirim. Mentor bu görüşmeyi yeniden değerlendiriyor; bu metin değerlendirme geçmişinde kalır.</p></div>`:`<div class="card"><h3>Mentorun değerlendirmesi</h3><span class="status">${decTxt}</span><p class="mute">Mentor henüz değerlendirmeyi tamamlamadı.</p></div>`;
+    h+=roundsCard(s,true);
+    if(S.tab==='g1'){
+      if(focusLocked()&&f.comp){
+        h+=`<div class="card"><h3>Bir sonraki görüşme için odağın</h3><p class="big">${esc(f.comp)}</p><p class="mute" style="margin:0">${esc(f.goal||'Hedef yazılmadı')} · sürüm ${f.version}</p><div class="warn">Görüşme 2'ye ilk not ya da değerlendirme eklendiği için odak kilitlendi. Değiştirirsen yeni bir sürüm açılır; Görüşme 2'deki gözlemler önceki odağa bağlı kalır.</div><button type="button" class="btn2" style="margin-top:10px" data-act="refocus">Odağı değiştir (yeni sürüm)</button></div>`;
+      }else{
+        if(g2Started()&&!f.comp)focusEdit=true;
+        h+=`<div class="card"><h3>Bir sonraki görüşme için odağın</h3>${f.version>1?`<p class="mute" style="margin:6px 0 0">Sürüm ${f.version}</p>`:''}<label for="bFc" style="margin-top:10px">Odak yetkinlik</label><select id="bFc" data-field="focus.comp"><option value="">Seçin</option>${COMPS.map(c=>`<option${f.comp===c?' selected':''}>${c}</option>`).join('')}</select><label for="bFg" style="margin-top:10px">Bir sonraki görüşmede neyi farklı yapacağım?</label><textarea id="bFg" data-field="focus.goal" placeholder="Örn. koçinin son cümlesini yorum katmadan geri vermek.">${esc(f.goal)}</textarea>${f.history.length?`<p class="mute">Önceki sürümler: ${f.history.map(x=>'s'+x.version+' '+esc(x.comp||'-')).join(' · ')}</p>`:''}</div>`;
+      }
+    }else{
+      const sc=s.selfFocus.comp||f.comp;
+      const sg=boundGoal(s.selfFocus);
+      h+=sc?`<div class="card"><h3>Odağına dair kendi değerlendirmen</h3><p class="mute" style="margin:6px 0 0">Odak: <b>${esc(sc)}</b> (sürüm ${s.selfFocus.ver||f.version})${sg?' · hedef: '+esc(sg):''}</p>${s.selfFocus.ver&&s.selfFocus.ver!==f.version?'<div class="warn">Bu değerlendirme önceki odak sürümüne bağlıdır.</div>':''}${levelRadios('selfFocus.level',s.selfFocus.level,'sf',ro)}<label for="bSf">Ne değişti, ne değişmedi?</label><textarea id="bSf" data-field="selfFocus.text"${ro?' readonly':''}>${esc(s.selfFocus.text)}</textarea></div>`:`<div class="card"><h3>Odak</h3><p class="mute">Görüşme 1 sekmesinde bir odak seçin.</p></div>`;
+    }
+  }
+  if(!m)h+=recCard(s);
+  $('below').innerHTML=h;
+}
+function levelRadios(field,val,id,ro){return `<div class="levels" role="radiogroup" aria-label="Düzey">${LEVELS.map((l,i)=>`<label><input type="radio" name="${id}" data-field="${field}" value="${l}"${val===l?' checked':''}${ro?' disabled':''}> ${l}</label>`).join('')}</div>`}
+function formCard(s){
+  const k=s===S.sessions.g2?'g2':'g1',mc=s.notes.filter(n=>n.who==='mentor'&&!n.mark),f=S.sessions.g1.focus;
+  const by={};mc.forEach(n=>(by[n.comp]=by[n.comp]||[]).push(n));
+  const rows=Object.keys(by).map(c=>`<tr><td><b>${esc(c)}</b></td><td>${by[c].sort((a,b)=>a.t-b.t).map(n=>`${fmt(n.t)} · ${esc(kindLabel(n))}: ${esc(n.text)}`).join('<br>')}</td></tr>`).join('');
+  const oc=s.focusObs.comp||f.comp;
+  const extra=`<tr><td><b>Genel geri bildirim</b></td><td>${s.general.trim()?esc(s.general):'<span class="mute">Yazılmadı</span>'}</td></tr><tr><td><b>Değerlendirme kararı</b></td><td>${esc(decLabel(s))}</td></tr><tr><td><b>Gözlem yöntemi</b></td><td>${esc(METHODS[s.obsMethod||'kayit'])}</td></tr><tr><td><b>Koçi onayı ve saklama</b></td><td>${s.consent.status==='gecerli'?'Geçerli · '+esc(s.consent.at)+' · '+esc(RET[s.consent.retention]||'-'):s.consent.status==='geri_cekildi'?'Geri çekildi · '+esc(s.consent.withdrawnAt)+' (onay '+esc(s.consent.at)+' tarihinde verilmişti) · '+esc(RET[s.consent.retention]||'-'):'<span class="mute">Bekleniyor</span>'}</td></tr>${s.corrections.length?`<tr><td><b>Düzeltme notları</b></td><td>${s.corrections.map(x=>esc(x.at)+' · '+esc(x.text)).join('<br>')}</td></tr>`:''}<tr><td><b>Değerlendirme turu</b></td><td>${s.rounds.length?s.rounds.length+' tur · son: '+esc(roundLabel(s.rounds[s.rounds.length-1].decision))+' ('+esc(s.rounds[s.rounds.length-1].at)+')':'<span class="mute">Henüz yok</span>'}</td></tr>${k==='g2'&&oc?`<tr><td><b>Odak gözlemi</b></td><td>${esc(oc)} (sürüm ${s.focusObs.ver||f.version}${boundGoal(s.focusObs)?', hedef: '+esc(boundGoal(s.focusObs)):''}): ${esc(s.focusObs.level||'düzey seçilmedi')}${s.focusObs.text?' · '+esc(s.focusObs.text):''}</td></tr>`:''}<tr><td><b>Kayıt</b></td><td>${s.fileName?esc(s.fileName)+(s.fileHash?' · dosya özeti '+esc(s.fileHash.slice(0,12))+' ('+esc(s.fileHashKind)+')':' · dosya özeti hesaplanamadı')+' · dinlenen süre '+mins(s.time.play)+(s.dur?' / kayıt '+mins(Math.round(s.dur)):'')+(s.recDeleted?' · kayıt silindi: '+esc(s.recDeleted.at)+' ('+esc(s.recDeleted.why)+'); dosya özeti korunuyor':''):'<span class="mute">Kayıt açılmadı</span>'}</td></tr>`;
+  const iss=approveIssues(s),ro=!!s.recDeleted;
+  const log=s.approvalLog.length?`<p class="mute" style="margin:12px 0 4px">Onay geçmişi</p><ul class="mute" style="margin:0;padding-left:18px">${s.approvalLog.map(a=>`<li>${esc(a.by)} · ${esc(a.at)} · içerik özeti ${esc(a.digest)} → ${esc(a.endedAt)} tarihinde düştü: ${esc(a.why)}</li>`).join('')}</ul>`:'';
+  return `<div class="card" id="formCard"><h3>Gözlem formu taslağı</h3><p class="mute" style="margin:6px 0 0">Mentorun notlarından, genel geri bildiriminden ve kararından hazırlanan taslak. ICF'nin resmî formunun yerine geçmez; resmî şablon akademiyle eşlenecek. Bu deneyde mentorun kimliği ve yeterliliği doğrulanmaz; ad yazmak resmî onay değildir.</p>
+  <table class="formtbl"><thead><tr><th>Alan</th><th>İçerik</th></tr></thead><tbody>${rows||'<tr><td><b>Yetkinlik gözlemleri</b></td><td><span class="mute">Henüz mentor notu yok</span></td></tr>'}${extra}</tbody></table>
+  ${s.approval?`<div class="stamp">Onaylandı: ${esc(s.approval.by)} · ${esc(s.approval.at)} · içerik özeti ${esc(s.approval.digest)}</div><p class="mute" style="margin:6px 0 0">Onay bu içeriğe bağlıdır; notlar, genel geri bildirim, karar, tür, kayıt ya da odak değişirse düşer.</p>${ro?'':'<button type="button" class="btn2" style="margin-top:8px" data-act="unapprove">Onayı geri al</button>'}`:ro?'<p class="mute" style="margin:12px 0 0">Kayıt silindiğinde form onaylanmamıştı; onay artık verilemez.</p>':`<label style="display:flex;gap:8px;align-items:flex-start;margin-top:12px;font-weight:500"><input type="checkbox" id="apChk" style="margin-top:4px"> Bu görüşmeyi gözlemledim ve taslağın içeriğini onaylıyorum.</label><label for="apName">Mentorun adı</label><input type="text" id="apName" placeholder="Ad Soyad"><button type="button" class="btn" style="margin-top:10px" data-act="approve" ${iss.length?'disabled':''}>Formu onayla</button><p class="mute" id="apWhy" style="margin:8px 0 0">${iss.length?'Onay için: '+esc(iss.join('; ')):''}</p><div id="apMsg"></div>`}${log}</div>`;
+}
+/* Yazarken kartları baştan çizmeden karar ve form durumunu günceller. */
+function refreshLive(){
+  if(!isSession())return;const s=cur(),iss=decideIssues(s);
+  document.querySelectorAll('[data-act=decide]').forEach(x=>x.disabled=!!iss.length);
+  const w=$('decWhy');if(w)w.textContent=iss.length?'Karar için: '+iss.join('; '):'';
+  const ds=$('decStatus');if(ds)ds.textContent='Karar: '+decLabel(s);
+  const fc=$('formCard');if(fc&&S.view==='mentor'&&s.type!=='egitim'){const c=$('apChk'),n=$('apName'),keep=c?[c.checked,n.value]:null;fc.outerHTML=formCard(s);if(keep&&$('apChk')){$('apChk').checked=keep[0];$('apName').value=keep[1]}}
+}
+function activeText(){const s=cur(),t=s.time;const mc=s.notes.filter(n=>n.who==='mentor').length;return `Aktif süre ${mins(s.active)}: dinleme ${mins(t.play)}${t.bg?' (bunun '+mins(t.bg)+' ekran kilitliyken ya da başka uygulamadayken)':''} · yazma ${mins(t.write)} · diğer işlem ${mins(t.other)} · bekleme ${mins(t.idle)} ve aday görünümü ${mins(t.aday)} (aktif süreye sayılmaz) · ${mc} mentor notu`}
+
+function renderTrace(){
+  if(isSession())return;
+  const g1=S.sessions.g1,g2=S.sessions.g2,f=g1.focus;
+  const bv=g2.focusObs.ver||g2.selfFocus.ver||f.version,bf=focusOfVer(bv),oc=g2.focusObs.comp||bf.comp,og=g2.focusObs.comp?boundGoal(g2.focusObs):bf.goal,moved=bv!==f.version;
+  const live=g1.notes.filter(n=>n.who==='mentor'&&n.comp===oc).sort((a,b)=>a.t-b.t),frozen=bf.evidenceAt&&Array.isArray(bf.evidence)?bf.evidence:null,ev=frozen||live;
+  const sig=a=>JSON.stringify(a.map(n=>[n.t,n.kind,n.text])),evChanged=!!frozen&&sig(frozen)!==sig(live),evGen=frozen?bf.evidenceGen:(g1.decision?g1.general:'');
+  const split=g2.focusObs.ver&&g2.selfFocus.ver&&g2.focusObs.ver!==g2.selfFocus.ver;
+  const g2f=g2.notes.filter(n=>n.who==='mentor'&&n.comp===oc&&(!n.focusVer||n.focusVer===bv)).sort((a,b)=>a.t-b.t);
+  const count=(s,c,k)=>s.notes.filter(n=>n.who==='mentor'&&n.comp===c&&n.kind===k).length;
+  const used=COMPS.filter(c=>g1.notes.some(n=>n.comp===c&&n.who==='mentor')||g2.notes.some(n=>n.comp===c&&n.who==='mentor'));
+  const lines=a=>a.map(n=>fmt(n.t)+' · '+esc(kindLabel(n))+': '+esc(n.text)).join('<br>');
+  $('trace').innerHTML=`<h2 style="font-size:24px">Gelişim izi</h2><p class="mute" style="margin:6px 0 0">Birinci görüşmede mentorun gözlemlediği davranış, adayın buna göre seçtiği odak, ikinci görüşmede mentorun bu odaktaki gözlemi ve adayın kendi değerlendirmesi.</p>
+  <div class="flow">
+    <div class="step"><div class="n">1 · Görüşme 1'de mentorun gözlemi${oc?' · '+esc(oc):''}</div>${!oc?'<p class="mute">Odak seçilince bu yetkinlikteki ilk görüşme notları burada görünür.</p>':ev.length?`<div>${lines(ev)}</div>`:'<p class="mute">Görüşme 1\'de bu yetkinlikte mentor notu yok; odağın dayandığı davranış kanıtı eksik.</p>'}${(evGen||'').trim()?`<p class="mute" style="margin:8px 0 0">Genel geri bildirim: ${esc(evGen)}</p>`:''}${frozen?`<p class="mute" style="margin:8px 0 0">Odak bir gözleme bağlandığı andaki hâli (${esc(bf.evidenceAt)}).${evChanged?' İlk görüşmenin notları sonradan değişti; burada odağın dayandığı hâli gösteriliyor.':''}</p>`:''}</div>
+    <div class="arrow" aria-hidden="true">→</div>
+    <div class="step"><div class="n">2 · Adayın seçtiği odak · sürüm ${bv}</div>${bf.comp?`<div class="big">${esc(bf.comp)}</div><div>${esc(og||'Hedef yazılmadı')}</div>`:'<p class="mute">Henüz odak seçilmedi.</p>'}${moved?`<p class="mute" style="margin:8px 0 0">Aday sonradan yeni bir odak yazdı (sürüm ${f.version}): ${esc(f.comp||'-')}${f.goal?' · '+esc(f.goal):''}. İkinci görüşmenin gözlemi burada gösterilen sürüm ${bv} ile bağlıdır.</p>`:''}</div>
+    <div class="arrow" aria-hidden="true">→</div>
+    <div class="step"><div class="n">3 · Görüşme 2'de mentorun gözlemi${g2.focusObs.comp?' · '+esc(g2.focusObs.comp)+' (s'+(g2.focusObs.ver||1)+')':''}</div>${g2.focusObs.level?`<div class="big">${esc(g2.focusObs.level)}</div>`:'<p class="mute">Mentor odak gözlemi girmedi.</p>'}${g2.focusObs.text?`<div>${esc(g2.focusObs.text)}</div>`:''}${g2f.length?`<p class="mute" style="margin:8px 0 0">${lines(g2f)}</p>`:''}</div>
+    <div class="arrow" aria-hidden="true">→</div>
+    <div class="step"><div class="n">4 · Adayın kendi değerlendirmesi</div>${g2.selfFocus.level?`<div class="big">${esc(g2.selfFocus.level)}</div>`:'<p class="mute">Aday değerlendirme girmedi.</p>'}${g2.selfFocus.text?`<div>${esc(g2.selfFocus.text)}</div>`:''}${split?`<div class="warn">Adayın değerlendirmesi sürüm ${g2.selfFocus.ver}, mentorun gözlemi sürüm ${g2.focusObs.ver} ile bağlı; ikisi aynı hedefi değerlendirmiyor.</div>`:''}</div>
+  </div>
+  <h3>Mentor notlarının yetkinliklere dağılımı</h3>
+  ${used.length?`<div class="scroll"><table class="cmp"><thead><tr><th>Yetkinlik</th><th>G1 güçlü</th><th>G1 gelişim</th><th>G2 güçlü</th><th>G2 gelişim</th></tr></thead><tbody>${used.map(c=>`<tr class="${c===oc?'isfocus':''}"><td>${esc(c)}${c===oc?' (odak)':''}</td><td>${count(g1,c,'guclu')}</td><td>${count(g1,c,'gelisim')}</td><td>${count(g2,c,'guclu')}</td><td>${count(g2,c,'gelisim')}</td></tr>`).join('')}</tbody></table></div><p class="mute" style="margin:8px 0 0">Not sayıları değerlendirmenin kapsamını gösterir; yetkinlik puanı ya da tek başına gelişim göstergesi değildir.</p>`:'<p class="mute">Henüz mentor notu yok.</p>'}
+  <h3 style="margin-top:22px">Deney ölçümleri</h3>
+  <div class="metrics">${['g1','g2'].map((k,i)=>{const s=S.sessions[k];const mc=s.notes.filter(n=>n.who==='mentor').length;return `<div class="step"><div class="n">Görüşme ${i+1} · ${esc(TYPES[s.type])}</div><div class="big">${mins(s.active)}</div><div class="mute">Mentor: dinleme ${mins(s.time.play)}${s.time.bg?' (bunun '+mins(s.time.bg)+' ekran kilitliyken ya da başka uygulamadayken)':''} · yazma ${mins(s.time.write)} · diğer işlem ${mins(s.time.other)}. Ayrıca bekleme ${mins(s.time.idle)} · aday görünümü ${mins(s.time.aday)}. ${mc} mentor notu · ${s.notes.length-mc} aday notu · karar: ${s.decision==='tamam'?'tamamlandı':s.decision==='yeniden'?'yeniden çalışma':'yok'} · ${s.rounds.length} tur · kayıt ${s.recDeleted?'silindi':s.fileName?'duruyor':'yok'}</div></div>`}).join('')}</div>
+  <p class="mute" style="margin:0 0 12px">Süreler yaklaşıktır: kayıt oynarken yazılan not dinlemeye sayılır, 15 saniyeden uzun hareketsizlik beklemeye geçer, aday görünümünde geçen süre mentor süresine eklenmez. Bugünkü yöntemle karşılaştırma için ayrıca kronometre tutun. Sürüm: ${VER}.</p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn" data-act="copy">Ölçüm özetini kopyala</button><button type="button" class="btn2" data-act="copyfull">Tam özeti kopyala</button><button type="button" class="btn2" data-act="export">Yedek al</button><label class="btn2" for="importFile" style="margin:0;display:inline-flex;align-items:center">Yedekten yükle</label><input type="file" id="importFile" accept="application/json,.json" style="position:absolute;width:1px;height:1px;opacity:0"><button type="button" class="btn2" data-act="reset">Tüm notları sıfırla</button></div>
+  <p class="mute" style="margin:10px 0 0">Ölçüm özeti yalnızca süreleri, sayıları, kararı ve düzeyleri içerir; ad ve not metni taşımaz. Tam özet ile yedek, aday adını, koçinin adını ve bütün not metinlerini içerir: yalnızca kurgusal kayıtlarda kullanın ve işiniz bitince silin.</p>
+  <div id="traceMsg"></div>`;
+}
+
+function summary(full){
+  const L=[];const f=S.sessions.g1.focus,g2=S.sessions.g2;
+  L.push((full?'PRATİKA TEKNİK DENEY ÖZETİ (TAM, not metinleriyle)':'PRATİKA TEKNİK DENEY ÖLÇÜM ÖZETİ (ad ve not metni içermez)')+' · '+VER,'');
+  ['g1','g2'].forEach((k,i)=>{const s=S.sessions[k],mc=s.notes.filter(n=>n.who==='mentor');
+    L.push(`GÖRÜŞME ${i+1} · ${TYPES[s.type]}`+(full?` · koç adayı: ${s.coach||'-'} · koçi: ${s.coachee||'-'} · tarih: ${s.date||'-'}`:''));
+    L.push(`Kayıt süresi: ${s.dur?mins(Math.round(s.dur)):'-'} · aktif süre: ${mins(s.active)} (dinleme ${mins(s.time.play)}, yazma ${mins(s.time.write)}, diğer işlem ${mins(s.time.other)}) · bekleme: ${mins(s.time.idle)} · aday görünümü: ${mins(s.time.aday)}`);
+    L.push(`Ham süreler (sn): dinleme ${s.time.play}, yazma ${s.time.write}, diğer ${s.time.other}, bekleme ${s.time.idle}, aday ${s.time.aday}, arka planda dinleme ${s.time.bg||0}, kayıt ${Math.round(s.dur||0)} · gözlem yöntemi: ${METHODS[s.obsMethod||'kayit']}`);
+    L.push(`Mentor notu: ${mc.length} (güçlü an ${mc.filter(n=>n.kind==='guclu').length}, gelişim alanı ${mc.length-mc.filter(n=>n.kind==='guclu').length}; ${new Set(mc.map(n=>n.comp)).size} yetkinlik) · aday notu: ${s.notes.length-mc.length} · genel geri bildirim: ${(s.general||'').trim().length} karakter · karar: ${decLabel(s)}`);
+    L.push(`Koçi onayı: ${(CST[s.consent.status]||'Bekleniyor').toLowerCase()}${s.consent.status!=='bekleniyor'?' · saklama: '+(RET[s.consent.retention]||'-'):''} · kayıt: ${s.recDeleted?'silindi ('+s.recDeleted.why+')':s.fileName?'duruyor':'açılmadı'} · değerlendirme turu: ${s.rounds.length}`);
+    if(s.type!=='egitim')L.push(`Form onayı: ${s.approval?'var'+(full?' ('+s.approval.by+' · '+s.approval.at+' · içerik özeti '+s.approval.digest+')':''):'yok'} · düşen onay sayısı: ${s.approvalLog.length}`);
+    if(full){s.rounds.forEach(r=>{L.push(`  Tur ${r.n} · ${roundLabel(r.decision)} · ${r.at} · kayıt: ${r.recName||'-'}${r.coach?' · aday: '+r.coach:''}: ${r.general}`);r.notes.forEach(n=>L.push(`    ${fmt(n.t)} ${n.comp} · ${n.kind==='guclu'?'Güçlü an':'Gelişim alanı'}: ${n.text}`))});s.corrections.forEach(x=>L.push(`  Düzeltme notu · ${x.at}: ${x.text}`));if(s.general)L.push('Genel geri bildirim: '+s.general);[...s.notes].sort((a,b)=>a.t-b.t).forEach(n=>L.push(`  ${fmt(n.t)} [${n.who==='mentor'?'Mentor':'Aday'}] ${n.comp} · ${kindLabel(n)}: ${n.text}`))}
+    L.push('')});
+  L.push('GELİŞİM İZİ',`Odak (sürüm ${f.version}): ${f.comp||'-'}`+(full?` · hedef: ${f.goal||'-'}`:''),`Mentorun G2 gözlemi (${g2.focusObs.comp||'-'}): ${g2.focusObs.level||'-'}`+(full?' '+(g2.focusObs.text||''):''),`Adayın değerlendirmesi: ${g2.selfFocus.level||'-'}`+(full?' '+(g2.selfFocus.text||''):''));
+  return L.join('\n');
+}
+function clearMedia(){mGen++;['g1','g2'].forEach(k=>{if(urls[k]){try{URL.revokeObjectURL(urls[k])}catch(e){}urls[k]=null}kinds[k]='';ready[k]=false});['vid','aud'].forEach(id=>{const el=$(id);el.pause();el.removeAttribute('src');delete el.dataset.k;el.load()});$('stage').hidden=true;$('fname').textContent='';pendingFile=null;$('fileWarn').innerHTML=''}
+function exportData(target){if(['g1','g2'].some(k=>S.sessions[k].notes.some(n=>n.voice&&!n.voice.deleted)))showToast('Bu yedek işaretleri ve yazılı notları içerir; sesli notların ses dosyalarını içermez.',false);const t=JSON.stringify({app:'pratika-teknik-deney',version:VER,exportedAt:new Date().toISOString(),state:S},null,1);
+  const box=m=>{target.innerHTML=`<div class="warn">${m} Yedek, not metinlerini içerir; işiniz bitince silin.</div><textarea readonly style="min-height:180px;margin-top:8px" aria-label="Yedek metni">${esc(t)}</textarea>`};
+  /* Paylaşılan sayfada tarayıcı indirmeye izin vermez; orada metin gösterilir ve panoya kopyalanır. */
+  if(location.protocol==='file:'){try{const u=URL.createObjectURL(new Blob([t],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='pratika-teknik-deney-yedek.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);target.innerHTML='<div class="stamp">Yedek indirildi. Dosya not metinlerini içerir; işiniz bitince silin.</div>';return}catch(e){}}
+  const manual='Yedek metni aşağıda: tümünü seçip kopyalayın ve .json uzantılı bir metin dosyasına kaydedin.';
+  try{navigator.clipboard.writeText(t).then(()=>box('Yedek metni panoya kopyalandı: .json uzantılı bir metin dosyasına yapıştırıp kaydedin.')).catch(()=>box(manual))}catch(e){box(manual)}}
+
+function syncAdd(){const ok=isSession()&&!!urls[S.tab]&&ready[S.tab];$('addBtn').disabled=!ok;$('pocketBtn').disabled=!ok||!!cur().recDeleted;if(!ok&&typeof closePocket==='function')closePocket();$('addHint').textContent=ok?(matchMedia('(hover: none)').matches?'':'Kısayollar: N not, boşluk oynat/durdur, J / L 5 sn geri / ileri, Ctrl+Enter kaydet'):isSession()&&cur().recDeleted?'Kayıt silindi; yeni not eklenemez, değerlendirme izi korunuyor.':isSession()&&!cValid(cur())?'Not eklemek için önce koçi onayını kaydedip kaydı açın.':(isSession()&&urls[S.tab]?'Kayıt henüz çözümlenmedi ya da oynatılamıyor; not eklenemez.':'Not eklemek için önce bu görüşmenin kaydını açın; zaman damgası kayıttaki gerçek bir ana bağlanır.');if(!ok)closeComposer()}
+/* Ana ekran: mentor için aday listesi ve bekleyen işler, aday için kendi görüşmeleri. Deneyde yalnızca deneme adayı gerçektir; örnek satırlar listenin nasıl görüneceğini gösterir. */
+let homeFilter='all';
+if(window.innerWidth<700){const d=document.getElementById('privD');if(d)d.open=false}
+const STC={'Tamamlandı':['light-dark(#e5f4e4,#1d3a22)','light-dark(#256b2b,#8fd69a)'],'Tamamlandı · kayıt silindi':['light-dark(#e5f4e4,#1d3a22)','light-dark(#256b2b,#8fd69a)'],'Değerlendirme bekliyor':['var(--amberbg)','var(--amber)'],'Yeniden çalışmada':['light-dark(#fbebeb,#3a1d1b)','var(--danger)'],'Form onayı bekliyor':['var(--tealbg)','var(--teal)']};
+const stChip=t=>{const c=STC[t]||['light-dark(#f0efec,#2a2d2c)','var(--mute)'];return `<span class="st" style="--b:${c[0]};--f:${c[1]}">${esc(t)}</span>`};
+function sStat(k){const s=S.sessions[k];if(s.recDeleted)return s.decision==='tamam'&&(s.type==='egitim'||!!s.approval)?'Tamamlandı · kayıt silindi':'Eksik kapandı';
+  if(!s.fileName){if(k==='g2'&&s.consent.status!=='gecerli'&&!S.sessions.g1.decision)return'Henüz başlamadı';return s.consent.status==='gecerli'?'Kayıt bekleniyor':'Koçi onayı bekliyor'}
+  if(!s.decision)return'Değerlendirme bekliyor';if(s.decision==='yeniden')return'Yeniden çalışmada';if(s.type!=='egitim'&&!s.approval)return'Form onayı bekliyor';return'Tamamlandı'}
+const candName=()=>(S.sessions.g1.coach||'').trim()||'Deneme adayı';
+const initials=n=>n.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toLocaleUpperCase('tr-TR')||'?';
+const SAMPLES=[{n:'Deniz K.',p:'ACC · Level 1',g1:'Tamamlandı',g2:'Değerlendirme bekliyor',f:'Odak: Güçlü sorular sorar',c:'#7a4fbf'},
+  {n:'Mert A.',p:'ACC · Level 1',g1:'Yeniden çalışmada',g2:'Henüz başlamadı',f:'Odak seçilmedi',c:'#b8562a'},
+  {n:'Nil S.',p:'PCC · Level 2',g1:'Tamamlandı',g2:'Tamamlandı',f:'Odak: Aktif dinler · belirgin ilerleme',c:'#2f6fb3'},
+  {n:'Can E.',p:'ACC · Level 1',g1:'Koçi onayı bekliyor',g2:'Henüz başlamadı',f:'Henüz yok',c:'#5f7d2c'}];
+const GRP={pending:['Değerlendirme bekliyor','Form onayı bekliyor'],redo:['Yeniden çalışmada'],done:['Tamamlandı','Tamamlandı · kayıt silindi'],consent:['Koçi onayı bekliyor']};
+function liveRow(){const f=S.sessions.g1.focus,o=S.sessions.g2.focusObs;return{n:candName(),p:'Deneme dönemi',g1:sStat('g1'),g2:sStat('g2'),f:f.comp?('Odak: '+f.comp+(o.level?' · '+o.level.toLocaleLowerCase('tr-TR'):'')):'Odak seçilmedi',c:'#0e6b63',live:true}}
+/* Sıradaki iş bir karar tablosuyla seçilir: önce mentorun yapabileceği işler, sonra adayda bekleyenler, en son kapanmış durumlar. */
+function nextJob(){const n=candName(),st={g1:sStat('g1'),g2:sStat('g2')},no=k=>k==='g1'?1:2,ks=['g1','g2'],done=x=>x.startsWith('Tamamlandı'),find=a=>ks.find(k=>a.includes(st[k]));
+  let k=find(['Değerlendirme bekliyor']);if(k)return{t:`${n} · Görüşme ${no(k)} değerlendirme bekliyor`,d:'Kaydı dinleyip dakikaya bağlı notlarınızı bırakın, sonra kararı verin.',k,b:'Değerlendirmeye başla'};
+  k=find(['Form onayı bekliyor']);if(k)return{t:`${n} · Görüşme ${no(k)} formu onay bekliyor`,d:'Karar verildi; gözlem formu taslağını gözden geçirip onaylayın.',k,b:'Formu aç'};
+  k=find(['Koçi onayı bekliyor','Kayıt bekleniyor']);if(k)return{t:`${n} · Görüşme ${no(k)} kaydı henüz açılmadı`,d:'Deneyde kaydı siz açarsınız: önce koçi onayını kaydedin, sonra dosyayı seçin.',k,b:'Kaydı aç'};
+  k=find(['Yeniden çalışmada']);if(k)return{t:`${n} · Görüşme ${no(k)} adayda, yeniden çalışmada`,d:'Aday düzeltmeyi gönderince değerlendirme yeniden size düşer.',k,b:'Görüşmeyi aç'};
+  if(done(st.g1)&&st.g2==='Henüz başlamadı')return{t:`${n} · Görüşme 2 henüz başlamadı`,d:S.sessions.g1.focus.comp?'Aday odağını seçti; ikinci görüşmenin kaydı bekleniyor.':'Adayın Görüşme 1\'den bir odak seçmesi bekleniyor.',k:'g2',b:'Görüşme 2\'yi aç'};
+  k=find(['Eksik kapandı']);if(k)return{t:`${n} · Görüşme ${no(k)} eksik kapandı`,d:'Kayıt değerlendirme tamamlanmadan silindi; bu görüşme için yeni bir görüşme gerekir.',k,b:'Görüşmeyi aç'};
+  if(done(st.g1)&&done(st.g2))return{t:`${n} · iki görüşme tamamlandı`,d:'Geri bildirimden hedefe, hedeften sonraki gözleme giden gelişim izine bakın.',k:'iz',b:'Gelişim izini aç'};
+  return{t:`${n} · görüşmeler`,d:'Görüşmelerin durumunu açıp kontrol edin.',k:'g1',b:'Görüşmeyi aç'}}
+const nextTab=()=>nextJob().k;
+const IC={home:'<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>',people:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5 6-5s5.4 1.6 6 5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2c2.6.2 4.4 1.8 5 4.8"/>',inbox:'<path d="M4 13l2.5-8h11L20 13v6H4z"/><path d="M4 13h5l1 2h4l1-2h5"/>',trace:'<path d="M4 18l5-6 4 3 7-9"/><circle cx="20" cy="6" r="1.5"/>',data:'<ellipse cx="12" cy="6" rx="7" ry="2.6"/><path d="M5 6v6c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6V6M5 12v6c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6v-6"/>'};
+const ic=n=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
+function allRows(){return S.showSamples===false?[liveRow()]:[liveRow(),...SAMPLES]}
+function renderSide(){const m=S.view==='mentor',home=S.screen==='home';
+  const pend=allRows().reduce((a,r)=>a+[r.g1,r.g2].filter(x=>GRP.pending.includes(x)).length,0);
+  const it=(nav,icon,label,cur,extra='')=>`<button type="button" data-nav="${nav}"${cur?' aria-current="page"':''}>${ic(icon)}<span>${label}</span>${extra}</button>`;
+  $('side').innerHTML=m?`<div class="grp">Mentor</div>${it('home','home','Ana sayfa',home&&homeFilter==='all')}${it('list','people','Adaylar',!home&&S.tab!=='iz')}${it('pending','inbox','Bekleyenler',home&&homeFilter==='pending',pend?`<span class="cnt">${pend}</span>`:'')}${it('trace','trace','Gelişim izi',!home&&S.tab==='iz')}${it('data','data','Ölçüm ve yedek',false)}<div class="foot">${esc(VER)}<br>Gerçek giriş ve rol ayrımı yoktur.</div>`
+    :`<div class="grp">Aday</div>${it('home','home','Ana sayfa',home)}${it('g1','people','Görüşme 1',!home&&S.tab==='g1')}${it('g2','people','Görüşme 2',!home&&S.tab==='g2')}${it('trace','trace','Gelişim izim',!home&&S.tab==='iz')}<div class="foot">${esc(VER)}</div>`}
+/* v0.6.0: telefonda ana sayfanın başında "kaldığınız yerden devam edin" kartı: yarım kalan dinleme ve sınıflandırılmamış işaretler. */
+const myMarkCount=s=>s.notes.filter(n=>n.who==='mentor'&&n.mark).length;
+function resumeKey(){let best=null;for(const k of ['g1','g2']){const s=S.sessions[k];if(!s.fileName||s.recDeleted||s.decision||!cValid(s))continue;if((s.pos||0)<2&&!myMarkCount(s))continue;if(!best||(s.pos||0)>0)best=k}return best}
+function resumeCard(k){const s=S.sessions[k],d=s.dur||0,p=Math.min(s.pos||0,d||s.pos||0),mk=myMarkCount(s),here=!!urls[k]||mRestoring;
+  return `<div class="resume"><div class="k">Kaldığınız yerden devam edin</div><div class="rtop"><b>Görüşme ${k==='g1'?1:2}</b><span class="mute">${esc(candName())}${d?' · '+Math.max(1,Math.round(d/60))+' dakika':''}</span></div>
+  <div class="rbar" role="progressbar" aria-label="Dinlenen kısım" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${d?Math.round(p/d*100):0}"><i style="width:${d?(p/d*100).toFixed(1):0}%"></i></div>
+  <div class="rmeta"><span>${fmt(p)}${d?' / '+fmt(d):''}</span><span>${mk} işaret</span></div>
+  <div class="racts"><button type="button" class="btn" data-resume="${k}">Dinlemeye devam et</button>${mk?`<button type="button" class="btn2" data-review="${k}">${mk} işareti incele</button>`:''}</div>${here?'':'<p class="mute rnote">Kaydın kopyası bu cihazda yok; açınca dosyayı yeniden seçmeniz istenir.</p>'}</div>`}
+function whenReady(k,fn){let n=0;const t=()=>{if(S.tab!==k||!isSession())return;if(ready[k]){fn();return}if(++n<50)setTimeout(t,100)};t()}
+function renderHome(){const m=S.view==='mentor',lr=liveRow();let h='';
+  if(m){const rows=allRows(),cnt=g=>rows.reduce((a,r)=>a+[r.g1,r.g2].filter(x=>GRP[g].includes(x)).length,0),j=nextJob();
+    const stat=(g,label,col)=>`<button type="button" class="stat" data-filter="${g}" style="--f:${col}"><span>${label}</span><b>${cnt(g)}</b></button>`;
+    h+=`<div class="hero"><div><p class="mute">Örnek akademi · Deneme dönemi</p><h1>Mentor çalışma alanı</h1></div></div>`;
+    h+=`<div class="stats">${stat('pending','Sizi bekleyen','var(--amber)')}${stat('redo','Yeniden çalışmada','var(--danger)')}${stat('done','Tamamlanan','light-dark(#256b2b,#8fd69a)')}${stat('consent','Koçi onayı bekleyen','var(--mute)')}</div>`;
+    const rk=resumeKey();if(rk)h+=resumeCard(rk);
+    if(!rk||j.k!==rk)h+=`<div class="next"><div><div class="k">Sıradaki iş</div><b style="font-size:17px">${esc(j.t)}</b><div class="mute">${esc(j.d)}</div></div><button type="button" class="btn" data-open="${j.k}">${esc(j.b)}</button></div>`;
+    const fb=(v,l)=>`<button type="button" data-filter="${v}" aria-pressed="${homeFilter===v}">${l}</button>`;
+    const match=r=>homeFilter==='all'||[r.g1,r.g2].some(x=>(GRP[homeFilter]||[]).includes(x));
+    const list=rows.filter(match);
+    h+=`<div class="lhead" id="clistHead"><h2>Adaylar <span class="mute" style="font-size:15px;font-weight:600">${list.length}</span></h2><div class="fchips" role="group" aria-label="Aday süzgeci">${fb('all','Tümü')}${fb('pending','Sizi bekleyen')}${fb('redo','Yeniden çalışmada')}${fb('done','Tamamlanan')}${fb('consent','Koçi onayı bekleyen')}</div></div><label class="chk" style="display:flex;gap:8px;align-items:center;font-weight:500;margin:4px 0 0"><input type="checkbox" id="showSamples"${S.showSamples===false?'':' checked'}> Örnek adayları göster</label>`;
+    h+=list.length?`<ul class="clist">${list.map(r=>`<li class="crow ${r.live?'live':'sample'}"><div class="who"><span class="av" style="--c:${r.c}">${esc(initials(r.n))}</span><div><b>${esc(r.n)}</b><span class="tag${r.live?' live':''}">${r.live?'Deneme':'Örnek'}</span><div class="mute">${esc(r.p)}</div></div></div><div class="c2"><span class="lbl">Görüşme 1</span>${stChip(r.g1)}</div><div class="c3"><span class="lbl">Görüşme 2</span>${stChip(r.g2)}</div><div class="c4"><span class="lbl">Gelişim</span><span style="font-size:14px">${esc(r.f)}</span></div><div class="go">${r.live?`<button type="button" class="btn" data-open="${nextTab()}">Aç</button>`:''}</div></li>`).join('')}</ul>`:'<p class="mute" style="margin-top:12px">Bu süzgece uyan aday yok.</p>';
+  }else{const g1=S.sessions.g1,f=g1.focus,a=sStat('g1'),b=sStat('g2');
+    const t1=g1.decision?(g1.decision==='yeniden'?'Mentorun istediği düzeltme seni bekliyor.':'Mentorunun geri bildirimi geldi.'+(f.comp?'':' Sıradaki adım: bir odak seç.')):g1.fileName?'Mentorun değerlendirmesi bekleniyor. Bu arada kendi notlarını ekleyebilirsin.':'Kaydını ekle ve kendi değerlendirmeni yaz.';
+    const t2=!f.comp?'Önce Görüşme 1\'den bir odak seç; ikinci görüşmede o odak izlenir.':S.sessions.g2.decision?'Mentorunun ikinci görüşme geri bildirimi geldi.':'Odağın: '+f.comp+'. Kaydını ekle ve odağına dair kendi değerlendirmeni yaz.';
+    const card=(k,title,chip,txt,go)=>`<button type="button" class="scard" data-open="${k}"><h3>${title}</h3>${chip}<span>${esc(txt)}</span><span class="go2">${go} →</span></button>`;
+    h+=`<div class="hero"><div><p class="mute">Deneme dönemi</p><h1>Merhaba, ${esc(candName())}</h1><p class="mute">Görüşmelerin, mentorunun geri bildirimleri ve gelişim izin.</p></div></div>`;
+    h+=`<div class="scards">${card('g1','Görüşme 1',stChip(a),t1,'Aç')}${card('g2','Görüşme 2',stChip(b),t2,'Aç')}${card('iz','Gelişim izim','',f.comp?'Geri bildirimden hedefe, hedeften sonraki görüşmeye.':'Odak seçince gelişim izin burada oluşur.','Gör')}</div>`}
+  $('home').innerHTML=h}
+function renderCrumb(){const m=S.view==='mentor',n=candName();
+  $('crumb').innerHTML=`<button type="button" class="back" data-go="home">← ${m?'Adaylar':'Ana sayfa'}</button><div class="who"><span class="av" style="--c:#72589F">${esc(initials(n))}</span><div><b>${esc(n)}</b> <span class="tag live">Deneme</span><div class="mute">Görüşme 1 ${stChip(sStat('g1'))} · Görüşme 2 ${stChip(sStat('g2'))}</div></div></div>`}
+function openWork(k){S.screen='aday';S.tab=k;focusEdit=false;noteFilter='all';pendingFile=null;pendingConsent=null;pendingConsentCand=null;$('fileWarn').innerHTML='';closeComposer();renderAll();window.scrollTo(0,0)}
+function goHome(f){S.screen='home';pendingFile=null;pendingConsent=null;pendingConsentCand=null;$('fileWarn').innerHTML='';if(f)homeFilter=f;$('vid').pause();$('aud').pause();closeComposer();renderAll();window.scrollTo(0,0)}
+function renderAll(){renderHead();renderSide();if(S.screen==='home'){$('home').hidden=false;$('work').hidden=true;$('vid').pause();$('aud').pause();renderHome();save();return}$('home').hidden=true;$('work').hidden=false;renderCrumb();renderFocusbar();if(isSession()){renderMeta();renderConsent();loadMedia();syncAdd();renderTimeline();renderNotes();renderBelow()}else{$('vid').pause();$('aud').pause();renderTrace()}save()}
+
+function tick(){
+  if(!isSession()||!urls[S.tab])return;
+  const el=media(),s=cur(),d=el.duration||s.dur||0,t=el.currentTime||0;
+  $('clock').textContent=fmt(t)+' / '+fmt(d);
+  $('done').style.clipPath='inset(0 '+(100-(d?Math.min(100,t/d*100):0))+'% 0 0)';
+  setPlayIcon($('play'),el.paused);
+  if(!$('pocket').hidden){$('pkClock').textContent=fmt(t);$('pkDur').textContent='/ '+fmt(d);$('pkDone').style.clipPath='inset(0 '+(100-(d?Math.min(100,t/d*100):0))+'% 0 0)';setPlayIcon($('pkPlay'),el.paused)}
+}
+['vid','aud'].forEach(id=>{const el=$(id);
+  el.addEventListener('timeupdate',()=>{if(el.dataset.k!==S.tab)return;cur().pos=el.currentTime;lastAct=Date.now();tick()});
+  el.addEventListener('loadedmetadata',()=>{if(el.dataset.k!==S.tab)return;const s=cur(),ok=isFinite(el.duration)&&el.duration>0;ready[S.tab]=ok;if(ok)s.dur=el.duration;syncAdd();
+    const over=ok?s.notes.filter(n=>n.t>Math.floor(el.duration)).length:0;if(over)$('fileWarn').innerHTML=`<div class="warn">${over} notun zaman damgası bu kaydın süresini aşıyor. Bu notlar başka bir kayda ait olabilir; kaydı ya da notları kontrol edin.</div>`;
+    save();renderTimeline();tick()});
+  el.addEventListener('error',()=>{if(el.dataset.k!==S.tab||!urls[S.tab])return;ready[S.tab]=false;syncAdd();$('fileWarn').innerHTML='<div class="warn" role="alert"><b>Bu dosya oynatılamıyor.</b> Dosya bozuk olabilir ya da tarayıcı bu biçimi desteklemiyor. Not eklemek için oynatılabilen bir kayıt seçin (MP3, WAV, M4A, MP4, WebM).</div>'});
+  el.addEventListener('play',tick);el.addEventListener('pause',()=>{tick();save()});
+});
+function togglePlay(){if(!urls[S.tab])return;const el=media();if(el.paused){el.play().catch(()=>{})}else el.pause()}
+function seek(t){if(!urls[S.tab])return;const el=media();el.currentTime=Math.max(0,Math.min(t,el.duration||t));tick()}
+
+function applyFile(f,fh,same){const k=S.tab,s=cur();ready[k]=false;undo=null;mGen++;sizes[k]=f.size||0;if(!s.consent.hash)s.consent.hash=fh.hash||sigOf(f);if(urls[k])URL.revokeObjectURL(urls[k]);urls[k]=URL.createObjectURL(f);kinds[k]=(f.type||'').startsWith('video')?'video':'audio';if(!same)s.pos=0;s.fileName=f.name;s.fileSig=sigOf(f);s.fileHash=fh.hash;s.fileHashKind=fh.kind;keepMedia(k,f,fh.hash||sigOf(f));if(!same)s.peaks=null;
+  const o=S.sessions[k==='g1'?'g2':'g1'];$('fileWarn').innerHTML=(fh.hash&&o.fileHash===fh.hash)?`<div class="warn">Bu dosya Görüşme ${k==='g1'?2:1}'deki kayıtla aynı içeriğe sahip. İki görüşme için ayrı kayıt bekleniyor; yanlış dosya seçtiyseniz değiştirin.</div>`:'';
+  renderConsent();loadMedia();syncAdd();renderTimeline();renderBelow();save()}
+$('file').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const k=S.tab,s=cur();if(!cValid(s)||s.recDeleted)return;
+  const fh=await hashFile(f);if(S.tab!==k)return;
+  /* v0.6.0: Dosya önce sınanır; açılamıyorsa notlar, değerlendirme ve önceki kayıt hiç değiştirilmez. */
+  const pr=await probeMedia(f);if(S.tab!==k)return;
+  if(pr===false){pendingFile=null;$('fileWarn').innerHTML='<div class="warn" role="alert"><b>Bu dosya oynatılamıyor.</b> Dosya bozuk olabilir ya da tarayıcı bu biçimi desteklemiyor. Görüşmenin notları, değerlendirmesi ve önceki kaydı değiştirilmedi. Oynatılabilen bir kayıt seçin (MP3, WAV, M4A, MP4, WebM).</div>';return}
+  /* Onay, verildiği kayda bağlıdır: içeriği farklı bir dosya için yeni onay istenir. */
+  const rid=fh.hash||sigOf(f);
+  if(s.consent.hash&&s.consent.hash!==rid){pendingFile=null;pendingConsentCand={k,f,fh};$('fileWarn').innerHTML=`<div class="warn"><b>Bu dosya, koçi onayının verildiği kayıttan farklı</b> (${esc(f.name)}). Bir görüşmeye verilen izin başka bir kaydı kapsamaz; bu kayıt için yeni onay gerekir.<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="btn2" data-fc="new">Bu kayıt için yeni onay al</button><button type="button" class="btn2" data-fc="cancel">Vazgeç</button></div></div>`;return}
+  fileFlow(f,fh)});
+function probeMedia(f){return new Promise(res=>{let u='',done=false;const el=document.createElement((f.type||'').startsWith('video')?'video':'audio');
+  const end=ok=>{if(done)return;done=true;try{el.removeAttribute('src');el.load()}catch(e){}if(u)URL.revokeObjectURL(u);res(ok)};
+  try{u=URL.createObjectURL(f)}catch(e){res(null);return}el.preload='metadata';el.muted=true;el.onloadedmetadata=()=>end(el.duration>0);el.onerror=()=>end(false);setTimeout(()=>end(null),10000);el.src=u})}
+function commitConsent(s,nc,rid){if(s.consent.status!=='bekleniyor')s.consentLog.push({at:s.consent.at,retention:s.consent.retention,hash:s.consent.hash,endedAt:nowStr(),why:'içeriği farklı yeni kayıt seçildi'});s.consent=Object.assign({},nc,{hash:rid})}
+function fileFlow(f,fh,nc){const s=cur();
+  /* Kayıt kimliği: içerik özeti varsa ona, yoksa ad + boyut + değişiklik zamanına bakılır. */
+  const same=!s.fileName||((s.fileHash&&fh.hash)?s.fileHash===fh.hash:(s.fileSig?s.fileSig===sigOf(f):s.fileName===f.name));
+  const hasWork=s.notes.length||s.decision||(s.general||'').trim()||s.approval;
+  if(same||!hasWork){if(nc)commitConsent(s,nc,fh.hash||sigOf(f));applyFile(f,fh,same);return}
+  pendingFile={f,fh,nc};$('fileWarn').innerHTML=`<div class="warn"><b>Bu görüşmenin notları ve değerlendirmesi başka bir kayda bağlı</b> (${esc(s.fileName)}, ${s.notes.length} not). Seçtiğiniz dosyanın içeriği farklı: ${esc(f.name)}. Notlar yeni dosyaya kendiliğinden taşınmaz; birini seçin.<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="btn2" data-fw="keep">Aynı görüşmenin başka kopyası, notları koru</button><button type="button" class="btn2" data-fw="fresh">Farklı görüşme, notları temizle</button><button type="button" class="btn2" data-fw="cancel">Vazgeç</button></div><p class="mute" style="margin:8px 0 0">Notlar korunursa karar ve form onayı düşer; yeni kayıt dinlenip yeniden değerlendirilir. Değerlendirme geçmişi her iki durumda da korunur; eski turlar önceki kayda bağlı kalır.</p></div>`}
+$('fileWarn').addEventListener('click',e=>{const c=e.target.closest('[data-fc]');if(!c||!pendingConsentCand)return;const s=cur();
+  /* Yeni onay hemen yazılmaz: dosya değişikliği tamamlanana kadar mevcut kayıt, onay ve değerlendirme olduğu gibi kalır. */
+  if(c.dataset.fc==='new')pendingConsent=pendingConsentCand;
+  pendingConsentCand=null;$('fileWarn').innerHTML='';renderConsent();const cb=$('cOk');if(cb)cb.scrollIntoView({block:'center'})});
+$('fileWarn').addEventListener('click',e=>{const b=e.target.closest('[data-fw]');if(!b||!pendingFile)return;const s=cur(),a=b.dataset.fw;
+  if(a==='cancel'){pendingFile=null;$('fileWarn').innerHTML='';return}
+  const pf=pendingFile;pendingFile=null;
+  if(pf.nc)commitConsent(s,pf.nc,pf.fh.hash||sigOf(pf.f));
+  if(a==='fresh'){dropVoices(s,false);cqRun=null;s.notes=[];s.general='';s.focusObs=blank().focusObs;s.selfFocus=blank().selfFocus;renderNotes()}
+  s.decision='';s.time=blank().time;s.active=0;
+  applyFile(pf.f,pf.fh,false)});
+$('play').addEventListener('click',togglePlay);
+$('back').addEventListener('click',()=>seek(media().currentTime-5));
+$('fwd').addEventListener('click',()=>seek(media().currentTime+5));
+$('rate').addEventListener('change',e=>{$('vid').playbackRate=$('aud').playbackRate=Number(e.target.value)});
+$('tl').addEventListener('click',e=>{const sk=e.target.closest('[data-seek]');if(sk){seek(Number(sk.dataset.seek));return}const r=$('tl').getBoundingClientRect(),d=media().duration||cur().dur;if(d)seek((e.clientX-r.left)/r.width*d)});
+
+function openComposer(note){
+  if(!isSession()||!urls[S.tab]||!ready[S.tab])return;
+  const el=media(),ed=note&&note.id?note:null;editId=ed?ed.id:null;
+  compT=ed?ed.t:(el.currentTime||0);el.pause();
+  $('tShow').textContent=fmt(compT);
+  const pre=ed&&ed.comp?ed.comp:((S.tab==='g2'&&focusComp())||lastComp||COMPS[5]);
+  $('cComp').innerHTML=COMPS.map(c=>`<option${c===pre?' selected':''}>${c}</option>`).join('');
+  const m=S.view==='mentor',k=ed?ed.kind:'gelisim';
+  $('cKinds').innerHTML=`<label><input type="radio" name="kind" value="guclu"${k==='guclu'?' checked':''}> ${m?'Güçlü an':'İyi giden an'}</label><label><input type="radio" name="kind" value="gelisim"${k!=='guclu'?' checked':''}> ${m?'Gelişim alanı':'Farklı yapabileceğim an'}</label>`;
+  $('cTextLabel').textContent=ed&&ed.mark?'İşareti sınıflandır: bu anda ne gözlediniz?':(m?'Mentor notu':'Öz değerlendirme notu')+(ed?' (düzenleniyor)':'');
+  {const q=ed&&ed.mark?myMarks():[];$('cQueue').hidden=!q.length;if(q.length){const ix=q.findIndex(x=>x.id===ed.id);{const who=S.view==='mentor'?'mentor':'aday';if(!cqRun||cqRun.key!==S.tab||cqRun.who!==who)cqRun={key:S.tab,who,total:q.length,done:0};cqRun.total=Math.max(cqRun.total,cqRun.done+q.length)}$('cqInfo').textContent=cqRun.done+' / '+cqRun.total+' tamamlandı · '+q.length+' işaret kaldı · sıradaki '+(ix+1)+'.'+(Number.isFinite(ed.tap)&&ed.tap!==ed.t?' · dokunma anı '+fmt(ed.tap):'');$('cqVoice').hidden=!(ed.voice&&!ed.voice.deleted&&!ed.voice.away);try{el.currentTime=ed.t}catch(e){}tick()}
+  $('cSave').textContent=ed&&ed.mark?(q.length>1?'Kaydet ve ilerle':'Kaydet'):ed?'Değişikliği kaydet':'Notu kaydet';}
+  $('cText').value=ed?ed.text:'';$('composer').hidden=false;$('cText').focus();
+}
+function closeComposer(){$('composer').hidden=true;editId=null}
+function myMarks(){const who=S.view==='mentor'?'mentor':'aday';return cur().notes.filter(n=>n.who===who&&n.mark).sort((a,b)=>a.t-b.t)}
+function nextMark(afterT){const q=myMarks();return q.find(n=>n.t>=afterT)||q[0]||null}
+$('addBtn').addEventListener('click',()=>openComposer());
+$('cCancel').addEventListener('click',closeComposer);
+$('tMinus').addEventListener('click',()=>{compT=Math.max(0,compT-2);$('tShow').textContent=fmt(compT)});
+$('tPlus').addEventListener('click',()=>{const d=media().duration||cur().dur||0;compT=d?Math.min(compT+2,d):compT;$('tShow').textContent=fmt(compT)});
+$('composer').addEventListener('submit',e=>{e.preventDefault();
+  const text=$('cText').value.trim();if(!text){$('cText').focus();return}
+  if(!urls[S.tab]){closeComposer();return}
+  const s=cur(),who=S.view==='mentor'?'mentor':'aday',comp=$('cComp').value;lastComp=comp;
+  const d=media().duration||s.dur||0,t=Math.max(0,Math.min(Math.round(compT),d?Math.floor(d):Infinity)),kind=(document.querySelector('input[name=kind]:checked')||{}).value||'gelisim';
+  const ex=editId&&s.notes.find(n=>n.id===editId&&n.who===who);
+  let advance=null;if(ex){const wasMark=!!ex.mark;Object.assign(ex,{t,comp,kind,text});if(wasMark){delete ex.mark;advance=t;if(cqRun&&cqRun.key===S.tab)cqRun.done++}else ex.edited=nowStr()}
+  else{
+    /* İkinci görüşmeye eklenen ilk not, gözlemi ya da öz değerlendirmeyi o anki odak sürümüne bağlar. */
+    if(S.tab==='g2')pinFocus(s,who==='mentor'?'focusObs':'selfFocus');
+    const b=who==='mentor'?s.focusObs:s.selfFocus;
+    s.notes.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t,who,comp,kind,text,focusAt:S.tab==='g2'?(b.comp||focusComp()):'',focusVer:S.tab==='g2'?(b.ver||S.sessions.g1.focus.version):0});
+  }
+  closeComposer();save();renderTimeline();renderNotes();renderBelow();
+  if(advance!==null){const nx=nextMark(advance);if(nx)openComposer(nx)}
+});
+$('cqPlay').addEventListener('click',()=>{const el=media();try{el.currentTime=compT}catch(e){}el.play().catch(()=>{})});
+$('cqVoice').addEventListener('click',()=>{if(editId)playVoice(editId)});
+$('cqDrop').addEventListener('click',()=>{const s=cur(),i=s.notes.findIndex(n=>n.id===editId&&n.mark);if(i<0)return;const [n]=s.notes.splice(i,1);undo={k:S.tab,n,queue:true};holdVoice(n,S.tab);if(cqRun&&cqRun.key===S.tab)cqRun.done++;closeComposer();save();renderTimeline();renderNotes();renderBelow();const nx=nextMark(n.t);if(nx)openComposer(nx);showToast('İşaret atıldı.',true)});
+
+$('notes').addEventListener('click',e=>{
+  const nf=e.target.closest('[data-nf]');if(nf){noteFilter=nf.dataset.nf;renderNotes();return}
+  const vp=e.target.closest('[data-voice]');if(vp){playVoice(vp.dataset.voice);return}
+  if(e.target.closest('[data-queue]')){if(!urls[S.tab]){showToast('İşaretleri sınıflandırmak için önce kaydı açın.',false);return}const q=myMarks();if(q.length)openComposer(q[0]);return}
+  const sk=e.target.closest('[data-seek]');if(sk){seek(Number(sk.dataset.seek));const el=media();if(urls[S.tab])el.play().catch(()=>{});return}
+  const me=S.view==='mentor'?'mentor':'aday';
+  const ed=e.target.closest('[data-edit]');if(ed){const n=cur().notes.find(x=>x.id===ed.dataset.edit);if(!n||n.who!==me)return;if(cur().recDeleted){showToast('Kayıt silindiği için notlar değiştirilemez.',false);return}if(!urls[S.tab]){showToast('Notu düzenlemek için önce kaydı açın.',false);return}openComposer(n);return}
+  const d=e.target.closest('[data-del]');if(d&&cur().recDeleted){showToast('Kayıt silindiği için notlar değiştirilemez.',false);return}if(d){const s=cur(),i=s.notes.findIndex(n=>n.id===d.dataset.del);if(i<0||s.notes[i].who!==me)return;const [n]=s.notes.splice(i,1);undo={k:S.tab,n};holdVoice(n,S.tab);const dropped=sync();save();renderTimeline();renderNotes();renderBelow();showToast(dropped?'Not silindi; karar ya da form onayı düştü.':'Not silindi.',true)}
+});
+function holdVoice(n,k0){if(!(n.voice&&!n.voice.deleted))return;vget(n.id).then(b=>{if(S.sessions[k0].notes.some(x=>x.id===n.id))return;if(undo&&undo.n===n)undo.blob=b;vdel(n.id)})}
+function showToast(msg,canUndo){$('toastText').textContent=msg;$('toastBtn').hidden=!canUndo;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{$('toast').hidden=true;undo=null},6000)}
+$('toastBtn').addEventListener('click',()=>{const undo_id=undo&&undo.n&&undo.n.id;if(undo&&S.sessions[undo.k].recDeleted)undo=null;if(undo){const wasQ=undo.queue,un=undo.n;S.sessions[undo.k].notes.push(un);if(undo.blob)vput(un.id,undo.blob).then(ok=>voiceSaved(undo_id,ok));if(wasQ&&cqRun&&cqRun.key===undo.k&&cqRun.done>0)cqRun.done--;undo=null;save();if(isSession()){renderTimeline();renderNotes();renderBelow();if(wasQ&&S.tab===cqRun?.key&&urls[S.tab])openComposer(un)}}$('toast').hidden=true});
+
+$('meta').addEventListener('input',e=>{const k=e.target.dataset.meta;if(!k)return;const s=cur();if(s.recDeleted){renderMeta();return}s[k]=e.target.value;if(k==='coach')S.sessions.g1.coach=S.sessions.g2.coach=e.target.value;if(k==='type')renderBelow();else{sync();refreshLive()}save()});
+function setField(e){const p=e.target.dataset.field;if(!p)return;
+  if(p.startsWith('focus.')){if(focusLocked()){renderBelow();return}setPath(S.sessions.g1,p,e.target.value);if(p==='focus.comp'&&S.sessions.g1.focus.comp)captureEvidence()}
+  else{const s=cur();if(s.recDeleted){renderBelow();return}setPath(s,p,e.target.value);const o=p.split('.')[0];if(o==='focusObs'||o==='selfFocus')pinFocus(s,o)}
+  sync();refreshLive();
+  save()}
+$('below').addEventListener('input',setField);
+$('below').addEventListener('change',setField);
+$('below').addEventListener('click',e=>{
+  const sk=e.target.closest('[data-seek]');if(sk){if(!urls[S.tab]){showToast(cur().recDeleted?'Kayıt silindiği için o ana gidilemez.':'O ana gitmek için önce kaydı açın.',false);return}seek(Number(sk.dataset.seek));media().play().catch(()=>{});return}
+  const b=e.target.closest('[data-act]');if(!b)return;const s=cur();
+  if(s.recDeleted&&['decide','approve','unapprove','delrec','withdraw','delrec2','withdraw2'].includes(b.dataset.act))return;
+  if(b.dataset.act==='correct'){const t=($('corrText').value||'').trim();if(t.length<10){$('recMsg').innerHTML='<div class="warn">Düzeltme notu en az 10 karakter olmalı ve gerekçeyi içermeli.</div>';return}s.corrections.push({at:nowStr(),text:t,by:'mentor'});save();renderBelow();return}
+  if(b.dataset.act==='decide'){if(decideIssues(s).length)return;s.decision=b.dataset.val;s.decisionDigest=decDigest(S.tab);addRound(s,s.decision);save();renderBelow()}
+  if(b.dataset.act==='delrec'||b.dataset.act==='withdraw'){const w=b.dataset.act==='withdraw';$('recMsg').innerHTML=`<div class="warn">${w?'Koçi onayını geri çektiyse kayıt hemen silinir.':'Kayıt silinecek.'} Bu işlem geri alınamaz; notlar, turlar, karar ve onay izi korunur. <button type="button" class="btn2" data-act="${w?'withdraw2':'delrec2'}" style="margin-left:8px">Evet, kaydı sil</button></div>`}
+  if(b.dataset.act==='delrec2')deleteRecord(S.tab,'mentor sildi (saklama tercihi: '+(RET[s.consent.retention]||'-')+')');
+  if(b.dataset.act==='withdraw2'){s.consent.status='geri_cekildi';s.consent.ok=false;s.consent.withdrawnAt=nowStr();deleteRecord(S.tab,'koçi onayını geri çekti')}
+  if(b.dataset.act==='approve'){if(approveIssues(s).length)return;const ok=$('apChk').checked,name=$('apName').value.trim();if(!ok||!name){$('apMsg').innerHTML='<div class="warn">Onay için kutuyu işaretleyin ve adınızı yazın.</div>';return}const pr=parts(S.tab);s.approval={by:name,at:nowStr(),parts:pr,digest:digestOf(pr)};save();renderBelow()}
+  if(b.dataset.act==='unapprove'){s.approvalLog.push({by:s.approval.by,at:s.approval.at,digest:s.approval.digest,endedAt:nowStr(),why:'mentor onayı geri aldı'});s.approval=null;save();renderBelow()}
+  if(b.dataset.act==='refocus'){const f=S.sessions.g1.focus;f.history.push({version:f.version,comp:f.comp,goal:f.goal,evidence:f.evidence,evidenceGen:f.evidenceGen,evidenceAt:f.evidenceAt,at:new Date().toLocaleString('tr-TR')});f.version++;f.comp='';f.goal='';f.evidence=null;f.evidenceGen='';f.evidenceAt='';focusEdit=true;save();renderBelow()}
+});
+$('trace').addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;
+  if(b.dataset.act==='export'){exportData($('traceMsg'));return}
+  if(b.dataset.act==='copy'||b.dataset.act==='copyfull'){const full=b.dataset.act==='copyfull',t=summary(full);const fallback=()=>{$('traceMsg').innerHTML=`<p class="mute">Kopyalama izni verilmedi; metni buradan seçip kopyalayın:</p><textarea style="min-height:220px">${esc(t)}</textarea>`};try{navigator.clipboard.writeText(t).then(()=>{$('traceMsg').innerHTML=full?'<div class="warn">Tam özet panoya kopyalandı. Ad ve not metni içerir; yapıştırdığınız yerden işiniz bitince silin.</div>':'<div class="stamp">Ölçüm özeti panoya kopyalandı; ad ve not metni içermez.</div>'}).catch(fallback)}catch(err){fallback()}}
+  if(b.dataset.act==='reset'){$('traceMsg').innerHTML='<div class="warn">Bütün notlar, kararlar, onaylar ve odaklar silinecek; açık kayıtlar oynatıcıdan kaldırılacak. <button type="button" class="btn2" data-act="reset2" style="margin-left:8px">Evet, sıfırla</button></div>'}
+  if(b.dataset.act==='reset2'){const mcl=mclear();S.pk=false;if(pkRec)stopVoice(true);pkCapCtx=null;cqRun=null;vclear();closePocket();pendingFile=null;pendingConsent=null;pendingConsentCand=null;clearMedia();S.sessions={g1:blank(),g2:blank()};focusEdit=false;undo=null;$('toast').hidden=true;save();renderAll();$('traceMsg').innerHTML='<div class="stamp">Sıfırlandı: notlar, kararlar, onaylar ve odaklar silindi; kayıtlar oynatıcıdan kaldırıldı.</div><div id="resetCopy"></div>';mcl.then(ok=>{const el=$('resetCopy');if(!el)return;el.innerHTML=ok===true?'<p class="mute" style="margin:6px 0 0">Kayıtların bu cihazdaki kopyaları da silindi.</p>':'<div class="warn" role="alert">Kayıtların bu cihazdaki kopyaları '+(ok===null?'için silme doğrulanamadı':'silinemedi')+'. Uygulama yeniden açıldığında silme yeniden denenir.</div>'})}
+});
+/* Yedek, yapısı ve veri tipleri doğrulandıktan sonra tek adımda yüklenir; hata olursa mevcut çalışma değişmez. */
+function parseBackup(t){
+  const d=JSON.parse(t),st=d&&d.state;if(!d||d.app!=='pratika-teknik-deney'||!st||typeof st.sessions!=='object')throw new Error('yapı');
+  const str=(v,max)=>typeof v==='string'?v.slice(0,max||4000):'',num=v=>Number.isFinite(v)&&v>=0?v:0,lev=v=>LEVELS.includes(v)?v:'',cmp=v=>COMPS.includes(v)?v:'';
+  const fo=o=>{o=o&&typeof o==='object'?o:{};return{level:lev(o.level),text:str(o.text),comp:cmp(o.comp),ver:num(o.ver),goal:str(o.goal)}};
+  const evi=a=>Array.isArray(a)?a.filter(x=>x&&typeof x==='object').map(x=>({id:str(x.id,40),who:'mentor',t:num(x.t),kind:x.kind==='guclu'?'guclu':'gelisim',text:str(x.text)})):null;
+  const out={};
+  for(const k of['g1','g2']){const o=st.sessions[k];if(!o||typeof o!=='object'||!Array.isArray(o.notes))throw new Error('görüşme');
+    const b=blank();b.type=TYPES[o.type]?o.type:'egitim';b.coach=str(o.coach,200);b.coachee=str(o.coachee,200);b.date=/^\d{4}-\d{2}-\d{2}$/.test(o.date)?o.date:'';
+    b.fileName=str(o.fileName,400);b.fileSig=str(o.fileSig,600);b.fileHash=/^[0-9a-f]{64}$/.test(o.fileHash)?o.fileHash:'';b.fileHashKind=str(o.fileHashKind,60);b.dur=num(o.dur);b.pos=num(o.pos);
+    b.general=str(o.general);b.obsMethod=METHODS[o.obsMethod]?o.obsMethod:'kayit';b.decision=o.decision==='tamam'||o.decision==='yeniden'?o.decision:'';
+    const ids=new Set();b.notes=o.notes.map(n=>{const mk=n&&n.mark===true;if(!n||typeof n!=='object'||(!mk&&(!cmp(n.comp)||!str(n.text).trim()))||(n.who!=='mentor'&&n.who!=='aday'))throw new Error('not');let id=str(n.id,40)||Math.random().toString(36).slice(2);while(ids.has(id))id+='x';ids.add(id);const o2={id,t:Math.round(num(n.t)),who:n.who,comp:cmp(n.comp),kind:n.kind==='guclu'?'guclu':'gelisim',text:str(n.text),focusAt:cmp(n.focusAt),focusVer:num(n.focusVer),edited:str(n.edited,60)||undefined};if(mk)o2.mark=true;if(n.voice&&typeof n.voice==='object'){o2.voice={dur:num(n.voice.dur)};if(n.voice.deleted)o2.voice.deleted=true}if(Number.isFinite(n.tap))o2.tap=num(n.tap);if(Number.isFinite(n.back))o2.back=num(n.back);return o2});
+    b.focusObs=fo(o.focusObs);b.selfFocus=fo(o.selfFocus);
+    const co=o.consent&&typeof o.consent==='object'?o.consent:{};let cst=['bekleniyor','gecerli','geri_cekildi'].includes(co.status)?co.status:(co.ok===true?'gecerli':'bekleniyor');if(cst!=='bekleniyor'&&!RET[co.retention])cst='bekleniyor';b.consent={status:cst,ok:cst==='gecerli',at:str(co.at,60),retention:RET[co.retention]?co.retention:'',by:co.by==='mentor'||co.by==='aday'?co.by:'',hash:str(co.hash,600),withdrawnAt:str(co.withdrawnAt,60)};
+    b.consentLog=(Array.isArray(o.consentLog)?o.consentLog:[]).filter(x=>x&&typeof x==='object').map(x=>({at:str(x.at,60),retention:RET[x.retention]?x.retention:'',hash:str(x.hash,600),endedAt:str(x.endedAt,60),why:str(x.why,300)}));
+    b.corrections=(Array.isArray(o.corrections)?o.corrections:[]).filter(x=>x&&typeof x==='object'&&str(x.text).trim()).map(x=>({at:str(x.at,60),text:str(x.text),by:'mentor'}));
+    b.rounds=(Array.isArray(o.rounds)?o.rounds:[]).filter(r=>r&&typeof r==='object'&&(r.decision==='tamam'||r.decision==='yeniden')).map((r,i)=>({n:i+1,decision:r.decision,general:str(r.general),at:str(r.at,60),rec:str(r.rec,600),recName:str(r.recName,400),coach:str(r.coach,200),obsMethod:METHODS[r.obsMethod]?r.obsMethod:'kayit',consentAt:str(r.consentAt,60),focusVer:num(r.focusVer),digest:str(r.digest,80),type:TYPES[r.type]?r.type:'',focusObs:r.focusObs&&typeof r.focusObs==='object'?{comp:cmp(r.focusObs.comp)?r.focusObs.comp:'',ver:num(r.focusObs.ver),level:str(r.focusObs.level,60),text:str(r.focusObs.text)}:null,notes:(Array.isArray(r.notes)?r.notes:[]).filter(x=>x&&typeof x==='object'&&cmp(x.comp)).map(x=>({t:Math.round(num(x.t)),comp:x.comp,kind:x.kind==='guclu'?'guclu':'gelisim',text:str(x.text)}))}));
+    const rd=o.recDeleted;b.recDeleted=rd&&typeof rd==='object'?{at:str(rd.at,60),why:str(rd.why,300),hash:/^[0-9a-f]{64}$/.test(rd.hash)?rd.hash:'',name:str(rd.name,400),by:rd.by==='mentor'||rd.by==='aday'?rd.by:''}:null;
+    const tm=o.time&&typeof o.time==='object'?o.time:{};Object.keys(b.time).forEach(x=>b.time[x]=Math.round(num(tm[x])));b.active=b.time.play+b.time.write+b.time.other;
+    if(k==='g1'){const f=o.focus&&typeof o.focus==='object'?o.focus:{};b.focus={comp:cmp(f.comp),goal:str(f.goal),version:Math.max(1,Math.round(num(f.version))||1),history:Array.isArray(f.history)?f.history.filter(x=>x&&typeof x==='object').map(x=>({version:Math.max(1,Math.round(num(x.version))||1),comp:cmp(x.comp),goal:str(x.goal),evidence:evi(x.evidence),evidenceGen:str(x.evidenceGen),evidenceAt:str(x.evidenceAt,60),at:str(x.at,60)})):[],evidence:evi(f.evidence),evidenceGen:str(f.evidenceGen),evidenceAt:str(f.evidenceAt,60)}}
+    /* Onay yedekten taşınmaz: kimin onayladığı bu tarayıcıda doğrulanamaz. */
+    b.approvalLog=(Array.isArray(o.approvalLog)?o.approvalLog:[]).filter(a=>a&&typeof a==='object').map(a=>({by:str(a.by,200),at:str(a.at,60),digest:str(a.digest,20),endedAt:str(a.endedAt,60),why:str(a.why,300)}));
+    if(o.approval&&typeof o.approval==='object')b.approvalLog.push({by:str(o.approval.by,200),at:str(o.approval.at,60),digest:str(o.approval.digest,20),endedAt:new Date().toLocaleString('tr-TR'),why:'yedekten yüklendi; onay taşınmaz, yeniden onay gerekir'});
+    out[k]=b}
+  out.g2.coach=out.g1.coach=out.g1.coach||out.g2.coach;return out}
+$('trace').addEventListener('change',e=>{if(e.target.id!=='importFile')return;const f=e.target.files[0];e.target.value='';if(!f)return;
+  f.text().then(t=>{const next=parseBackup(t);clearMedia();S.sessions=next;['g1','g2'].forEach(k=>{const s=S.sessions[k];if(s.decision)s.decisionDigest=decDigest(k)});focusEdit=false;undo=null;cqRun=null;stopVoicePlay();
+    renderAll();vsweep();$('traceMsg').innerHTML='<div class="stamp">Yedek doğrulandı ve yüklendi. Sesli notların ses dosyaları yedekte yoktur; bu cihazda bulunmayanlar notlarda öyle gösterilir. Kayıt dosyaları ve form onayları yedekle taşınmaz; her görüşmenin kaydını yeniden seçin, gerekiyorsa formu yeniden onaylayın.</div>'}).catch(()=>{$('traceMsg').innerHTML='<div class="warn">Bu dosya geçerli bir Pratika teknik deney yedeği değil ya da içeriği bozuk; mevcut çalışmanız değiştirilmedi.</div>'})});
+$('consent').addEventListener('click',e=>{if(e.target.closest('[data-act=redelcopy]'))mdelCk(S.tab)});
+$('consent').addEventListener('click',e=>{if(!e.target.closest('[data-act=consent]'))return;const s=cur(),ok=$('cOk').checked,r=$('cRet').value;if(!ok||!RET[r]){$('consentMsg').innerHTML='<div class="warn">Onay kutusunu işaretleyin ve saklama süresini seçin.</div>';return}const pc=pendingConsent&&pendingConsent.k===S.tab?pendingConsent:null;pendingConsent=null;const nc={status:'gecerli',ok:true,at:nowStr(),retention:r,by:S.view==='mentor'?'mentor':'aday',hash:'',withdrawnAt:''};
+  if(pc){renderConsent();fileFlow(pc.f,pc.fh,nc);save();return}
+  nc.hash=urls[S.tab]?recIdOf(s):'';s.consent=nc;save();renderAll()});
+$('consent').addEventListener('click',e=>{if(!e.target.closest('[data-act=consentCancel]'))return;pendingConsent=null;renderConsent()});
+$('saveWarn').addEventListener('click',e=>{if(e.target.closest('[data-act=export]'))exportData($('saveMsg'))});
+
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{S.view=b.dataset.view;closeComposer();renderAll()}));
+$('home').addEventListener('change',e=>{if(e.target.id==='showSamples'){S.showSamples=e.target.checked;save();renderHome();renderSide()}});
+$('home').addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){openWork(o.dataset.open);return}
+  const rs=e.target.closest('[data-resume]');if(rs){const k=rs.dataset.resume;openWork(k);whenReady(k,()=>{if(matchMedia('(hover: none)').matches)openPocket();else $('stage').scrollIntoView({block:'center'});media().play().catch(()=>{})});return}
+  const rv=e.target.closest('[data-review]');if(rv){const k=rv.dataset.review;openWork(k);whenReady(k,()=>{const q=document.querySelector('[data-queue]');if(q)q.click()});return}const f=e.target.closest('[data-filter]');if(f){homeFilter=f.dataset.filter;renderHome();renderSide();if(f.classList.contains('stat'))$('clistHead').scrollIntoView({behavior:'smooth',block:'start'})}});
+$('crumb').addEventListener('click',e=>{if(e.target.closest('[data-go=home]'))goHome()});
+$('side').addEventListener('click',e=>{const b=e.target.closest('[data-nav]');if(!b)return;const n=b.dataset.nav;
+  if(n==='home')goHome('all');else if(n==='pending')goHome('pending');else if(n==='list'){if(S.view==='mentor')goHome('all');}
+  else if(n==='trace')openWork('iz');else if(n==='g1'||n==='g2')openWork(n);else if(n==='data'){openWork('iz');setTimeout(()=>{const t=$('traceMsg');if(t)t.scrollIntoView({behavior:'smooth',block:'center'})},50)}});
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{S.tab=b.dataset.tab;focusEdit=false;noteFilter='all';pendingFile=null;$('fileWarn').innerHTML='';closeComposer();renderAll()}));
+
+document.addEventListener('pointerdown',()=>{lastAct=Date.now()});
+
+/* Dinleme modu (v0.4.0'da 'Cep modu' adıyla geldi; v0.5.1'de yeniden adlandırıldı): önce yakala, sonra sınıflandır. İşaret, yetkinliği ve metni olmayan bir nottur; karar verilmeden önce sınıflandırılması gerekir. */
+const VMEM={};let vdb=null;
+function vopen(){return new Promise(res=>{if(vdb)return res(vdb);try{const r=indexedDB.open('pratika-ses',1);r.onupgradeneeded=()=>r.result.createObjectStore('v');r.onsuccess=()=>{vdb=r.result;res(vdb)};r.onerror=()=>res(null)}catch(e){res(null)}})}
+/* v0.6.0: cihaza yazma sürerken (kayıt kopyası, sesli not) uygulama güncellenmez; bekleyen yazmalar sayılır. */
+let pendingIO=0;const trackIO=p=>{pendingIO++;return Promise.resolve(p).finally(()=>{pendingIO--})};
+function vtx(fn){return trackIO(vtx0(fn))}
+function vtx0(fn){return vopen().then(d=>{if(!d)return null;return new Promise(res=>{try{const tx=d.transaction('v','readwrite');fn(tx.objectStore('v'));tx.oncomplete=()=>res(true);tx.onerror=tx.onabort=()=>res(false)}catch(e){res(false)}})})}
+async function vput(id,blob){VMEM[id]=blob;return (await vtx(st=>st.put(blob,id)))===true}
+function voiceNote(id){for(const k of['g1','g2']){const n=S.sessions[k].notes.find(x=>x.id===id);if(n&&n.voice&&!n.voice.deleted)return n}return null}
+function voiceSaved(id,ok){if(ok)return;const n=voiceNote(id);if(n){n.voice.temp=true;save();if(isSession()){renderNotes();renderPocket()}}showToast('Sesli not bu cihaza kalıcı kaydedilemedi; sayfa kapanırsa kaybolur. İşaret korunuyor; notu yazıya dökün ya da yeniden kaydedin.',false)}
+/* Yazma bitmeden işaret silinmişse ses dosyası depoda sahipsiz kalmasın. */
+function putVoice(id,blob){return vput(id,blob).then(ok=>{if(!voiceNote(id)&&!(undo&&undo.n&&undo.n.id===id)){vdel(id);return}voiceSaved(id,ok)})}
+function dropVoices(s,flag){s.notes.forEach(n=>{if(n.voice&&!n.voice.deleted){vdel(n.id);if(flag)n.voice={dur:n.voice.dur||0,deleted:true}}})}
+async function vget(id){if(VMEM[id])return VMEM[id];const d=await vopen();if(!d)return null;return new Promise(res=>{try{const q=d.transaction('v').objectStore('v').get(id);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)}catch(e){res(null)}})}
+let vdelWarned=0;
+function vdelFail(unk){if(Date.now()-vdelWarned<4000)return;vdelWarned=Date.now();showToast(unk?'Sesli notun silindiği doğrulanamadı: cihaz depolamasına şu an erişilemiyor. Sayfa yeniden açıldığında silme yeniden denenir; emin olmak için tarayıcının site verilerini temizleyin.':'Bir sesli not bu cihazın depolamasından silinemedi. Sayfa yeniden açıldığında silme yeniden denenir; emin olmak için tarayıcının site verilerini temizleyin.',false)}
+/* Silme de yazma gibi doğrulanır ve üç sonucu vardır: silindi (true), silinemedi (false), doğrulanamadı (null: depo açılamadı). Yalnızca true başarıdır. */
+async function vdel(id){delete VMEM[id];stopVoicePlay(id);const ok=await vtx(st=>st.delete(id));if(ok!==true)vdelFail(ok===null);return ok===true}
+async function vclear(){Object.keys(VMEM).forEach(k=>delete VMEM[k]);stopVoicePlay();const ok=await vtx(st=>st.clear());if(ok!==true)vdelFail(ok===null);return ok===true}
+function vkeys(){return vopen().then(d=>{if(!d)return null;return new Promise(res=>{try{const q=d.transaction('v').objectStore('v').getAllKeys();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>res(null)}catch(e){res(null)}})})}
+/* Süpürme: hiçbir nota bağlı olmayan ses dosyaları silinir; dosyası bu cihazda olmayan sesli notlar öyle gösterilir. */
+async function vsweep(){const keys=await vkeys();if(!keys)return;const ref=new Set();['g1','g2'].forEach(k=>S.sessions[k].notes.forEach(n=>{if(n.voice&&!n.voice.deleted)ref.add(n.id)}));if(undo&&undo.n)ref.add(undo.n.id);if(pkRec&&pkRec.attach)ref.add(pkRec.attach);
+  const have=new Set(keys.map(String));let ch=false;for(const k of have)if(!ref.has(k))vdel(k);
+  ['g1','g2'].forEach(k=>S.sessions[k].notes.forEach(n=>{if(n.voice&&!n.voice.deleted){const away=!have.has(n.id)&&!VMEM[n.id];if(!!n.voice.away!==away){if(away)n.voice.away=true;else delete n.voice.away;ch=true}}}));
+  if(ch){save();if(isSession()){renderNotes();renderPocket()}}}
+let voiceEl=null,voiceId=null,voiceUrl=null,playSeq=0;
+function stopVoicePlay(id){if(!id||id===voiceId)playSeq++;if(!voiceEl||(id&&id!==voiceId))return;try{voiceEl.pause();voiceEl.removeAttribute('src');voiceEl.load()}catch(e){}try{URL.revokeObjectURL(voiceUrl)}catch(e){}voiceEl=null;voiceId=null;voiceUrl=null}
+async function playVoice(id){const my=++playSeq;const b=await vget(id);/* Okuma sürerken not silindiyse ya da başka bir ses istendiyse oynatma başlamaz. */if(my!==playSeq||!voiceNote(id))return;if(!b){const n=voiceNote(id);if(n&&!n.voice.away){n.voice.away=true;save();renderNotes()}showToast('Bu sesli not bu cihazda bulunamadı; başka bir cihazda kaydedilmiş olabilir.',false);return}stopVoicePlay();playSeq=my;const el=media();if(urls[S.tab]&&!el.paused)el.pause();voiceUrl=URL.createObjectURL(b);voiceId=id;voiceEl=new Audio(voiceUrl);voiceEl.onended=()=>stopVoicePlay(id);voiceEl.play().catch(()=>{})}
+let pkLastId=null,pkRec=null,pkDownAt=0,pkCapCtx=null,micNote='',micAlt=false,cqRun=null;
+const RATES=[1,1.25,1.5,2];
+function markBack(){return Number.isFinite(S.markBack)?S.markBack:6}
+function backSecs(){const el=media();return markBack()*((el&&el.playbackRate)||1)}
+function markPoint(){const el=media(),tap=el.currentTime||0,back=backSecs();return{tap,back,t:Math.max(0,tap-back)}}
+function addMark(pt,voice,id,pin){
+  /* pin: ses kaydı başladığı anda sabitlenen görüşme ve rol; kayıt bittiğinde ekran değişmiş olsa da işaret doğru görüşmeye düşer. */
+  const key=pin?pin.key:S.tab,s=S.sessions[key];
+  if(pin){if(s!==pin.sess||s.recDeleted||(pin.rec!==undefined&&recIdOf(s)!==pin.rec))return null}else if(!isSession()||!urls[S.tab]||!ready[S.tab]||cur().recDeleted)return null;
+  const el=media(),who=pin?pin.who:(S.view==='mentor'?'mentor':'aday'),d=(key===S.tab&&el.duration)||s.dur||0;
+  pt=pt||markPoint();
+  const t=Math.max(0,Math.min(Math.round(pt.t),d?Math.floor(d):Infinity));
+  if(key==='g2')pinFocus(s,who==='mentor'?'focusObs':'selfFocus');
+  const b=who==='mentor'?s.focusObs:s.selfFocus;
+  const n={id:id||Date.now().toString(36)+Math.random().toString(36).slice(2,6),t,tap:Math.round(pt.tap),back:Math.round(pt.back*10)/10,who,comp:'',kind:'gelisim',text:'',mark:true,focusAt:key==='g2'?(b.comp||focusComp()):'',focusVer:key==='g2'?(b.ver||S.sessions.g1.focus.version):0};
+  if(voice)n.voice=voice;
+  s.notes.push(n);pkLastId=n.id;lastAct=Date.now();
+  try{if(navigator.vibrate)navigator.vibrate(30)}catch(e){}
+  save();if(isSession()&&key===S.tab){renderTimeline();renderNotes();renderBelow();renderPocket()}
+  return n;
+}
+function renderPocket(){
+  if($('pocket').hidden||!isSession())return;const s=cur(),who=S.view==='mentor'?'mentor':'aday';
+  $('pkTitle').textContent=candName()+' · Görüşme '+(S.tab==='g1'?1:2);
+  $('pkSub').textContent=(S.view==='mentor'?'Mentor':'Aday')+' olarak dinliyorsunuz';
+  {const r=(media().playbackRate)||1,bs=Math.round(backSecs()*10)/10;$('pkBackSel').value=String(markBack());$('pkMarkHint').textContent=!markBack()?'şu ana':r===1?markBack()+' sn öncesine':String(bs).replace('.',',')+' kayıt saniyesi öncesine ('+String(r).replace('.',',')+'× hızda '+markBack()+' sn)'}
+  const mine=s.notes.filter(n=>n.who===who&&n.mark).sort((a,b)=>b.t-a.t),last=s.notes.find(n=>n.id===pkLastId&&n.mark);
+  {const nat=micMode()==='native';if(!pkRec)$('pkVoice').textContent=nat?'Sesli not: telefonun ses kaydedicisiyle':'Basılı tut: sesli not';$('pkMic').innerHTML=nat?'Bu sayfa güvenli bağlantıyla (https) açılmadığı için tarayıcı doğrudan mikrofon kaydına izin vermiyor. Sesli not, telefonun kendi ses kaydedicisiyle alınır; kaydı bitirip onayladığınızda işarete eklenir.':esc(micNote)+(micAlt?' <button type="button" class="btn2" id="pkAlt">Telefonun ses kaydedicisiyle dene</button>':'')}
+  {const s0=cur(),d0=s0.dur||0;$('pkMarks').innerHTML=d0?s0.notes.filter(n=>n.who===(S.view==='mentor'?'mentor':'aday')).map(n=>`<i style="left:${Math.min(100,n.t/d0*100).toFixed(2)}%"></i>`).join(''):''}
+  $('pkLast').innerHTML=mine.length?`<b>${mine.length} işaret</b> sınıflandırılmayı bekliyor${last?` · son: ${fmt(last.t)}${last.voice?' (sesli)':''} <button type="button" class="btn2" id="pkUndo">Son işareti geri al</button>${last.voice?'':'<button type="button" class="btn2" id="pkAttach">Bu işarete sesli not ekle</button>'}`:''}`:'<span class="mute">Henüz işaret yok.</span>';
+}
+function setupMediaSession(){if(!('mediaSession' in navigator))return;try{
+  navigator.mediaSession.metadata=new MediaMetadata({title:'Görüşme kaydı',artist:'Pratika · sonraki parça tuşu işaret bırakır'});
+  const h=(a,f)=>{try{navigator.mediaSession.setActionHandler(a,f)}catch(e){}};
+  h('play',()=>{media().play().catch(()=>{})});h('pause',()=>media().pause());
+  h('nexttrack',()=>addMark());h('previoustrack',()=>seek(media().currentTime-10));
+  h('seekbackward',()=>seek(media().currentTime-10));h('seekforward',()=>seek(media().currentTime+10));
+}catch(e){}}
+let pkWake=null;
+function openPocket(){if(!isSession()||!urls[S.tab]||!ready[S.tab]||cur().recDeleted)return;closeComposer();S.pk=true;save();pkLastId=null;$('pocket').hidden=false;document.body.classList.add('pocketOn');const r=Number($('rate').value)||1;$('pkRate').textContent=String(r).replace('.',',')+'×';setupMediaSession();renderPocket();tick();try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(w=>pkWake=w).catch(()=>{})}catch(e){}}
+function closePocket(){if($('pocket').hidden)return;S.pk=false;save();if(pkRec)stopVoice(false);clearInterval(pkTick);if('mediaSession' in navigator)['nexttrack','previoustrack'].forEach(a=>{try{navigator.mediaSession.setActionHandler(a,null)}catch(e){}});$('pocket').hidden=true;document.body.classList.remove('pocketOn');try{if(pkWake){pkWake.release();pkWake=null}}catch(e){}}
+function micMode(){return (navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder)?'live':'native'}
+function pkIdle(){$('pkVoice').classList.remove('rec');clearInterval(pkTick);renderPocket();if($('pocket').hidden)$('pkVoice').textContent='Basılı tut: sesli not'}
+let pkTick=0;
+function micWhy(e){const n=(e&&e.name)||'';if(n==='NotAllowedError'||n==='SecurityError')return 'Mikrofon izni verilmedi. Adres çubuğundaki kilit simgesinden (Site ayarları → Mikrofon) izin verip yeniden deneyin.';if(n==='NotFoundError'||n==='OverconstrainedError')return 'Bu cihazda kullanılabilir bir mikrofon bulunamadı.';if(n==='NotReadableError'||n==='AbortError')return 'Mikrofon açılamadı; başka bir uygulama (arama, ses kaydedici) kullanıyor olabilir.';return 'Mikrofon açılamadı'+(n?' ('+n+')':'')+'.'}
+/* Ses bittiğinde ortak son adım: başta sabitlenen görüşmeye ve kayıt sürümüne işaret ya da ek olarak bağlanır. */
+function finishVoice(r,blob,dur){
+  const live=S.sessions[r.key]===r.sess&&!r.sess.recDeleted&&recIdOf(r.sess)===r.rec;
+  if(!live){showToast('Ses kaydı bitmeden görüşmenin kaydı değişti ya da silindi; sesli not eklenmedi.',false);return false}
+  if(r.attach){const n=r.sess.notes.find(x=>x.id===r.attach);if(!n)return false;n.voice={dur};save();if(isSession()&&S.tab===r.key){renderNotes();renderPocket()}putVoice(n.id,blob);return true}
+  const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);if(!addMark(r.t,{dur},id,r))return false;putVoice(id,blob);return true}
+function pinNow(){const s=cur();return{key:S.tab,sess:s,rec:recIdOf(s),who:S.view==='mentor'?'mentor':'aday'}}
+/* Her ses kaydı kendi bağlam nesnesini (r) taşır; izin, veri, durdurma ve zaman aşımı olayları yalnızca ona dokunur. Geç dönen eski bir istek yeni kaydı etkilemez. */
+async function startVoice(attach){
+  if(pkRec||pkCapCtx||!urls[S.tab]||!ready[S.tab])return;if(micMode()==='native')return nativeVoice(attach);
+  const el=media(),was=!el.paused,t=markPoint(),pin=pinNow();el.pause();
+  const r=Object.assign({t,was,attach:attach||null,chunks:[],start:Date.now(),pending:true},pin);pkRec=r;
+  const mine=()=>pkRec===r;
+  const fail=(e)=>{if(mine())pkRec=null;micNote=micWhy(e);micAlt=true;pkIdle();if(!attach)addMark(t,null,null,pin);showToast(micNote+(attach?' İşaret duruyor, sesli not eklenemedi.':' İşaret yine de bırakıldı.'),false);if(was)el.play().catch(()=>{})};
+  $('pkVoice').classList.add('rec');$('pkVoice').textContent='Mikrofon açılıyor…';
+  let asked=false;try{if(navigator.permissions&&navigator.permissions.query){const ps=await navigator.permissions.query({name:'microphone'});asked=ps.state==='prompt'}}catch(e){}
+  const t0=Date.now();let stream;
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){if(!mine()||!r.pending)return;return fail(e)}
+  const stopStream=()=>{try{stream.getTracks().forEach(x=>x.stop())}catch(e){}};
+  if(!mine()||!r.pending){stopStream();return}
+  /* İzin penceresi çıktıysa parmak çoktan kalkmıştır; habersiz kayıt başlatmak yerine yeniden basılması istenir. */
+  if(asked||Date.now()-t0>1500){stopStream();pkRec=null;micNote='';micAlt=false;pkIdle();if(!attach)addMark(t,null,null,pin);showToast('Mikrofon izni verildi.'+(attach?'':' İşaret bırakıldı.')+' Sesli not için düğmeye yeniden basın.',false);if(was)el.play().catch(()=>{});return}
+  let mr;try{mr=new MediaRecorder(stream)}catch(e){stopStream();return fail(e)}
+  r.mr=mr;r.stream=stream;r.pending=false;r.start=Date.now();micNote='';micAlt=false;
+  const lab=()=>{if(mine())$('pkVoice').textContent='Kaydediliyor '+fmt(Math.round((Date.now()-r.start)/1000))+' · bitirmek için bırakın ya da dokunun'};lab();clearInterval(pkTick);pkTick=setInterval(lab,500);
+  mr.ondataavailable=e=>{if(e.data&&e.data.size)r.chunks.push(e.data)};
+  mr.onerror=()=>{r.err=true;try{if(mr.state!=='inactive')mr.stop()}catch(e){}};
+  mr.onstop=()=>{clearTimeout(r.timer);if(mine())pkRec=null;stopStream();if(!pkRec)pkIdle();
+    const dur=Math.max(1,Math.round((Date.now()-r.start)/1000));
+    if(!r.cancel){if(r.chunks.length&&!r.err)finishVoice(r,new Blob(r.chunks,{type:mr.mimeType||'audio/webm'}),dur);
+      else{if(!r.attach)addMark(r.t,null,null,r);micAlt=true;renderPocket();showToast('Ses kaydı boş kaldı (çok kısa basıldı ya da mikrofon ses vermedi).'+(r.attach?'':' İşaret yine de bırakıldı.'),false)}}
+    if(r.was&&!r.cancel&&S.tab===r.key&&isSession())el.play().catch(()=>{})};
+  try{mr.start()}catch(e){stopStream();return fail(e)}
+  r.timer=setTimeout(()=>{if(mine())stopVoice()},60000);
+  if(r.stopAsap)setTimeout(()=>{if(mine())stopVoice()},350);
+}
+function stopVoice(cancel){const r=pkRec;if(!r)return;if(r.pending){if(cancel){r.pending=false;pkRec=null;pkIdle()}else r.stopAsap=true;return}clearTimeout(r.timer);r.cancel=!!cancel;try{if(r.mr.state!=='inactive')r.mr.stop()}catch(e){}}
+/* Yedek yol: güvenli bağlam yoksa ya da mikrofon izni alınamıyorsa telefonun kendi ses kaydedicisi kullanılır. */
+function nativeVoice(attach){if(pkRec||pkCapCtx||!urls[S.tab]||!ready[S.tab])return;const el=media(),was=!el.paused;pkCapCtx=Object.assign({t:markPoint(),was,attach:attach||null},pinNow());el.pause();const inp=$('pkCap');inp.value='';inp.click()}
+/* Kaydediciden gelen dosya ancak tarayıcı onu ses olarak açabilirse kabul edilir; açılamayan dosya sesli not sayılmaz, işaret korunur. */
+function capDone(file){const r=pkCapCtx;pkCapCtx=null;if(!r)return;const el=media(),resume=()=>{if(r.was&&S.tab===r.key&&isSession()&&!$('pocket').hidden)el.play().catch(()=>{})};
+  const keep=msg=>{if(!r.attach)addMark(r.t,null,null,r);showToast(msg+(r.attach?'':' İşaret yine de bırakıldı.'),false);resume()};
+  if(!file)return keep('Ses kaydı alınmadı.');
+  if(!/^audio\/|^video\/(mp4|3gpp|webm)/.test(file.type||'audio/')||file.size>25*1048576||!file.size)return keep('Bu dosya sesli not olarak eklenemedi (ses dosyası değil, boş ya da 25 MB\'tan büyük).');
+  let done=false;const u=URL.createObjectURL(file),a=new Audio();
+  const end=ok=>{if(done)return;done=true;const d=a.duration;try{a.removeAttribute('src');a.load()}catch(e){}try{URL.revokeObjectURL(u)}catch(e){}
+    if(!ok){micAlt=true;renderPocket();return keep('Ses dosyası açılamadı; bozuk ya da bu tarayıcının çalamadığı bir biçimde olabilir. Sesli notu yeniden alın.')}
+    if(finishVoice(r,file,Number.isFinite(d)&&d>0?Math.max(1,Math.round(d)):0))micAlt=false;renderPocket();resume()};
+  a.preload='metadata';a.onloadedmetadata=()=>end(true);a.onerror=()=>end(false);setTimeout(()=>end(false),5000);a.src=u}
+$('pkCap').addEventListener('change',e=>capDone(e.target.files&&e.target.files[0]));
+$('pkCap').addEventListener('cancel',()=>capDone(null));
+$('pocketBtn').addEventListener('click',openPocket);
+$('pkClose').addEventListener('click',closePocket);
+$('pkPlay').addEventListener('click',togglePlay);
+$('pkBack').addEventListener('click',()=>seek(media().currentTime-10));
+$('pkFwd').addEventListener('click',()=>seek(media().currentTime+10));
+$('pkRate').addEventListener('click',()=>{const cur0=Number($('rate').value)||1,i=RATES.indexOf(cur0),nx=RATES[(i+1)%RATES.length];$('rate').value=String(nx);$('vid').playbackRate=$('aud').playbackRate=nx;$('pkRate').textContent=String(nx).replace('.',',')+'×';renderPocket()});
+$('pkMark').addEventListener('click',()=>{const n=addMark();if(n){$('pkMark').classList.add('hit');setTimeout(()=>$('pkMark').classList.remove('hit'),350)}});
+$('pkBackSel').addEventListener('change',e=>{S.markBack=Number(e.target.value)||0;save();renderPocket()});
+$('pkVoice').addEventListener('pointerdown',e=>{if(micMode()==='native')return;e.preventDefault();if(pkRec){stopVoice();return}pkDownAt=Date.now();startVoice()});
+$('pkVoice').addEventListener('click',()=>{if(micMode()==='native')nativeVoice()});
+$('pkMic').addEventListener('click',e=>{if(e.target.closest('#pkAlt'))nativeVoice()});
+['pointerup','pointercancel'].forEach(ev=>$('pkVoice').addEventListener(ev,()=>{if(pkRec&&Date.now()-pkDownAt>500)stopVoice()}));
+$('pkVoice').addEventListener('contextmenu',e=>e.preventDefault());
+$('pkLast').addEventListener('click',e=>{if(e.target.closest('#pkAttach')){if(pkLastId&&!pkRec){pkDownAt=0;startVoice(pkLastId)}return}if(!e.target.closest('#pkUndo'))return;const s=cur(),i=s.notes.findIndex(n=>n.id===pkLastId&&n.mark);if(i<0)return;const [n]=s.notes.splice(i,1);if(n.voice)vdel(n.id);pkLastId=null;save();renderTimeline();renderNotes();renderBelow();renderPocket()});
+
+document.addEventListener('keydown',e=>{
+  lastAct=lastKey=Date.now();if(S.screen==='home')return;if(!$('pocket').hidden){if(e.key==='Escape')closePocket();return}
+  const tag=(e.target.tagName||'').toLowerCase();
+  if(tag==='textarea'||tag==='input'||tag==='select'){if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&!$('composer').hidden){e.preventDefault();$('composer').requestSubmit()}if(e.key==='Escape')closeComposer();return}
+  if(!isSession())return;
+  if(e.key===' '||e.key==='k'){e.preventDefault();togglePlay()}
+  else if(e.key==='n'||e.key==='N'){e.preventDefault();openComposer()}
+  else if(e.key==='j')seek(media().currentTime-5);
+  else if(e.key==='l')seek(media().currentTime+5);
+  else if(e.key==='Escape')closeComposer();
+});
+let saveCount=0,lastBeat=Date.now();
+setInterval(()=>{
+  const nowB=Date.now(),gap=Math.round((nowB-lastBeat)/1000);lastBeat=nowB;
+  /* Ekran kilitliyken ya da başka uygulamaya geçilmişken kayıt çalmaya devam ediyorsa bu süre dinleme sayılır; arka planda zamanlayıcı seyrekleştiği için geçen gerçek süre eklenir. */
+  if(document.visibilityState!=='visible'){if(isSession()&&urls[S.tab]&&!media().paused){const s0=cur();const g=Math.max(1,Math.min(gap,120));s0.time.play+=g;s0.time.bg=(s0.time.bg||0)+g;s0.active=s0.time.play+s0.time.write+s0.time.other;save()}return}
+  if(S.screen==='home'||!isSession()||!urls[S.tab])return;
+  const s=cur(),el=media();
+  const now=Date.now(),tag=((document.activeElement||{}).tagName||'').toLowerCase();
+  if(S.view==='aday'){if(!el.paused||now-lastAct<15000)s.time.aday++;else s.time.idle++}
+  else if(!el.paused){s.time.play++;if(s.time.play===1)refreshLive()}
+  else if(((tag==='textarea'||tag==='input')&&now-lastKey<15000)||(!$('composer').hidden&&now-lastAct<30000))s.time.write++;
+  else if(now-lastAct<15000)s.time.other++;
+  else s.time.idle++;
+  s.active=s.time.play+s.time.write+s.time.other;
+  const a=$('activeLine');if(a)a.textContent=activeText();
+  if(++saveCount%10===0)save();
+},1000);
+
+['g1','g2'].forEach(k=>{const s=S.sessions[k];if(s.decision&&!s.decisionDigest)s.decisionDigest=decDigest(k)});
+/* v0.5.1 konuşma akışı: kaydın ses dalgası bir kez çözümlenip 140 sütunluk bir zarf olarak saklanır; zaman çizgisi bu zarftan çizilir.
+   Büyük dosyalar (30 MB üstü) telefon belleğini zorlamamak için çözümlenmez; o zaman sade bir çizgi gösterilir. */
+const WAVEN=140,WAVEMAX=30*1048576,waveBusy={};
+function setPlayIcon(b,paused){b.innerHTML=paused?'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>':'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5.5" width="4" height="13" rx="1.4" fill="currentColor"/><rect x="13.5" y="5.5" width="4" height="13" rx="1.4" fill="currentColor"/></svg>';b.setAttribute('aria-label',paused?'Oynat':'Durdur')}
+function waveSvg(pk){const n=pk.length;let r='';for(let i=0;i<n;i++){const h=Math.max(6,Math.round(pk[i]*100));r+=`<rect x="${i+0.2}" y="${(100-h)/2}" width="0.6" height="${h}" rx="0.3"/>`}return `<svg viewBox="0 0 ${n} 100" preserveAspectRatio="none" aria-hidden="true">${r}</svg>`}
+function drawWave(){const s=cur(),pk=Array.isArray(s.peaks)&&s.peaks.length===WAVEN?s.peaks:null;const tl=$('tl');tl.classList.toggle('haswave',!!pk);
+  if(!pk&&urls[S.tab]&&s.noWave!==recIdOf(s))makePeaks(S.tab);
+  const key=(pk?recIdOf(s):'-')+':'+S.tab;if(tl.dataset.wk===key)return;tl.dataset.wk=key;const svg=pk?waveSvg(pk):'';$('rail').innerHTML=svg;$('done').innerHTML=svg;$('pkWB').innerHTML=svg;$('pkDone').innerHTML=svg;$('pkBar').classList.toggle('haswave',!!pk)}
+async function makePeaks(k){const s=S.sessions[k],rid=recIdOf(s);if(!urls[k]||waveBusy[k+rid])return;waveBusy[k+rid]=1;
+  const skip=()=>{if(recIdOf(S.sessions[k])===rid){S.sessions[k].noWave=rid;save()}};
+  try{const AC=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!AC){skip();return}if(!(sizes[k]>0)||sizes[k]>WAVEMAX){skip();return}const buf=await fetch(urls[k]).then(r=>r.arrayBuffer());
+    const ctx=new AC(1,1,8000);const ab=await new Promise((res,rej)=>{const p=ctx.decodeAudioData(buf,res,rej);if(p&&p.then)p.then(res,rej)});
+    const ch=ab.getChannelData(0),step=Math.max(1,Math.floor(ch.length/WAVEN)),out=[];let mx=0;
+    for(let i=0;i<WAVEN;i++){let sum=0,c=0;for(let j=i*step;j<Math.min(ch.length,(i+1)*step);j+=4){sum+=ch[j]*ch[j];c++}const v=c?Math.sqrt(sum/c):0;out.push(v);if(v>mx)mx=v}
+    const pk=out.map(v=>mx?Math.round(Math.pow(v/mx,0.7)*100)/100:0);
+    if(recIdOf(S.sessions[k])!==rid)return;S.sessions[k].peaks=pk;save();if(S.tab===k&&isSession()){renderTimeline();renderPocket()}
+  }catch(e){skip()}finally{delete waveBusy[k+rid]}}
+/* v0.5.1: Telefonda uygulama arka plana atılınca tarayıcı sayfayı kapatabilir. Kayıt dosyası bu cihazın IndexedDB'sinde saklanır;
+   uygulama yeniden açılınca dosya, konum ve dinleme modu kaldığı yerden döner. Kayıt silinince, koçi onayı geri çekilince ve sıfırlamada kopya da silinir.
+   Saklanan kopya, görüşmenin kayıt kimliğiyle (özet) eşleşmezse kullanılmaz ve silinir. */
+let mdb=null,mRestoring=true;
+function mopen(){if(mdb)return Promise.resolve(mdb);return new Promise(res=>{try{const q=indexedDB.open('pratika-kayit',1);q.onupgradeneeded=()=>q.result.createObjectStore('m');q.onsuccess=()=>{mdb=q.result;res(mdb)};q.onerror=()=>res(null)}catch(e){res(null)}})}
+function mtx(fn){return trackIO(mtx0(fn))}
+function mtx0(fn){return mopen().then(d=>{if(!d)return null;return new Promise(res=>{try{const tx=d.transaction('m','readwrite');fn(tx.objectStore('m'));tx.oncomplete=()=>res(true);tx.onerror=tx.onabort=()=>res(false)}catch(e){res(false)}})})}
+function mget(k){return mopen().then(d=>{if(!d)return null;return new Promise(res=>{try{const q=d.transaction('m').objectStore('m').get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)}catch(e){res(null)}})})}
+const mdel=k=>mtx(st=>st.delete(k)),mclear=()=>mtx(st=>st.clear());
+/* v0.6.0: Kaydın cihazdaki kopyasının silinmesi doğrulanır (silindi / silinemedi / doğrulanamadı). Silinemezse kullanıcıya söylenir
+   ve uygulama her açılışta silmeyi yeniden dener; arayüz kopyayı silinmiş gibi göstermez. */
+function copyState(k,ok){const s=S.sessions[k];if(!s||!s.recDeleted)return;s.recDeleted.copy=ok===true?'silindi':ok===null?'dogrulanamadi':'silinemedi';save();if(S.tab===k&&isSession())renderConsent()}
+async function mdelCk(k,quiet){const ok=await mdel(k);copyState(k,ok);if(ok!==true&&!quiet)showToast(ok===null?'Kaydın bu cihazdaki kopyasının silindiği doğrulanamadı: cihaz depolamasına şu an erişilemiyor. Uygulama yeniden açıldığında silme yeniden denenir.':'Kaydın bu cihazdaki kopyası silinemedi. Uygulama yeniden açıldığında silme yeniden denenir.',false);return ok===true}
+function keepMedia(k,f,rec){mtx(st=>st.put({rec,name:f.name,type:f.type||'',blob:f},k)).then(ok=>{if(ok!==true)showToast('Kayıt bu cihazda saklanamadı (depolama dolu ya da kapalı olabilir). Uygulama kapanırsa kaydı yeniden seçmeniz gerekir.',false)})}
+async function restoreMedia(){
+  const gen=mGen;let back=false;
+  for(const k of ['g1','g2']){
+    {const s0=S.sessions[k];if(s0.recDeleted&&s0.recDeleted.copy&&s0.recDeleted.copy!=='silindi'){await mdelCk(k,true);if(gen!==mGen){mRestoring=false;return}continue}}
+    const m=await mget(k);if(gen!==mGen){mRestoring=false;return}if(!m)continue;
+    const s=S.sessions[k];if(urls[k])continue;
+    if(s.recDeleted||!cValid(s)||!m.blob||!m.rec||m.rec!==recIdOf(s)){if(s.recDeleted)await mdelCk(k,true);else await mdel(k);if(gen!==mGen){mRestoring=false;return}continue}
+    urls[k]=URL.createObjectURL(m.blob);sizes[k]=m.blob.size||0;kinds[k]=(m.type||'').startsWith('video')?'video':'audio';ready[k]=false;back=true}
+  mRestoring=false;
+  if(!isSession()){if(back)renderAll();return}
+  renderAll();
+  if(!urls[S.tab])return;
+  const wasPk=S.pk;let n=0;
+  const wait=()=>{if(gen!==mGen)return;if(ready[S.tab]){showToast('Kaldığınız yerden: '+fmt(cur().pos||0)+'. Devam etmek için oynatın.',false);if(wasPk)openPocket();return}if(++n<40)setTimeout(wait,100)};wait();
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')save()});
+window.addEventListener('pagehide',()=>save());
+/* Kurulabilir uygulama (v0.5.0): yalnızca https üzerinden açıldığında service worker kaydedilir. Yeni sürüm kendiliğinden devreye girmez; ses kaydı ya da açık form yokken kullanıcı onayıyla yenilenir. */
+let swWaiting=null,installEv=null;
+function appBar(text,btn,fn){$('appBarText').textContent=text;$('appBarBtn').textContent=btn;$('appBarBtn').onclick=fn;$('appBar').hidden=false}
+$('appBarX').addEventListener('click',()=>{$('appBar').hidden=true});
+function offerUpdate(w){swWaiting=w;appBar('Pratika\'nın yeni sürümü hazır. Çalışmanız bittiğinde yenileyin; notlarınız bu cihazda kalır.','Şimdi yenile',()=>{if(pkRec||pkCapCtx||!$('composer').hidden){showToast('Önce süren sesli notu ya da açık notu bitirin; sonra yenileyin.',false);return}if(pendingIO>0){showToast('Kayıt ya da sesli not hâlâ cihaza yazılıyor. Birkaç saniye sonra yeniden deneyin.',false);return}if(save()===false){showToast('Son değişiklikler bu cihazda saklanamadı; şimdi yenilerseniz kaybolabilir. Önce Ölçüm ve yedek bölümünden yedek alın.',false);return}swWaiting.postMessage('skip')})}
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
+  let reloading=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(swWaiting&&!reloading){reloading=true;location.reload()}});
+  navigator.serviceWorker.register('sw.js').then(reg=>{if(reg.waiting&&navigator.serviceWorker.controller)offerUpdate(reg.waiting);
+    reg.addEventListener('updatefound',()=>{const w=reg.installing;if(!w)return;w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)offerUpdate(w)})})}).catch(()=>{});
+}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEv=e;if(!matchMedia('(display-mode: standalone)').matches)appBar('Pratika\'yı telefonunuza uygulama olarak kurabilirsiniz: değerlendirmek için masanıza bağlı kalmayın.','Uygulamayı yükle',()=>{const ev=installEv;installEv=null;$('appBar').hidden=true;if(ev)ev.prompt()})});
+window.addEventListener('appinstalled',()=>{$('appBar').hidden=true});
+
+renderAll();vsweep();restoreMedia();
+}
+</script>
+<style>
+/* v0.3.4 görünüm katmanı: sade, ince, kurumsal. İşlev değişmez; yalnızca görünüm. */
+:root{--bg:light-dark(#f6f5f1,#111312);--panel:light-dark(#ffffff,#191c1b);--ink:light-dark(#1a1d1f,#e9ebe9);--mute:light-dark(#6b7076,#9ea5a1);--line:light-dark(#e7e5df,#2a2f2d);--teal:light-dark(#0f5a53,#5cc2b3);--tealbg:light-dark(#eef4f2,#14302c);--serif:'Iowan Old Style','Palatino Linotype','Book Antiqua',Palatino,Georgia,serif}
+body{font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font-size:15px}
+h1,h2{font-family:var(--serif);font-weight:500;letter-spacing:-.005em}
+.card h3,.notehead h2,.notehead h3{font-family:inherit;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.card{border-radius:10px;padding:16px 18px}
+.mute{font-size:13px}
+label{font-size:13px;font-weight:500;color:var(--mute)}
+input[type=text],input[type=date],select,textarea{min-height:38px;padding:7px 10px;border-radius:7px}
+.btn,.btn2{min-height:38px;padding:7px 14px;border-radius:7px;font-weight:600;font-size:14px}
+.btn:disabled,.btn2:disabled{opacity:.38;filter:grayscale(1)}
+.status{font-weight:500;font-size:13px;color:var(--mute)}
+.stamp,.warn{font-weight:500;font-size:14px;border-radius:7px}
+.typehint{margin:-4px 0 12px}
+/* üst bant ve gizlilik notu */
+.top{padding:12px max(4vw,16px)}
+.brand b{font-family:var(--serif);font-weight:500;font-size:21px}
+.brand small.sub{font-size:12px;font-weight:400}
+.seg{padding:3px;border-radius:9px}
+.seg button{min-height:34px;padding:4px 12px;font-weight:500;font-size:14px;border-radius:7px}
+.privacy{padding:7px max(4vw,16px);font-size:13px;background:var(--panel);color:var(--mute)}
+.privacy b{color:var(--ink);font-weight:600}
+.privacy[open]{color:var(--ink)}
+/* yan menü: sütun sayfa boyunca kesintisiz */
+.shell{background:linear-gradient(to right,var(--panel) 0 231px,var(--line) 231px 232px,transparent 232px)}
+.side{background:transparent;border-right:0;padding:16px 10px}
+.side .grp{font-size:11px;font-weight:600;letter-spacing:.08em}
+.side button{min-height:38px;padding:6px 12px;border-radius:7px;font-weight:500;font-size:14px}
+.side button[aria-current=page]{font-weight:600}
+.side .cnt{font-weight:600;font-size:11px}
+/* ana ekran */
+.hero{padding:20px 22px;border-radius:10px;background:var(--panel)}
+.hero h1{font-size:clamp(24px,2.6vw,30px);margin:2px 0 4px}
+.stats{gap:10px}
+.stat{min-height:84px;border-radius:10px;padding:12px 14px;border-top:1px solid var(--line)}
+.stat span{font-size:12px;font-weight:500;display:flex;align-items:center;gap:7px}
+.stat span::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--f,var(--line));flex:none}
+.stat b{font-size:28px;font-weight:500;font-family:var(--serif)}
+.next{border-radius:10px;border:1px solid var(--line);border-left:3px solid var(--teal);padding:14px 16px}
+.next .k{font-weight:600;letter-spacing:.08em;font-size:11px}
+.lhead h2{font-size:20px}
+.fchips button,.nf button{min-height:30px;padding:2px 11px;font-weight:500;font-size:13px}
+.clist{gap:8px}
+.crow{padding:11px 14px;border-radius:10px}
+.crow.live{box-shadow:none}
+.crow .lbl{font-size:11px;font-weight:500;letter-spacing:.02em}
+.av{width:34px;height:34px;font-size:12px;font-weight:600}
+.st{font-size:12px;font-weight:500;padding:2px 9px}
+.tag{font-size:11px;font-weight:500}
+.scard{border-radius:10px;padding:16px;min-height:150px}
+.scard h3{font-family:var(--serif);font-weight:500;font-size:19px;text-transform:none;letter-spacing:0;color:var(--ink)}
+.scard .go2{font-weight:600;font-size:14px}
+.crumb .back{min-height:34px;padding:4px 10px;border-radius:7px;font-weight:500;font-size:14px}
+/* çalışma ekranı */
+.tabs{gap:4px}
+.tabs button{min-height:38px;padding:6px 14px;border-radius:8px 8px 0 0;font-weight:500;font-size:14px}
+.tabs button[aria-selected=true]{font-weight:600}
+.desk,.trace{border-radius:0 10px 10px 10px;padding:16px 18px}
+.meta{margin-bottom:10px}
+.drop{border-width:1px;border-radius:9px;padding:12px 14px}
+.drop.empty{min-height:170px}
+.stage{border-radius:9px}
+.stage .audioface{height:84px;font-size:13px}
+.ctrl button{min-height:36px;min-width:40px;border-radius:7px;font-weight:500;font-size:14px}
+.ctrl select{min-height:36px}
+.ctrl .clock{font-size:14px}
+.consent{border-radius:9px;padding:12px 14px}
+.composer{border-radius:9px}
+.kinds label,.levels label{min-height:38px;padding:6px 11px;border-radius:7px;font-weight:500;font-size:14px}
+.below{gap:12px;margin-top:12px}
+.nl li{border-left-width:3px;border-radius:8px;padding:9px}
+.nl .ts{min-height:34px;min-width:52px;border-radius:7px;font-weight:600;font-size:14px}
+.chip{font-size:11px;font-weight:600;padding:1px 8px}
+.formtbl{font-size:13.5px}
+.formtbl th{font-weight:500;color:var(--mute)}
+.rounds details{border-radius:8px}
+.rounds summary{font-weight:500}
+.focusbar{border-radius:8px;border-left-width:3px;font-size:14px}
+.step{border-radius:9px}
+.big{font-family:var(--serif);font-weight:500}
+@media(max-width:900px){.shell{background:none}.side{background:var(--panel);border-bottom:1px solid var(--line)}}
+@media(max-width:700px){button,input,select,textarea{font-size:16px}input[type=text],input[type=date],select,textarea{min-height:44px}.btn,.btn2{min-height:44px}}
+
+.below{grid-template-columns:repeat(2,minmax(0,1fr))}
+.below #recCard,.below #roundsCard{grid-column:1/-1}
+#recCard p,#recCard div{max-width:820px}
+#recCard .btn2{margin:4px 6px 0 0}
+.hero{background:var(--panel)}
+.stat{border-top-width:1px;border-top-color:var(--line)}
+#desk .notehead h2,#desk .notehead h3,.notehead h2{font-family:inherit;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+@media(max-width:900px){.below{grid-template-columns:minmax(0,1fr)}}
+.cmark{background:light-dark(#fdf1dc,#3b2f14);color:light-dark(#7a4d00,#f1c56b)}
+.vplay{margin-top:6px;min-height:32px;padding:3px 10px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--teal);font-size:13px;font-weight:500;cursor:pointer}
+.nl .acts .edit{white-space:nowrap}
+.add{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+body.pocketOn{overflow:hidden}
+.pocket{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;gap:14px;padding:max(14px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom));overflow:auto;align-items:stretch}
+.pocket[hidden]{display:none}
+.pocket>*{width:100%;max-width:460px;margin-left:auto;margin-right:auto}
+.pkTop{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.pkTime{text-align:center;font-family:var(--serif);font-size:56px;line-height:1;font-variant-numeric:tabular-nums;margin-top:6px}
+.pkTime small{font-size:18px;color:var(--mute);font-family:inherit}
+.pkBar{height:4px;background:var(--line);border-radius:2px;overflow:hidden}.pkBar div{height:100%;background:var(--teal);width:0}
+.pkCtl{display:grid;grid-template-columns:1fr 1.6fr 1fr 1fr;gap:8px}
+.pkCtl button{min-height:52px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font-size:16px;font-weight:600;cursor:pointer}
+.pkMark{min-height:clamp(180px,34vh,320px);border:0;border-radius:22px;background:var(--teal);color:light-dark(#fff,#08211e);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;transition:transform .12s,filter .12s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.pkMark span{font-family:var(--serif);font-size:34px}.pkMark small{font-size:14px;opacity:.85}
+.pkMark.hit{transform:scale(.97);filter:brightness(1.25)}
+.pkVoice{min-height:64px;border:1px solid var(--teal);border-radius:14px;background:var(--panel);color:var(--teal);font-size:16px;font-weight:600;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.appbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--line);font-size:14px}.appbar[hidden]{display:none}.appbar span{flex:1;min-width:200px}
+.pkMic{font-size:13px;line-height:1.45;min-height:0}.pkMic:empty{display:none}
+.pkVoice.rec{background:light-dark(#fbebeb,#3a1616);border-color:#b3261e;color:light-dark(#8c1d18,#f2b8b5)}
+.pkRow{display:flex;justify-content:space-between;align-items:center;gap:10px}.pkRow label{margin:0}.pkRow select{min-height:40px;width:auto}
+.pkLast{font-size:14px;min-height:24px}.pkLast .btn2{margin-left:6px;min-height:34px;padding:3px 10px}
+.pkHelp{margin:0;font-size:13px}.pkHelp summary{cursor:pointer;min-height:32px}.pkHelp p{margin:6px 0 0}
+.pocket>*{flex:none}
+.cq{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--mute)}
+.cqBtns{display:flex;gap:6px;flex-wrap:wrap}.cq .btn2{min-height:34px;padding:3px 10px;font-size:13px}
+.cq[hidden]{display:none}
+.qstart{margin:8px 0 4px;width:100%}
+
+/* v0.5.1 renk paleti "Sis mavisi ve kum": göz yormayan pastel yüzeyler, metinde yeterli kontrast korunur */
+:root{--bg:light-dark(#F7F4EE,#14191C);--panel:light-dark(#FFFDF9,#1B2226);--ink:light-dark(#26343C,#E6ECEF);--mute:light-dark(#5F6B72,#A3B0B7);--line:light-dark(#E8E2D6,#2B343A);--teal:light-dark(#4A7489,#9CC3D6);--tealbg:light-dark(#E4EFF4,#1C3240);--amber:light-dark(#8A6418,#EBCB8B);--amberbg:light-dark(#F8EDD5,#3A3121);--focus:light-dark(#EBCB8B,#B8954E);--danger:light-dark(#A8463B,#F0A39A);--soft:light-dark(#8DB3C7,#5F8BA1)}
+.btn{color:light-dark(#fff,#10202A)}
+.pkMark{background:var(--soft);color:light-dark(#14303D,#F3F7F9)}
+
+/* v0.5.1 sadeleştirme: daha az yardımcı metin, daha büyük ana düğmeler */
+.fine summary{cursor:pointer;min-height:36px;display:flex;align-items:center;font-size:14px}.fine p{margin:6px 0 0}
+.ctrl button{min-height:48px;min-width:58px;font-size:16px;border-radius:12px}
+#play{min-width:100px;font-weight:700}
+#rate{min-height:44px;font-size:16px}
+.add{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:stretch}
+.add .btn,.add .btn2{min-height:56px;font-size:16px;border-radius:14px;width:100%}
+.add .kbd{grid-column:1/-1}.add .kbd:empty{display:none}
+.next .btn{min-height:52px;padding:0 26px;font-size:16px;border-radius:14px}
+.crow .go .btn{min-height:48px;min-width:96px;font-size:16px;border-radius:12px}
+.crow.sample .go:empty{display:none}
+@media (max-width:700px){
+  #typeHint{display:none}
+  .btn,.btn2{min-height:48px}
+  .hero{padding:14px 16px}
+  .crow.sample{padding-top:10px;padding-bottom:10px}
+}
+
+/* v0.5.1 oynatıcı ve konuşma akışı */
+.ico{width:26px;height:26px;display:block}
+.ctrl{justify-content:center;gap:14px;padding:14px 12px 6px}
+.ctrl .clock{order:4;flex-basis:100%;text-align:center;font-variant-numeric:tabular-nums;color:#DCE6EB;font-size:15px}
+.ctrl .ratel{order:5;margin:0;color:#B9C8D0;font-weight:500;font-size:14px}
+.ctrl #rate{order:6;min-height:36px;font-size:14px;border-radius:18px;padding:2px 10px}
+.ctrl button.playb,.pkCtl button.playb{width:64px;height:64px;min-width:64px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;background:#D6E6EE;border:0;color:#24404E}
+.ctrl button.playb .ico,.pkCtl .playb .ico{width:30px;height:30px}
+.ctrl button.skip,.pkCtl button.skip{width:52px;height:52px;min-width:52px;border-radius:50%;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;background:transparent;border:1px solid #46596A;color:#E7EEF2}
+.skip .ico{width:22px;height:22px}.skip small{font-size:11px;line-height:1;margin-top:1px;font-weight:600}
+.stage{background:#22313A}
+.stage .audioface{height:64px;color:#B9C8D0}
+.tl{height:64px;margin:6px 16px 16px}
+.tl .rail{position:absolute;left:0;right:0;top:20px;height:6px;border-radius:3px;background:#3A4E5A}
+.tl .done{position:absolute;left:0;right:0;top:20px;height:6px;border-radius:3px;background:#9CC3D6;width:auto;clip-path:inset(0 100% 0 0)}
+.tl.haswave .rail,.tl.haswave .done{top:14px;height:44px;background:none;border-radius:0}
+.tl.haswave .rail svg,.tl.haswave .done svg{width:100%;height:100%;display:block}
+.tl .rail svg rect{fill:#4C6472}.tl .done svg rect{fill:#A9CBDC}
+.mk{position:absolute;top:0;width:22px;height:22px;margin-left:-11px;border:0;padding:0;background:transparent}
+.mk::before{content:"";position:absolute;left:7px;top:4px;width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px #22313A}
+.mk.raw::before{background:transparent;box-shadow:inset 0 0 0 1.6px #E3BE74,0 0 0 2px #22313A}
+.mk.isfocus::after{content:"";position:absolute;left:5px;top:15px;width:12px;height:2px;border-radius:1px;background:#E3BE74}
+.pkCtl{display:flex;justify-content:center;align-items:center;gap:16px}
+.pkCtl button.skip{border-color:var(--line);color:var(--ink)}
+.pkCtl #pkRate{min-height:40px;border-radius:20px;padding:0 14px}
+.pkBar{position:relative;height:8px;background:var(--line);border-radius:4px;overflow:visible}
+.pkBar .wvb,.pkBar .wvp{position:absolute;inset:0;border-radius:4px}
+.pkBar .wvp{background:var(--teal);clip-path:inset(0 100% 0 0);width:auto!important}
+.pkBar.haswave{height:40px;background:none}
+.pkBar.haswave .wvb,.pkBar.haswave .wvp{background:none;border-radius:0}
+.pkBar svg{width:100%;height:100%;display:block}.pkBar .wvb rect{fill:light-dark(#D3DEE4,#33444E)}.pkBar .wvp rect{fill:var(--teal)}
+.pkMarks i{position:absolute;top:-9px;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:#E3BE74}
+.drop:not(.empty){justify-content:center;gap:12px;padding:10px 12px;border-style:solid}
+.drop label.btn{min-height:38px;padding:6px 18px;font-size:14px;font-weight:600;border-radius:19px;background:var(--tealbg);color:var(--teal);border:1px solid transparent}
+.drop.empty label.btn{margin-top:4px}
+
+/* v0.5.1 oynatıcı: açık pastel zemin */
+#play.playb{min-width:64px}
+.stage{background:light-dark(#EAF2F6,#1C2A33);border:1px solid light-dark(#DCE7ED,#2B3B45)}
+.stage .audioface{color:light-dark(#5F7783,#A9BEC9)}
+.ctrl{color:var(--ink)}
+.ctrl .clock{color:light-dark(#3B5260,#DCE6EB)}
+.ctrl .ratel{color:light-dark(#5F7783,#A9BEC9)}
+.ctrl #rate{background:light-dark(#FFFDF9,#22323C);color:var(--ink);border:1px solid light-dark(#D3E0E7,#3A4D59)}
+.ctrl button.playb{background:light-dark(#4A7489,#9CC3D6);color:light-dark(#FFFFFF,#14303D)}
+.ctrl button.skip{border-color:light-dark(#C3D5DF,#3E5361);color:light-dark(#3B5260,#DCE6EB);background:light-dark(#F6FAFC,transparent)}
+.tl .rail{background:light-dark(#D3E0E7,#33444E)}.tl .done{background:light-dark(#4A7489,#9CC3D6)}
+.tl .rail svg rect{fill:light-dark(#C9D9E2,#3A4D59)}.tl .done svg rect{fill:light-dark(#5E869B,#9CC3D6)}
+.mk::before{box-shadow:0 0 0 2px light-dark(#EAF2F6,#1C2A33)}
+.mk.raw::before{box-shadow:inset 0 0 0 1.6px #C99A3E,0 0 0 2px light-dark(#EAF2F6,#1C2A33)}
+
+/* v0.5.3 renk paleti "Eflatun ve sis grisi": GoReact ve GitHub'daki gibi düşük parlaklıkta nötr gri zemin, beyaz kartlar; düğmeler eflatun. Metin kontrastı WCAG AA (≥4,5:1) */
+:root{--bg:light-dark(#F3F4F7,#16151B);--panel:light-dark(#FFFFFF,#1F1D26);--ink:light-dark(#2A2833,#ECEAF2);--mute:light-dark(#5E5C6A,#ABA7B8);--line:light-dark(#E3E4EA,#312E3A);--teal:light-dark(#72589F,#C3B2EC);--tealbg:light-dark(#EFEAF7,#2C2540);--amber:light-dark(#8A6418,#EBCB8B);--amberbg:light-dark(#F8EDD5,#3A3121);--focus:light-dark(#E3BE74,#B8954E);--danger:light-dark(#A8463B,#F0A39A);--soft:light-dark(#B7A8DA,#6E5C93)}
+.btn{color:light-dark(#fff,#1E1730)}
+.pkMark{color:light-dark(#2A1F3D,#F4F1FA)}
+.toast{background:light-dark(#2F2A3B,#2C2838);color:#F4F1FA}
+.stage{background:light-dark(#F0EDF7,#1D1A26);border:1px solid light-dark(#E2DCEE,#332E40)}
+.stage .audioface{color:light-dark(#6B6380,#B4ACC8)}
+.ctrl .clock{color:light-dark(#4E4466,#E2DDEE)}
+.ctrl .ratel{color:light-dark(#6B6380,#B4ACC8)}
+.ctrl #rate{background:light-dark(#FFFFFF,#262230);color:var(--ink);border:1px solid light-dark(#DDD6EA,#3F3850)}
+.ctrl button.playb,.pkCtl button.playb{background:light-dark(#72589F,#C3B2EC);color:light-dark(#FFFFFF,#1E1730)}
+.ctrl button.skip{border-color:light-dark(#D6CDE6,#463F58);color:light-dark(#4E4466,#E2DDEE);background:light-dark(#FAF8FD,transparent)}
+.tl .rail{background:light-dark(#DDD6EA,#3A3448)}.tl .done{background:light-dark(#72589F,#C3B2EC)}
+.tl .rail svg rect{fill:light-dark(#D9D1E8,#3F3850)}.tl .done svg rect{fill:light-dark(#8A72B8,#C3B2EC)}
+.mk::before{box-shadow:0 0 0 2px light-dark(#F0EDF7,#1D1A26)}
+.mk.raw::before{box-shadow:inset 0 0 0 1.6px #C99A3E,0 0 0 2px light-dark(#F0EDF7,#1D1A26)}
+.pkBar .wvb rect{fill:light-dark(#DDD6EA,#3A3448)}
+
+/* v0.6.0 son keşif sürümü: kaldığınız yerden devam kartı, konuşma akışı ekseni ve açıklaması, telefonda gezinme ve form düzeni */
+.sub .ver{color:var(--mute);font-weight:500}
+.resume{margin:14px 0;padding:18px;border-radius:14px;background:var(--panel);border:1px solid var(--line);box-shadow:0 1px 2px light-dark(rgba(40,30,70,.05),rgba(0,0,0,.2))}
+.resume .k{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--teal)}
+.resume .rtop{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:6px 0 12px}.resume .rtop b{font-size:20px}
+.resume .rbar{height:8px;border-radius:4px;background:light-dark(#E6E1F0,#332E40);overflow:hidden}.resume .rbar i{display:block;height:100%;border-radius:4px;background:var(--teal)}
+.resume .rmeta{display:flex;justify-content:space-between;margin:8px 0 14px;font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.resume .racts{display:flex;flex-wrap:wrap;gap:10px}.resume .racts .btn,.resume .racts .btn2{min-height:52px;padding:0 22px;font-size:16px;border-radius:14px;flex:1 1 180px}
+.resume .rnote{margin:10px 0 0;font-size:14px}
+.tl{margin-bottom:4px}
+.tlx{display:flex;justify-content:space-between;margin:0 16px 6px;font-size:12px;color:light-dark(#6B6380,#B4ACC8);font-variant-numeric:tabular-nums}
+.tlg{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;margin:0 16px 12px;font-size:12px;color:light-dark(#6B6380,#B4ACC8)}.tlg:empty{display:none}
+.tlg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:-0.5px}.tlg i.raw{background:transparent;box-shadow:inset 0 0 0 1.6px #C99A3E}
+@media(max-width:600px){
+  .side{padding:4px 6px;gap:2px;overflow-x:visible}
+  .side button{flex:1 1 0;min-width:0;flex-direction:column;gap:3px;padding:6px 2px;min-height:58px;font-size:12px;line-height:1.15;white-space:normal;text-align:center;position:relative;border-radius:10px}
+  .side button span:not(.cnt){display:block;overflow-wrap:normal;hyphens:none;font-size:11.5px;letter-spacing:-.01em}
+  .side .cnt{position:absolute;top:3px;right:calc(50% - 22px);margin:0;padding:0 6px;font-size:10px}
+  .meta{grid-template-columns:repeat(2,minmax(0,1fr))}.meta>:first-child,.meta>:last-child{grid-column:1/-1}
+}
+</style>
+</body>
+</html>
