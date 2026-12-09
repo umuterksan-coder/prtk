@@ -1,6 +1,6 @@
 # Pratika Sandbox (kurulabilir web uygulaması)
 
-Bu klasör, Pratika teknik deneyinin telefona kurulabilen sürümüdür (Sandbox v0.8.2). Bir DecisionFit Analytics ürün deneyidir; güvenli ticari ürün (Pratika Academy) değildir.
+Bu klasör, Pratika teknik deneyinin telefona kurulabilen sürümüdür (Sandbox v0.8.3). Bir DecisionFit Analytics ürün deneyidir; güvenli ticari ürün (Pratika Academy) değildir.
 
 ## Ne içerir
 
@@ -11,7 +11,7 @@ Bu klasör, Pratika teknik deneyinin telefona kurulabilen sürümüdür (Sandbox
 
 ## Gözlem formları
 
-Mentor görünümündeki "Gözlem formları" ekranı adayın koçluk durumu seçilerek açılır. Eğitimdeki (stajdaki) ya da kimlik sahibi aday için ICF yetkinlik işaretlerine dayanan sade bir gözlem formu ve gözlemler boyunca ilerlemeyi gösteren bir gelişim tablosu sunar. ICF kimliğine hazırlanan aday için Mentor Koç Uzmanlığı (MCS) sahibi mentorun dolduracağı Oturum Gözlem Formlarını ve Birikimli Yetkinlik Değerlendirme Formunu (PCC ya da ACC) hazırlar; %67 eşiğini, 12 haftalık süreyi, etik niteleyicileri ve saat koşullarını denetler. Durum değiştiğinde gözlemler korunur. Formlar aday görünümünde yer almaz ve yazdırılabilir ya da PDF olarak kaydedilebilir. İşaret ifadeleri resmî metnin Türkçe özetidir; ICF'ye gönderilecek belge, içeriği aktarılmış ve imzalanmış resmî ICF formudur. Her gözlem kendi değerlendirme çerçevesini (ACC ya da PCC) taşır; sayısal eşik, tamamlanmış değerlendirme ve başvuruya hazırlık ayrı gösterilir; imzadan sonra değişen içerik yeniden onay ister. Telefonda gözlem kısmı (işaretler, kanıt, geri bildirim) tam kalır; resmî belge alanları ve yazdırma geri planda durur, istenirse açılır ve bilgisayarda tamamlanır. Form verileri yalnızca bu cihazın yerel depolamasında tutulur ve "Yedeği indir" ile alınan yedeğe girer; yedek yüklenirken doğrulanır.
+Mentor görünümündeki "Gözlem formları" ekranı adayın koçluk durumu seçilerek açılır. Eğitimdeki (stajdaki) ya da kimlik sahibi aday için ICF yetkinlik işaretlerine dayanan sade bir gözlem formu ve gözlemler boyunca ilerlemeyi gösteren bir gelişim tablosu sunar. ICF kimliğine hazırlanan aday için Mentor Koç Uzmanlığı (MCS) sahibi mentorun dolduracağı Oturum Gözlem Formlarını ve Birikimli Yetkinlik Değerlendirme Formunu (PCC ya da ACC) hazırlar; %67 eşiğini, 12 haftalık süreyi, etik niteleyicileri ve saat koşullarını denetler. Durum değiştiğinde gözlemler korunur. Formlar aday görünümünde yer almaz ve yazdırılabilir ya da PDF olarak kaydedilebilir. İşaret ifadeleri resmî metnin Türkçe özetidir; ICF'ye gönderilecek belge, içeriği aktarılmış ve imzalanmış resmî ICF formudur. Her gözlem kendi değerlendirme çerçevesini (ACC ya da PCC) taşır; sayısal eşik, tamamlanmış değerlendirme ve başvuruya hazırlık ayrı gösterilir; olumlu yeterlik sonucu en az üç tamamlanmış gözlem ve mentorun açık kararıyla verilir; imzadan sonra değişen içerik, aday ya da mentor bilgisi yeniden onay ister. Telefonda gözlem kısmı (işaretler, kanıt, geri bildirim) tam kalır; resmî belge alanları ve yazdırma geri planda durur, istenirse açılır ve bilgisayarda tamamlanır. Form verileri yalnızca bu cihazın yerel depolamasında tutulur ve "Yedeği indir" ile alınan yedeğe girer; yedek yüklenirken doğrulanır.
 
 ## Veri
 
