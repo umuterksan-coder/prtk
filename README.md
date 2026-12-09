@@ -1,6 +1,6 @@
 # Pratika Sandbox (kurulabilir web uygulaması)
 
-Bu klasör, Pratika teknik deneyinin telefona kurulabilen sürümüdür (Sandbox v0.6.0). Bir DecisionFit Analytics ürün deneyidir; güvenli ticari ürün (Pratika Academy) değildir.
+Bu klasör, Pratika teknik deneyinin telefona kurulabilen sürümüdür (Sandbox v0.8.0). Bir DecisionFit Analytics ürün deneyidir; güvenli ticari ürün (Pratika Academy) değildir.
 
 ## Ne içerir
 
@@ -8,6 +8,10 @@ Bu klasör, Pratika teknik deneyinin telefona kurulabilen sürümüdür (Sandbox
 - `manifest.webmanifest`: uygulama adı, simgesi ve tam ekran açılma ayarı.
 - `sw.js`: yalnızca uygulamanın kendi dosyalarını önbelleğe alan service worker; arayüz çevrimdışı açılabilir.
 - `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`: uygulama simgeleri.
+
+## Gözlem formları
+
+Mentor görünümündeki "Gözlem formları" ekranı adayın koçluk durumu seçilerek açılır. Eğitimdeki (stajdaki) ya da kimlik sahibi aday için ICF yetkinlik işaretlerine dayanan sade bir gözlem formu ve gözlemler boyunca ilerlemeyi gösteren bir gelişim tablosu sunar. ICF kimliğine hazırlanan aday için Mentor Koç Uzmanlığı (MCS) sahibi mentorun dolduracağı Oturum Gözlem Formlarını ve Birikimli Yetkinlik Değerlendirme Formunu (PCC ya da ACC) hazırlar; %67 eşiğini, 12 haftalık süreyi, etik niteleyicileri ve saat koşullarını denetler. Durum değiştiğinde gözlemler korunur. Formlar aday görünümünde yer almaz ve yazdırılabilir ya da PDF olarak kaydedilebilir. İşaret ifadeleri resmî metnin Türkçe özetidir; ICF'ye gönderilecek belge, içeriği aktarılmış ve imzalanmış resmî ICF formudur. Form verileri yalnızca bu cihazın yerel depolamasında tutulur.
 
 ## Veri
 

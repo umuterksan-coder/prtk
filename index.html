@@ -109,7 +109,7 @@ button.stat:hover{border-color:var(--teal)}
 <header class="top">
   <div class="brand">
     <svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#E9E3F4"/><path d="M7 22 C 10 22, 11 15, 14 15 S 18 27, 21 27 S 25 13, 28 13 S 32 22, 34 22" fill="none" stroke="#72589F" stroke-width="2.4" stroke-linecap="round"/><circle cx="28" cy="13" r="3.2" fill="#E3BE74" stroke="#E9E3F4" stroke-width="1.2"/></svg>
-    <div><b>Pratika</b><small class="sub">Dinle. Yakala. Geliştir. <span class="ver">· Sandbox v0.6.0</span></small></div>
+    <div><b>Pratika</b><small class="sub">Dinle. Yakala. Geliştir. <span class="ver">· Sandbox v0.8.0</span></small></div>
   </div>
   <div class="seg" role="group" aria-label="Görünüm">
     <button type="button" data-view="mentor" aria-pressed="true">Mentor görünümü</button>
@@ -120,6 +120,7 @@ button.stat:hover{border-color:var(--teal)}
 <div id="saveWarn" style="padding:0 max(4vw,16px)"></div>
 <div class="shell"><nav class="side" id="side" aria-label="Menü"></nav><div class="main">
 <section class="home" id="home" hidden></section>
+<section class="mcs" id="mcs" hidden aria-label="ICF mentor koçluğu formları"></section>
 <div id="work">
 <div class="crumb" id="crumb"></div>
 <nav class="tabs" role="tablist" aria-label="Görüşmeler">
@@ -275,18 +276,89 @@ table.cmp tr.isfocus td{background:light-dark(#fff6cf,#3a3313)}
 </div>
 <div class="toast" id="toast" hidden><span id="toastText"></span><button type="button" id="toastBtn">Geri al</button></div>
 
+<style>
+/* v0.7.0: ICF mentor koçluğu formları */
+.mcs{display:grid;gap:14px}
+.mcs h2{font-size:20px;margin:0}
+.mcs h4{font-size:14px;font-weight:700;margin:20px 0 8px;color:var(--ink)}
+.mtop{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}
+.mtop h3{margin:0}
+.mbtns{display:flex;gap:8px;flex-wrap:wrap}
+.msm{min-height:36px;padding:5px 12px;font-size:14px}
+.mdanger{color:var(--danger)}
+.msmall{font-size:14px;margin:6px 0 0}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px 14px;margin-top:8px}
+.mcs input[type=email]{width:100%;min-height:44px;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:var(--panel)}
+.mf label{margin:0}.mf input,.mf select,.mf textarea{margin-top:4px}
+.mw{grid-column:1/-1}
+.mro{padding:9px 0;font-weight:600}
+.mrad{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.mrad label{display:inline-flex;align-items:center;gap:6px;margin:0;padding:5px 10px;border:1px solid var(--line);border-radius:8px;font-size:13px;font-weight:600;color:var(--ink);min-height:36px;cursor:pointer}
+.mrad label:has(input:checked){background:var(--tealbg);border-color:var(--teal)}
+.mck{display:flex;gap:8px;align-items:flex-start;font-size:14px;font-weight:500;color:var(--ink);margin:6px 0}
+.mck input{margin-top:3px;width:18px;height:18px;flex:none}
+.mtabs{display:flex;flex-wrap:wrap;gap:8px}
+.mtb{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:var(--panel);font-weight:600;font-size:14px}
+.mtb[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:light-dark(#fff,#10202A)}
+.madd{border-style:dashed}
+.mst{font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px}
+.mst.mgo{background:var(--tealbg);color:var(--teal)}.mst.mno{background:var(--amberbg);color:var(--amber)}
+.mtb[aria-pressed=true] .mst{background:rgba(255,255,255,.22);color:inherit}
+.mready{list-style:none;padding:0;margin:4px 0 0;display:grid;gap:4px;font-size:14px}
+.mready li.ok span{color:var(--teal);font-weight:700}.mready li.no{color:var(--ink)}.mready li.no span{color:var(--amber)}
+.mcomp{border:1px solid var(--line);border-radius:10px;padding:10px 14px 4px;margin:12px 0 0}
+.mcomp legend{font-weight:700;font-size:14px;padding:0 6px}
+.mcc{font-weight:500;color:var(--mute);font-size:13px}
+.mrow{display:grid;grid-template-columns:minmax(0,1.3fr) auto;gap:6px 12px;align-items:start;padding:8px 0;border-top:1px solid var(--line)}
+.mcomp .mrow:first-of-type{border-top:0}
+.mmk{font-size:14px}.mmk b{display:inline-block;min-width:38px}
+.mev{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,220px);gap:8px}
+.mev textarea{min-height:40px;font-size:14px}
+.mev select{font-size:13px}
+@media(max-width:700px){.mrow{grid-template-columns:minmax(0,1fr)}.mev{grid-template-columns:minmax(0,1fr)}}
+.msum{margin-top:12px;font-weight:600;font-size:14px}
+.mfb{margin-top:6px}.mfb h4{margin-top:10px;font-size:13px;color:var(--mute)}
+.mfbrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px 12px;padding:8px 0;border-top:1px solid var(--line);align-items:end}
+.mtw{overflow-x:auto}
+.mtab2{border-collapse:collapse;width:100%;font-size:13px}
+.mtab2 th,.mtab2 td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.mtab2 .mc{text-align:center;width:42px}.mok{color:var(--teal);font-weight:800}
+.mgh th{background:light-dark(#f3f1ec,#20282c);font-size:13px}
+.mtot td{font-size:13px;color:var(--mute)}
+.mgo{color:var(--teal)}.mno{color:var(--amber)}
+.mchoose{display:grid;gap:10px;margin-top:12px}
+.mchoice{display:grid;gap:4px;text-align:left;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--panel);min-height:44px;font-size:15px}
+.mchoice span{font-size:14px;color:var(--mute);font-weight:500}
+.mchoice:hover{border-color:var(--teal)}
+.mst.mgel{background:light-dark(#efedff,#2a2840);color:light-dark(#4b3f99,#c9c2ff)}
+.mincl{margin:10px 0 4px;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
+.mready li.info span{color:var(--mute);font-weight:700}
+#mcsPrint{display:none}
+@media print{
+ body.mprint>*:not(#mcsPrint){display:none!important}
+ body.mprint{background:#fff;color:#000}
+ body.mprint #mcsPrint{display:block!important;font-family:'Times New Roman',Times,serif;font-size:11pt;color:#000}
+ #mcsPrint h1{font-size:15pt;margin:0 0 4pt}#mcsPrint h2{font-size:12pt;margin:12pt 0 4pt;break-after:avoid}
+ #mcsPrint .pn{font-size:9.5pt;color:#333}
+ #mcsPrint .pt{border-collapse:collapse;width:100%;margin:4pt 0}#mcsPrint .pt th,#mcsPrint .pt td{border:0.5pt solid #777;padding:3pt 5pt;text-align:left;vertical-align:top}
+ #mcsPrint .pt tr{break-inside:avoid}#mcsPrint .pt th{background:#eee;font-weight:bold}
+ #mcsPrint .psig{height:34pt}
+ @page{margin:16mm}
+}
+</style>
+<div id="mcsPrint" hidden></div>
 <script>
 {
 const COMPS=['Etik uygulamaları gösterir','Koçluk zihniyetini somutlaştırır','Anlaşmaları oluşturur ve sürdürür','Güven ve emniyet ortamı geliştirir','Varlığını sürdürür','Aktif dinler','Farkındalık uyandırır','Danışanın gelişimini kolaylaştırır'];
 const METHODS={kayit:'Kayıttan gözlem (kayıt burada incelendi)',canli:'Canlı gözlem (mentor görüşmeye katıldı)',onceden:'Önceden yapılmış gözlem (kayıt daha önce dinlendi)'};
 const TYPES={egitim:'Eğitim içi uygulama',gozlem:'Gözlemlenen koçluk görüşmesi',mentor:'Resmî mentor koçluğu'};
 const LEVELS=['Belirgin ilerleme','Kısmi ilerleme','Değişim görülmedi','Yeterli gözlem oluşmadı'];
-const NOOBS='Yeterli gözlem oluşmadı',VER='Sandbox v0.6.0 · 08.12.2026';
+const NOOBS='Yeterli gözlem oluşmadı',VER='Sandbox v0.8.0 · 09.12.2026';
 const RET={tamam:'Değerlendirme tamamlanınca silinecek',gun30:'En geç 30 gün içinde silinecek',egitim:'Eğitim programı süresince saklanacak'};
 const KEY='pratika-teknik-deney-v1';
 const blank=()=>({type:'egitim',coach:'',coachee:'',date:'',fileName:'',fileSig:'',fileHash:'',fileHashKind:'',dur:0,pos:0,notes:[],decision:'',general:'',obsMethod:'kayit',decisionDigest:'',focus:{comp:'',goal:'',version:1,history:[],evidence:null,evidenceGen:'',evidenceAt:''},focusObs:{level:'',text:'',comp:'',ver:0,goal:''},selfFocus:{level:'',text:'',comp:'',ver:0,goal:''},approval:null,approvalLog:[],consent:{status:'bekleniyor',ok:false,at:'',retention:'',by:'',hash:'',withdrawnAt:''},consentLog:[],corrections:[],rounds:[],recDeleted:null,active:0,time:{play:0,write:0,other:0,idle:0,aday:0,bg:0}});
 let S={view:'mentor',tab:'g1',screen:'home',sessions:{g1:blank(),g2:blank()}};
-try{const p=JSON.parse(localStorage.getItem(KEY)||'null');if(p&&p.sessions){S.view=p.view||'mentor';S.tab=p.tab||'g1';S.screen=p.screen==='aday'?'aday':'home';S.showSamples=p.showSamples!==false;S.pk=p.pk===true;['g1','g2'].forEach(k=>{const b=blank(),o=p.sessions[k]||{};const s=Object.assign(b,o);s.focus=Object.assign(blank().focus,o.focus);s.focusObs=Object.assign(blank().focusObs,o.focusObs);s.selfFocus=Object.assign(blank().selfFocus,o.selfFocus);s.time=Object.assign(blank().time,o.time);s.consent=Object.assign(blank().consent,o.consent);if(!s.consent.status)s.consent.status=s.consent.ok?(s.consent.withdrawnAt?'geri_cekildi':'gecerli'):'bekleniyor';s.consent.ok=s.consent.status==='gecerli';if(!Array.isArray(s.consentLog))s.consentLog=[];if(!Array.isArray(s.corrections))s.corrections=[];if(!Array.isArray(s.rounds))s.rounds=[];if(!s.recDeleted||typeof s.recDeleted!=='object')s.recDeleted=null;if(!Array.isArray(s.approvalLog))s.approvalLog=[];if(s.approval&&!s.approval.parts){s.approvalLog.push({by:s.approval.by,at:s.approval.at,digest:'-',endedAt:new Date().toLocaleString('tr-TR'),why:'eski sürümde verilen onay içerik özeti taşımıyor'});s.approval=null}S.sessions[k]=s})}}catch(e){}
+try{const p=JSON.parse(localStorage.getItem(KEY)||'null');if(p&&p.sessions){S.view=p.view||'mentor';S.tab=p.tab||'g1';S.screen=p.screen==='aday'?'aday':p.screen==='mcs'?'mcs':'home';S.mcs=p.mcs;S.showSamples=p.showSamples!==false;S.pk=p.pk===true;['g1','g2'].forEach(k=>{const b=blank(),o=p.sessions[k]||{};const s=Object.assign(b,o);s.focus=Object.assign(blank().focus,o.focus);s.focusObs=Object.assign(blank().focusObs,o.focusObs);s.selfFocus=Object.assign(blank().selfFocus,o.selfFocus);s.time=Object.assign(blank().time,o.time);s.consent=Object.assign(blank().consent,o.consent);if(!s.consent.status)s.consent.status=s.consent.ok?(s.consent.withdrawnAt?'geri_cekildi':'gecerli'):'bekleniyor';s.consent.ok=s.consent.status==='gecerli';if(!Array.isArray(s.consentLog))s.consentLog=[];if(!Array.isArray(s.corrections))s.corrections=[];if(!Array.isArray(s.rounds))s.rounds=[];if(!s.recDeleted||typeof s.recDeleted!=='object')s.recDeleted=null;if(!Array.isArray(s.approvalLog))s.approvalLog=[];if(s.approval&&!s.approval.parts){s.approvalLog.push({by:s.approval.by,at:s.approval.at,digest:'-',endedAt:new Date().toLocaleString('tr-TR'),why:'eski sürümde verilen onay içerik özeti taşımıyor'});s.approval=null}S.sessions[k]=s})}}catch(e){}
 /* Gelişim izi tek bir koç adayına aittir: aday adı iki görüşmede ortaktır. */
 {const a=S.sessions.g1,b=S.sessions.g2,c=a.coach||b.coach;a.coach=b.coach=c}
 let focusEdit=false,pendingFile=null,editId=null,noteFilter='all';
@@ -591,13 +663,13 @@ function nextJob(){const n=candName(),st={g1:sStat('g1'),g2:sStat('g2')},no=k=>k
   if(done(st.g1)&&done(st.g2))return{t:`${n} · iki görüşme tamamlandı`,d:'Geri bildirimden hedefe, hedeften sonraki gözleme giden gelişim izine bakın.',k:'iz',b:'Gelişim izini aç'};
   return{t:`${n} · görüşmeler`,d:'Görüşmelerin durumunu açıp kontrol edin.',k:'g1',b:'Görüşmeyi aç'}}
 const nextTab=()=>nextJob().k;
-const IC={home:'<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>',people:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5 6-5s5.4 1.6 6 5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2c2.6.2 4.4 1.8 5 4.8"/>',inbox:'<path d="M4 13l2.5-8h11L20 13v6H4z"/><path d="M4 13h5l1 2h4l1-2h5"/>',trace:'<path d="M4 18l5-6 4 3 7-9"/><circle cx="20" cy="6" r="1.5"/>',data:'<ellipse cx="12" cy="6" rx="7" ry="2.6"/><path d="M5 6v6c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6V6M5 12v6c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6v-6"/>'};
+const IC={form:'<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M10 12l1.6 1.6L15 10"/><path d="M10 17h5"/>',home:'<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>',people:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5 6-5s5.4 1.6 6 5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2c2.6.2 4.4 1.8 5 4.8"/>',inbox:'<path d="M4 13l2.5-8h11L20 13v6H4z"/><path d="M4 13h5l1 2h4l1-2h5"/>',trace:'<path d="M4 18l5-6 4 3 7-9"/><circle cx="20" cy="6" r="1.5"/>',data:'<ellipse cx="12" cy="6" rx="7" ry="2.6"/><path d="M5 6v6c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6V6M5 12v6c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6v-6"/>'};
 const ic=n=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
 function allRows(){return S.showSamples===false?[liveRow()]:[liveRow(),...SAMPLES]}
 function renderSide(){const m=S.view==='mentor',home=S.screen==='home';
   const pend=allRows().reduce((a,r)=>a+[r.g1,r.g2].filter(x=>GRP.pending.includes(x)).length,0);
   const it=(nav,icon,label,cur,extra='')=>`<button type="button" data-nav="${nav}"${cur?' aria-current="page"':''}>${ic(icon)}<span>${label}</span>${extra}</button>`;
-  $('side').innerHTML=m?`<div class="grp">Mentor</div>${it('home','home','Ana sayfa',home&&homeFilter==='all')}${it('list','people','Adaylar',!home&&S.tab!=='iz')}${it('pending','inbox','Bekleyenler',home&&homeFilter==='pending',pend?`<span class="cnt">${pend}</span>`:'')}${it('trace','trace','Gelişim izi',!home&&S.tab==='iz')}${it('data','data','Ölçüm ve yedek',false)}<div class="foot">${esc(VER)}<br>Gerçek giriş ve rol ayrımı yoktur.</div>`
+  $('side').innerHTML=m?`<div class="grp">Mentor</div>${it('home','home','Ana sayfa',home&&homeFilter==='all')}${it('list','people','Adaylar',!home&&S.screen!=='mcs'&&S.tab!=='iz')}${it('pending','inbox','Bekleyenler',home&&homeFilter==='pending',pend?`<span class="cnt">${pend}</span>`:'')}${it('trace','trace','Gelişim izi',!home&&S.screen!=='mcs'&&S.tab==='iz')}${it('mcs','form',S.mcs&&S.mcs.status==='kimlik'?'ICF formları':'Gözlem formları',S.screen==='mcs')}${it('data','data','Ölçüm ve yedek',false)}<div class="foot">${esc(VER)}<br>Gerçek giriş ve rol ayrımı yoktur.</div>`
     :`<div class="grp">Aday</div>${it('home','home','Ana sayfa',home)}${it('g1','people','Görüşme 1',!home&&S.tab==='g1')}${it('g2','people','Görüşme 2',!home&&S.tab==='g2')}${it('trace','trace','Gelişim izim',!home&&S.tab==='iz')}<div class="foot">${esc(VER)}</div>`}
 /* v0.6.0: telefonda ana sayfanın başında "kaldığınız yerden devam edin" kartı: yarım kalan dinleme ve sınıflandırılmamış işaretler. */
 const myMarkCount=s=>s.notes.filter(n=>n.who==='mentor'&&n.mark).length;
@@ -631,7 +703,7 @@ function renderCrumb(){const m=S.view==='mentor',n=candName();
   $('crumb').innerHTML=`<button type="button" class="back" data-go="home">← ${m?'Adaylar':'Ana sayfa'}</button><div class="who"><span class="av" style="--c:#72589F">${esc(initials(n))}</span><div><b>${esc(n)}</b> <span class="tag live">Deneme</span><div class="mute">Görüşme 1 ${stChip(sStat('g1'))} · Görüşme 2 ${stChip(sStat('g2'))}</div></div></div>`}
 function openWork(k){S.screen='aday';S.tab=k;focusEdit=false;noteFilter='all';pendingFile=null;pendingConsent=null;pendingConsentCand=null;$('fileWarn').innerHTML='';closeComposer();renderAll();window.scrollTo(0,0)}
 function goHome(f){S.screen='home';pendingFile=null;pendingConsent=null;pendingConsentCand=null;$('fileWarn').innerHTML='';if(f)homeFilter=f;$('vid').pause();$('aud').pause();closeComposer();renderAll();window.scrollTo(0,0)}
-function renderAll(){renderHead();renderSide();if(S.screen==='home'){$('home').hidden=false;$('work').hidden=true;$('vid').pause();$('aud').pause();renderHome();save();return}$('home').hidden=true;$('work').hidden=false;renderCrumb();renderFocusbar();if(isSession()){renderMeta();renderConsent();loadMedia();syncAdd();renderTimeline();renderNotes();renderBelow()}else{$('vid').pause();$('aud').pause();renderTrace()}save()}
+function renderAll(){if(S.screen==='mcs'&&S.view!=='mentor')S.screen='home';renderHead();renderSide();$('mcs').hidden=S.screen!=='mcs';if(S.screen==='mcs'){$('home').hidden=true;$('work').hidden=true;$('vid').pause();$('aud').pause();renderMcs();save();return}if(S.screen==='home'){$('home').hidden=false;$('work').hidden=true;$('vid').pause();$('aud').pause();renderHome();save();return}$('home').hidden=true;$('work').hidden=false;renderCrumb();renderFocusbar();if(isSession()){renderMeta();renderConsent();loadMedia();syncAdd();renderTimeline();renderNotes();renderBelow()}else{$('vid').pause();$('aud').pause();renderTrace()}save()}
 
 function tick(){
   if(!isSession()||!urls[S.tab])return;
@@ -771,7 +843,7 @@ $('trace').addEventListener('click',e=>{
   if(b.dataset.act==='export'){exportData($('traceMsg'));return}
   if(b.dataset.act==='copy'||b.dataset.act==='copyfull'){const full=b.dataset.act==='copyfull',t=summary(full);const fallback=()=>{$('traceMsg').innerHTML=`<p class="mute">Kopyalama izni verilmedi; metni buradan seçip kopyalayın:</p><textarea style="min-height:220px">${esc(t)}</textarea>`};try{navigator.clipboard.writeText(t).then(()=>{$('traceMsg').innerHTML=full?'<div class="warn">Tam özet panoya kopyalandı. Ad ve not metni içerir; yapıştırdığınız yerden işiniz bitince silin.</div>':'<div class="stamp">Ölçüm özeti panoya kopyalandı; ad ve not metni içermez.</div>'}).catch(fallback)}catch(err){fallback()}}
   if(b.dataset.act==='reset'){$('traceMsg').innerHTML='<div class="warn">Bütün notlar, kararlar, onaylar ve odaklar silinecek; açık kayıtlar oynatıcıdan kaldırılacak. <button type="button" class="btn2" data-act="reset2" style="margin-left:8px">Evet, sıfırla</button></div>'}
-  if(b.dataset.act==='reset2'){const mcl=mclear();S.pk=false;if(pkRec)stopVoice(true);pkCapCtx=null;cqRun=null;vclear();closePocket();pendingFile=null;pendingConsent=null;pendingConsentCand=null;clearMedia();S.sessions={g1:blank(),g2:blank()};focusEdit=false;undo=null;$('toast').hidden=true;save();renderAll();$('traceMsg').innerHTML='<div class="stamp">Sıfırlandı: notlar, kararlar, onaylar ve odaklar silindi; kayıtlar oynatıcıdan kaldırıldı.</div><div id="resetCopy"></div>';mcl.then(ok=>{const el=$('resetCopy');if(!el)return;el.innerHTML=ok===true?'<p class="mute" style="margin:6px 0 0">Kayıtların bu cihazdaki kopyaları da silindi.</p>':'<div class="warn" role="alert">Kayıtların bu cihazdaki kopyaları '+(ok===null?'için silme doğrulanamadı':'silinemedi')+'. Uygulama yeniden açıldığında silme yeniden denenir.</div>'})}
+  if(b.dataset.act==='reset2'){const mcl=mclear();S.pk=false;if(pkRec)stopVoice(true);pkCapCtx=null;cqRun=null;vclear();closePocket();pendingFile=null;pendingConsent=null;pendingConsentCand=null;clearMedia();S.sessions={g1:blank(),g2:blank()};S.mcs=mcsBlank();focusEdit=false;undo=null;$('toast').hidden=true;save();renderAll();$('traceMsg').innerHTML='<div class="stamp">Sıfırlandı: notlar, kararlar, onaylar ve odaklar silindi; kayıtlar oynatıcıdan kaldırıldı.</div><div id="resetCopy"></div>';mcl.then(ok=>{const el=$('resetCopy');if(!el)return;el.innerHTML=ok===true?'<p class="mute" style="margin:6px 0 0">Kayıtların bu cihazdaki kopyaları da silindi.</p>':'<div class="warn" role="alert">Kayıtların bu cihazdaki kopyaları '+(ok===null?'için silme doğrulanamadı':'silinemedi')+'. Uygulama yeniden açıldığında silme yeniden denenir.</div>'})}
 });
 /* Yedek, yapısı ve veri tipleri doğrulandıktan sonra tek adımda yüklenir; hata olursa mevcut çalışma değişmez. */
 function parseBackup(t){
@@ -816,7 +888,7 @@ $('home').addEventListener('click',e=>{const o=e.target.closest('[data-open]');i
 $('crumb').addEventListener('click',e=>{if(e.target.closest('[data-go=home]'))goHome()});
 $('side').addEventListener('click',e=>{const b=e.target.closest('[data-nav]');if(!b)return;const n=b.dataset.nav;
   if(n==='home')goHome('all');else if(n==='pending')goHome('pending');else if(n==='list'){if(S.view==='mentor')goHome('all');}
-  else if(n==='trace')openWork('iz');else if(n==='g1'||n==='g2')openWork(n);else if(n==='data'){openWork('iz');setTimeout(()=>{const t=$('traceMsg');if(t)t.scrollIntoView({behavior:'smooth',block:'center'})},50)}});
+  else if(n==='trace')openWork('iz');else if(n==='mcs')openMcs();else if(n==='g1'||n==='g2')openWork(n);else if(n==='data'){openWork('iz');setTimeout(()=>{const t=$('traceMsg');if(t)t.scrollIntoView({behavior:'smooth',block:'center'})},50)}});
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{S.tab=b.dataset.tab;focusEdit=false;noteFilter='all';pendingFile=null;$('fileWarn').innerHTML='';closeComposer();renderAll()}));
 
 document.addEventListener('pointerdown',()=>{lastAct=Date.now()});
@@ -1050,6 +1122,225 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
 }
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEv=e;if(!matchMedia('(display-mode: standalone)').matches)appBar('Pratika\'yı telefonunuza uygulama olarak kurabilirsiniz: değerlendirmek için masanıza bağlı kalmayın.','Uygulamayı yükle',()=>{const ev=installEv;installEv=null;$('appBar').hidden=true;if(ev)ev.prompt()})});
 window.addEventListener('appinstalled',()=>{$('appBar').hidden=true});
+
+/* v0.7.0: ICF mentor koçluğu formları. 1 Ocak 2027'den itibaren kimlik başvurusunda sayılan mentor koçluğu yalnızca Mentor Koç Uzmanlığı (MCS) sahibi bir mentorla yürütülür.
+   Mentor gözlediği her koçluk görüşmesi için bir Oturum Gözlem Formu doldurur (en az üç görüşme, ilk ve son mentor görüşmesi arasında en az 12 hafta),
+   sonda bu formlara dayanan Birikimli Yetkinlik Değerlendirme Formunu hazırlar. Bir işaret herhangi bir gözlem formunda "gözlendi" ise yeterlik gösterilmiş sayılır;
+   her yetkinlikte işaretlerin en az üçte ikisi (%67) gösterilmiş olmalıdır. İşaret metinleri ICF'nin resmî formlarındaki ifadelerin Pratika'ya ait Türkçe özetleridir;
+   resmî gönderim, imzalanıp PDF olarak kaydedilen ICF formuyla yapılır. Bu ekran o formları eksiksiz doldurmak için gereken içeriği ve denetimleri hazırlar.
+   v0.8.0: ekran adayın koçluk durumuna göre biçimlenir. Eğitimdeki (stajdaki) ya da kimlik sahibi aday için sade gözlem formu ve gelişim tablosu;
+   ICF kimliğine hazırlanan aday için resmî formlar. Durum değişince gözlemler korunur; ICF formlarına yalnızca dahil edilen gözlemler girer. Formlar aday görünümünde yer almaz. */
+const MST={egitim:'Eğitimde ya da stajda',kimlik:'ICF kimliğine hazırlanıyor (ACC ya da PCC)',sahip:'Kimlik sahibi, gelişim ya da yenileme için'};
+const MSTD={egitim:'Uygulama görüşmeleri ICF yetkinlik işaretlerine göre gözlenir; başvuruya özgü alanlar gizlenir.',kimlik:'MCS sahibi mentorun dolduracağı resmî Oturum Gözlem Formları ve Birikimli Yetkinlik Değerlendirme Formu hazırlanır.',sahip:'Görüşmeler gelişim amacıyla gözlenir; başvuruya özgü alanlar gizlenir.'};
+const mMode=()=>S.mcs&&S.mcs.status==='kimlik'?'icf':'gel';
+const MK={PCC:{
+ 3:[['3.1','Bu oturumda ulaşılmak isteneni danışanla birlikte belirler ya da yeniden teyit eder'],['3.2','Bu oturum için başarı ölçütünü danışanla birlikte tanımlar ya da teyit eder'],['3.3','Ulaşmak istediği şeyin danışan için neden önemli ya da anlamlı olduğunu keşfeder'],['3.4','Hedefe ulaşmak için ele alınması gerekeni danışanla birlikte tanımlar']],
+ 4:[['4.1','Danışanın kendine özgü yeteneklerini, içgörülerini ve emeğini takdir eder'],['4.2','Danışana destek, empati ya da ilgi gösterir'],['4.3','Danışanın duygu, algı, kaygı, inanç ya da önerilerini ifade etmesini destekler'],['4.4','Danışanı koçun katkılarına dilediği gibi yanıt vermeye davet eder ve yanıtı kabul eder']],
+ 5:[['5.1','Danışanın bütün kişiliğine yanıt verir (kim)'],['5.2','Oturum boyunca danışanın ulaşmak istediğine yanıt verir (ne)'],['5.3','Oturumda ne olacağını danışanın seçmesini destekler'],['5.4','Danışanı daha iyi tanımaya merak gösterir'],['5.5','Sessizliğe, duraksamaya ya da düşünmeye alan açar']],
+ 6:[['6.1','Soru ve gözlemlerini danışan ya da durumu hakkında öğrendiklerine göre uyarlar'],['6.2','Danışanın kullandığı sözcükleri keşfeder'],['6.3','Danışanın duygularını keşfeder'],['6.4','Enerji değişimlerini, sözsüz ipuçlarını ya da diğer davranışları keşfeder (belirgin bir değişim yoksa gözlendi sayılır)'],['6.5','Danışanın kendini ya da dünyasını şu anda nasıl algıladığını keşfeder'],['6.6','Belirtilmiş bir koçluk amacı yoksa danışanın sözünü kesmeden konuşmasını tamamlatır'],['6.7','Danışanın aktardığını açıklık ve anlaşılırlık için kısaca yansıtır ya da özetler']],
+ 7:[['7.1','Danışanın düşünme, duygu, değer, ihtiyaç, istek, inanç ya da davranışlarına dair sorular sorar'],['7.2','Danışanın kendine dair yeni ya da genişlemiş bakışlar geliştirmesine yönelik sorular sorar (kim)'],['7.3','Danışanın durumuna dair yeni ya da genişlemiş bakışlar geliştirmesine yönelik sorular sorar (ne)'],['7.4','İstenen sonuca doğru mevcut düşünme, duygu ya da davranışın ötesine geçiren sorular sorar'],['7.5','Gözlem, sezgi, düşünce ya da duygularını bağlanmadan paylaşır ve danışanı keşfe davet eder'],['7.6','Açık, doğrudan, çoğunlukla açık uçlu soruları tek tek ve düşünmeye zaman bırakan bir hızda sorar'],['7.7','Genel olarak açık ve öz bir dil kullanır'],['7.8','Konuşmanın çoğunu danışana bırakır']],
+ 8:[['8.1','Oturum hedefine doğru ilerlemeyi keşfetmeye davet eder ya da alan açar'],['8.2','Danışanı bu oturumda kendine dair öğrendiklerini ifade etmeye davet eder (kim)'],['8.3','Danışanı bu oturumda durumuna dair öğrendiklerini ifade etmeye davet eder (ne)'],['8.4','Danışanı yeni öğrendiklerini nasıl kullanacağını düşünmeye davet eder'],['8.5','Oturum sonrası düşünme, yansıtma ya da eylemi danışanla birlikte tasarlar'],['8.6','İlerleme yolunu, kaynakları, desteği ve olası engelleri danışanla birlikte ele alır'],['8.7','Danışanın kendisi için en uygun hesap verebilirlik yöntemini birlikte tasarlar'],['8.8','Danışanın ilerlemesini ve öğrenmesini kutlar'],['8.9','Oturumu nasıl tamamlamak istediğini danışanla birlikte belirler']]},
+ACC:{
+ 3:[['A3.1','Danışanın konusunu danışanla birlikte keşfeder'],['A3.2','Oturum sonunda ulaşılmak istenen sonuçta danışanla uzlaşır'],['A3.3','Bu sonucun danışan için önemini keşfeder'],['A3.4','Oturum boyunca üzerinde uzlaşılan gündemi gözetir']],
+ 4:[['A4.1','Danışanın oturumdaki emeğini takdir eder'],['A4.2','Danışana saygı, destek ya da ilgi ifade eder'],['A4.3','Danışanın duygu, algı, kaygı ya da inançlarını ifade etmesini destekler']],
+ 5:[['A5.1','Danışanı dikkatle gözler ve ona yanıt verir'],['A5.2','Danışana, gündemine ya da her ikisine merak gösterir'],['A5.3','Oturumda danışanın yön vermesine alan açar'],['A5.4','Danışanın düşünmesi için sessiz kalır']],
+ 6:[['A6.1','Duygu, algı, zorluk ya da inançları fark ederek dinler'],['A6.2','Danışanın dil kullanımını sorar, keşfeder ya da konuşmaya katar'],['A6.3','Anladığını teyit etmek için danışanın aktardığını özetler ya da yeniden ifade eder']],
+ 7:[['A7.1','Danışanın durumu farklı bakış açılarından görmesini destekler'],['A7.2','Danışanın duygu, algı, davranış ya da inançlarını sorar'],['A7.3','Açık ve açık uçlu soruları tek tek sorar']],
+ 8:[['A8.1','Danışana oturumda neler öğrendiğini sorar'],['A8.2','Danışanın öğrendiklerini sonraki adımları planlamakta kullanmasını destekler'],['A8.3','Danışanın oturumu kapatmasını destekler']]}};
+const MTH={PCC:{3:3,4:3,5:4,6:5,7:6,8:6},ACC:{3:3,4:2,5:3,6:2,7:2,8:2}};
+const MRATE={PCC:[['o','Gözlendi'],['n','Gözlenmedi']],ACC:[['ex','Standardın üstünde'],['me','Standardı karşılıyor'],['be','Standardın altında'],['dn','Standardı karşılamıyor'],['na','Uygulanamaz']]};
+const MRL={o:'Gözlendi',n:'Gözlenmedi',ex:'Standardın üstünde',me:'Standardı karşılıyor',be:'Standardın altında',dn:'Standardı karşılamıyor',na:'Uygulanamaz'};
+const MOK=v=>v==='o'||v==='ex'||v==='me';
+const MMOD={kayit:'Kayıttan',sanal:'Çevrim içi canlı',yuz:'Yüz yüze canlı'};
+const MCN=[3,4,5,6,7,8];
+const muid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const mfb=()=>({c:'',m:'',t:''});
+const mses=icf=>({id:muid(),icf:icf===undefined?mMode()==='icf':!!icf,clientDate:'',mentorDate:'',modality:'kayit',dur:'',src:'',q1:'',q2:'',ethicsNote:'',r:{},ev:{},str:[mfb(),mfb()],dev:[mfb(),mfb()],pre:'',post:'',chk:[false,false,false],signName:'',signDate:''});
+const mcsBlank=()=>({status:'',level:'PCC',mentorName:'',mentorEmail:'',clientName:'',clientEmail:'',hInd:'',hGrp:'',open:0,sessions:[mses(true),mses(true),mses(true)],crf:{date:'',chk:[false,false,false],ethics:'',ethicsNote:'',str:[mfb(),mfb()],dev:[mfb(),mfb()],attest:false,signName:'',signDate:''}});
+function mcsNorm(o){const b=mcsBlank();o=o&&typeof o==='object'?o:{};const m=Object.assign(b,o);m.level=m.level==='ACC'?'ACC':'PCC';
+  const had=Array.isArray(o.sessions)&&o.sessions.some(x=>x&&(Object.keys(x.r||{}).length||x.mentorDate||x.clientDate));m.status=MST[o.status]?o.status:(had?'kimlik':'');
+  const fbs=a=>Array.isArray(a)&&a.length?a.map(x=>Object.assign(mfb(),x)):[mfb(),mfb()];
+  m.sessions=(Array.isArray(o.sessions)&&o.sessions.length?o.sessions:b.sessions).map(x=>{const s=Object.assign(mses(true),x);s.icf=!(x&&x.icf===false);s.r=Object.assign({},s.r);s.ev=Object.assign({},s.ev);s.str=fbs(s.str);s.dev=fbs(s.dev);s.chk=[0,1,2].map(i=>!!(x&&x.chk&&x.chk[i]));return s});
+  const c=Object.assign(mcsBlank().crf,o.crf||{});c.chk=[0,1,2].map(i=>!!(o.crf&&o.crf.chk&&o.crf.chk[i]));c.str=fbs(c.str);c.dev=fbs(c.dev);m.crf=c;
+  if(m.open!=='crf'&&!(Number.isInteger(m.open)&&m.open>=0&&m.open<m.sessions.length))m.open=0;return m}
+S.mcs=mcsNorm(S.mcs);
+const mLv=()=>S.mcs.level;
+const mMk=c=>MK[mLv()][c];
+const mAll=()=>MCN.flatMap(c=>mMk(c).map(x=>x[0]));
+const mCompOf=m=>MCN.find(c=>mMk(c).some(x=>x[0]===m))||'';
+const mGist=m=>{for(const c of MCN){const x=mMk(c).find(y=>y[0]===m);if(x)return x[1]}return''};
+const mClient=()=>(S.mcs.clientName||'').trim()||(S.sessions.g1.coach||'').trim();
+const mFbOk=a=>a.filter(x=>x.c&&String(x.t).trim()).length;
+const mNum=v=>{const n=parseFloat(String(v||'').replace(',','.'));return isFinite(n)&&n>0?n:0};
+const mDate=d=>{if(!d)return'—';const p=String(d).split('-');return p.length===3?`${p[2]}.${p[1]}.${p[0]}`:d};
+const mSes=()=>mMode()==='icf'?S.mcs.sessions.filter(s=>s.icf):S.mcs.sessions;
+const mNo=s=>S.mcs.sessions.indexOf(s)+1;
+const mFull=s=>mMode()==='icf'&&!!s.icf;
+const mEmpty=s=>!Object.keys(s.r).length&&!s.mentorDate&&!String(s.clientDate).trim()&&!mFbOk(s.str)&&!mFbOk(s.dev);
+function mSrcNotes(src,c){const s=S.sessions[src];if(!s)return[];return s.notes.filter(n=>n.who==='mentor'&&!n.mark&&n.comp===COMPS[c-1]&&String(n.text||'').trim()).sort((a,b)=>a.t-b.t)}
+/* Bir gözlem formunun eksikleri: ICF formundaki zorunlu alanlar ve gözlenen her işaret için kanıt. */
+function mMiss(s){if(!mFull(s)){const g=[],un=mAll().filter(m=>!s.r[m]).length;if(un)g.push(un+' işaret puanlanmadı');if(mFbOk(s.str)<1)g.push('en az bir güçlü yön');if(mFbOk(s.dev)<1)g.push('en az bir gelişim alanı');return g}
+  const miss=[];if(!s.clientDate.trim())miss.push('koçluk görüşmesinin tarihi ya da kimliği');if(!s.mentorDate)miss.push('mentor görüşmesinin tarihi');if(!s.chk.every(Boolean))miss.push('mentor öz denetim listesi');if(!s.q1||!s.q2)miss.push('iki etik niteleyici');
+  const all=mAll(),un=all.filter(m=>!s.r[m]).length;if(un)miss.push(un+' işaret puanlanmadı');const ne=all.filter(m=>MOK(s.r[m])&&!String(s.ev[m]||'').trim()).length;if(ne)miss.push(ne+' gösterilen işaretin kanıtı yok');
+  if(mFbOk(s.str)<2)miss.push('en az iki güçlü yön');if(mFbOk(s.dev)<2)miss.push('en az iki gelişim alanı');if(!s.signName.trim()||!s.signDate)miss.push('imza bilgisi');return miss}
+function mCum(){const ss=mSes(),per={},comp={};mAll().forEach(m=>{per[m]=ss.filter(s=>MOK(s.r[m])).map(mNo)});
+  MCN.forEach(c=>{const ms=mMk(c),n=ms.filter(x=>per[x[0]].length).length,need=MTH[mLv()][c];comp[c]={n,of:ms.length,need,ok:n>=need}});return{per,comp,allOk:MCN.every(c=>comp[c].ok)}}
+function mSpan(){const ds=mSes().map(s=>s.mentorDate).filter(Boolean).sort();if(ds.length<2)return null;return Math.round((new Date(ds[ds.length-1]+'T12:00')-new Date(ds[0]+'T12:00'))/864e5)}
+function mLastSes(){const ss=mSes(),d=ss.filter(s=>s.mentorDate);return d.length?d.reduce((a,b)=>b.mentorDate>=a.mentorDate?b:a):ss[ss.length-1]}
+function mCrfMiss(){const c=S.mcs.crf,cm=[];if(!c.date)cm.push('geri bildirim görüşmesinin tarihi');if(!c.chk.every(Boolean))cm.push('mentor öz denetim listesi');if(c.ethics!=='yes')cm.push('etik uygulama doğrulaması');if(mFbOk(c.str)<2||mFbOk(c.dev)<2)cm.push('birikimli geri bildirim (en az iki güçlü yön ve iki gelişim alanı)');if(!c.attest)cm.push('formun danışanla birlikte gözden geçirildiği onayı');if(!c.signName.trim()||!c.signDate)cm.push('imza bilgisi');return cm}
+/* Başvuruya hazırlık denetimleri: ICF'nin mentor koçluğu gereklilik listesi ve formların genel açıklaması. */
+function mReady(){const M=S.mcs,ss=mSes(),out=[],push=(ok,t)=>out.push({ok,t}),ex=M.sessions.length-ss.length;
+  push(ss.length>=3,`En az üç gözlenen koçluk görüşmesi (${ss.length} ICF gözlemi${ex?`; ${ex} gelişim gözlemi sayılmadı`:''})`);
+  const sp=mSpan(),allD=ss.length>0&&ss.every(s=>s.mentorDate);push(allD&&sp!==null&&sp>=84,`İlk ve son mentor görüşmesi arasında en az 12 hafta (${sp===null||!allD?'tarihler eksik':Math.floor(sp/7)+' hafta'+(sp%7?' '+sp%7+' gün':'')})`);
+  const inc=ss.filter(s=>mMiss(s).length).map(mNo);push(!inc.length,inc.length?`Tamamlanmamış gözlem formu: ${inc.map(i=>'Gözlem '+i).join(', ')}`:'Her görüşmenin gözlem formu tamam');
+  const cu=mCum(),bad=MCN.filter(c=>!cu.comp[c].ok);push(!bad.length,bad.length?`%67 eşiği henüz karşılanmadı: ${bad.map(c=>'Yetkinlik '+c).join(', ')}`:'Her yetkinlikte %67 eşiği karşılandı');
+  const l=mLastSes();push(!!l&&l.q1==='o'&&l.q2==='o','Son gözlemde iki etik niteleyici de gözlendi');
+  const hi=mNum(M.hInd),hg=mNum(M.hGrp);push(hi>=3&&hi+hg>=10,`Mentor koçluğu saati: bireysel ${hi}, toplam ${hi+hg} (en az 3 bireysel, 10 toplam)`);
+  const cm=mCrfMiss();push(!cm.length,cm.length?'Birikimli formda eksik: '+cm.join(', '):'Birikimli form alanları tamam');return out}
+function mVerdict(){return mCum().allOk&&S.mcs.crf.ethics==='yes'}
+
+/* ---------- ekran ---------- */
+const mIn=(p,v,l,t='text',ph='',x='')=>`<div class="mf"><label>${l}<input type="${t}" data-mf="${p}" value="${esc(v)}"${ph?` placeholder="${esc(ph)}"`:''}${x}></label></div>`;
+const mTa=(p,v,l,ph='',rows=3)=>`<div class="mf mw"><label>${l}<textarea data-mf="${p}" rows="${rows}"${ph?` placeholder="${esc(ph)}"`:''}>${esc(v)}</textarea></label></div>`;
+const mCk=(p,v,l)=>`<label class="mck"><input type="checkbox" data-mf="${p}"${v?' checked':''}> <span>${l}</span></label>`;
+const mRadio=(p,name,v,opts)=>`<span class="mrad" role="radiogroup">${opts.map(([k,l])=>`<label><input type="radio" name="${name}" value="${k}" data-mf="${p}"${v===k?' checked':''}> ${l}</label>`).join('')}</span>`;
+const mChk3=(p,a)=>{const L=mLv();return `<div class="mchk">${mCk(p+'|0',a[0],`Etkin bir ICF Mentor Koç Uzmanlığına (MCS – ${L}) sahibim.`)}${mCk(p+'|1',a[1],'Danışanla akrabalığım ya da bilinen bir çıkar çatışmam yok.')}${mCk(p+'|2',a[2],'Formun başındaki mentor koç beklentilerini okudum, anladım ve uymayı kabul ediyorum.')}</div>`};
+function mFbHtml(p,arr,title){return `<div class="mfb"><h4>${title}</h4>${arr.map((x,k)=>`<div class="mfbrow"><div class="mf"><label>Yetkinlik<select data-mf="${p}|${k}|c"><option value="">Seçin</option>${MCN.map(c=>`<option value="${c}"${String(x.c)===String(c)?' selected':''}>${c}. ${esc(COMPS[c-1])}</option>`).join('')}</select></label></div><div class="mf"><label>Geri bildirim ifadesi (işaret)<select data-mf="${p}|${k}|m"><option value="">İsteğe bağlı</option>${(x.c?mMk(+x.c):[]).map(([m,g])=>`<option value="${m}"${x.m===m?' selected':''}>${m} · ${esc(g.length>60?g.slice(0,58)+'…':g)}</option>`).join('')}</select></label></div>${mTa(`${p}|${k}|t`,x.t,'Geri bildirim ve kanıt','Zaman damgası, alıntı ya da gözlemle',2)}${arr.length>2?`<button type="button" class="btn2 msm" data-mact="delfb" data-p="${p}" data-k="${k}">Kaldır</button>`:''}</div>`).join('')}${arr.length<3?`<button type="button" class="btn2 msm" data-mact="addfb" data-p="${p}">+ Ekle</button>`:''}</div>`}
+function mSofHtml(i){const M=S.mcs,s=M.sessions[i],L=mLv(),P=`s|${i}|`,full=mFull(s),icfm=mMode()==='icf',srcOk=k=>S.sessions[k]&&S.sessions[k].notes.some(n=>n.who==='mentor'&&!n.mark);
+  const c2=L==='PCC'?'Yetkinlik 2 ayrıca puanlanmaz; 4.1, 4.3, 4.4, 5.1, 5.2, 5.3, 5.4, 6.1, 6.5, 7.1 ve 7.5 işaretleri üzerinden değerlendirilir.':'Yetkinlik 2 için ayrı bir davranış ifadesi yoktur.';
+  const comps=MCN.map(c=>{const notes=s.src?mSrcNotes(s.src,c):[];return `<fieldset class="mcomp"><legend>Yetkinlik ${c}: ${esc(COMPS[c-1])} <span class="mcc" data-live="cc${c}"></span></legend>${mMk(c).map(([m,g])=>`<div class="mrow"><div class="mmk"><b>${m}</b> ${esc(g)}</div>${mRadio(P+'r|'+m,`r${i}_${m}`,s.r[m]||'',MRATE[L])}<div class="mev"><textarea data-mf="${P}ev|${m}" rows="1" aria-label="${m} kanıtı" placeholder="Kanıt: zaman damgası ya da alıntı">${esc(s.ev[m]||'')}</textarea>${notes.length?`<select data-mpull="${i}|${m}" aria-label="${m} için nottan kanıt ekle"><option value="">Nottan ekle</option>${notes.map(n=>`<option value="${esc(n.id)}">${fmt(n.t)} · ${esc(String(n.text).slice(0,70))}</option>`).join('')}</select>`:''}</div></div>`).join('')}</fieldset>`}).join('');
+  const srcSel=`<div class="mf"><label>Pratika'daki kayıt<select data-mf="${P}src"><option value="">Bağlı değil</option>${['g1','g2'].map((k,j)=>`<option value="${k}"${s.src===k?' selected':''}${srcOk(k)?'':' disabled'}>Görüşme ${j+1}${srcOk(k)?'':' (mentor notu yok)'}</option>`).join('')}</select></label></div>`;
+  const seed=s.src?`<p class="mute msmall">Görüşme ${s.src==='g1'?1:2} kaydındaki mentor notları her işaretin yanında “Nottan ekle” seçeneği olarak gelir. <button type="button" class="btn2 msm" data-mact="seedfb" data-w="${i}">Güçlü yön ve gelişim notlarından geri bildirim taslağı oluştur</button></p>`:'';
+  const eth=`<div class="mrow"><div class="mmk"><b>Q1</b> Koç, ICF Etik Kuralları ile uyumlu davranıyor.</div>${mRadio(P+'q1',`q1_${i}`,s.q1,[['o','Gözlendi'],['n','Gözlenmedi']])}</div><div class="mrow"><div class="mmk"><b>Q2</b> Koç, koç rolüyle tutarlı biçimde uyumlu.</div>${mRadio(P+'q2',`q2_${i}`,s.q2,[['o','Gözlendi'],['n','Gözlenmedi']])}</div>`;
+  const scale=`<p class="mute msmall">${c2}${L==='ACC'?' Yeterli sayılan dereceler “Standardın üstünde” ve “Standardı karşılıyor”dur.':''}</p><div class="msum" data-live="sum"></div>${comps}`;
+  const top=`<div class="mtop"><h3>${full?`Oturum Gözlem Formu · ${L}`:`Gözlem formu · ${L} işaretleri`} · Gözlem ${i+1}</h3><div class="mbtns"><button type="button" class="btn2 msm" data-mact="print" data-w="${i}">Yazdır ya da PDF</button><button type="button" class="btn2 msm mdanger" data-mact="del" data-w="${i}">Bu gözlemi sil</button></div></div>`;
+  const inc=icfm?`<div class="mincl">${mCk(P+'icf',s.icf,'Bu gözlem ICF formlarına dahil (gözlem MCS sahibi bir mentorla yapıldı)')}${s.icf?'':'<p class="mute msmall">Bu, eğitim ya da gelişim döneminden kalan bir gözlemdir ve birikimli forma girmez. ICF yalnızca MCS sahibi bir mentorla yapılan mentor koçluğunu sayar.</p>'}</div>`:'';
+  if(!full)return `${top}${inc}<div class="mgrid">${mIn(P+'clientDate',s.clientDate,'Görüşmenin tarihi ya da adı','text','Örneğin 12.01.2027 ya da “Uygulama 3”')}${mIn(P+'mentorDate',s.mentorDate,'Geri bildirim tarihi','date')}${srcSel}</div>${seed}
+  <h4>Etik uygulama</h4>${eth}${scale}
+  <h4>Geri bildirim</h4><p class="mute msmall">En az bir güçlü yön ve bir gelişim alanı yazın; zaman damgası ya da alıntıyla desteklemek önerilir.</p>${mFbHtml(P+'str',s.str,'Güçlü yönler')}${mFbHtml(P+'dev',s.dev,'Gelişim alanları')}
+  <div class="mmiss" data-live="miss"></div>`;
+  return `${top}${inc}
+  <p class="mute msmall">Koçluk görüşmesini danışanla yapacağınız geri bildirim görüşmesinden önce değerlendirin; ICF bunu geri bildirimden en geç iki iş günü önce yapmayı önerir.</p>
+  <h4>İdari bilgiler</h4><div class="mgrid">${mIn(P+'clientDate',s.clientDate,'Koçluk görüşmesinin tarihi ya da kimliği','text','Örneğin 12.01.2027 ya da “Kayıt 3”')}${mIn(P+'mentorDate',s.mentorDate,'Mentor koçluğu görüşmesinin tarihi','date')}<div class="mf"><label>Gözlem biçimi<select data-mf="${P}modality">${Object.entries(MMOD).map(([k,l])=>`<option value="${k}"${s.modality===k?' selected':''}>${l}</option>`).join('')}</select></label></div>${mIn(P+'dur',s.dur,'Geri bildirim görüşmesinin süresi (dakika)','text','60',' inputmode="numeric"')}${srcSel}</div>
+  ${seed}
+  <h4>Danışanın yansıtmaları</h4><div class="mgrid">${mTa(P+'pre',s.pre,'Ön yansıtma (geri bildirimden önce)','Danışan kaydı dinleyip hangi becerileri yeterli gösterdiğini, nerede gelişme alanı gördüğünü yazar.')}${mTa(P+'post',s.post,'Son yansıtma (geri bildirimden sonra)','Danışan yeterlik ve gelişim gösterdiği alanları ve sürdüreceği 2–3 beceriyi yazar.')}</div>
+  <h4>Mentor koç öz denetim listesi</h4>${mChk3(P+'chk',s.chk)}
+  <h4>Yetkinlik 1: Etik uygulama niteleyicileri</h4><p class="mute msmall">Kaydın tamamını dinledikten sonra işaretleyin. Niteleyicilerden biri gözlenmezse beceriler ${L} düzeyinde olsa bile ek mentor koçluğu gerekir.</p>
+  ${eth}${mTa(P+'ethicsNote',s.ethicsNote,'Gözlenmeyen niteleyici için bağlam ve ilgili etik standart','',2)}
+  ${scale}
+  <h4>Gözlem geri bildirimi</h4><p class="mute msmall">ICF en az 2–3 güçlü yön ve 2–3 gelişim alanı ister; her biri kanıtla (zaman damgası, alıntı) desteklenir.</p>${mFbHtml(P+'str',s.str,'Güçlü yönler')}${mFbHtml(P+'dev',s.dev,'Gelişim alanları')}
+  <h4>Mentor koç imzası</h4><p class="mute msmall">İmzalayarak görüşmeyi gözlediğinizi, değerlendirmeyi danışanla birlikte gözden geçirdiğinizi, ön ve son yansıtmaları konuştuğunuzu ve danışanın formu gerektiğinde ICF ile paylaşabileceğini beyan edersiniz.</p><div class="mgrid">${mIn(P+'signName',s.signName,'Mentor koçun adı soyadı')}${mIn(P+'signDate',s.signDate,'İmza tarihi','date')}</div>
+  <div class="mmiss" data-live="miss"></div>`}
+function mMatrix(){const ss=mSes(),cu=mCum(),gel=mMode()==='gel';return `<div class="mtw"><table class="mtab2"><thead><tr><th scope="col">İşaret</th>${ss.map(s=>`<th scope="col">G${mNo(s)}</th>`).join('')}<th scope="col">Sonuç</th></tr></thead><tbody>${MCN.map(c=>{const cc=cu.comp[c];return `<tr class="mgh"><th colspan="${ss.length+2}" scope="rowgroup">Yetkinlik ${c}: ${esc(COMPS[c-1])}</th></tr>${mMk(c).map(([m,g])=>{const p=cu.per[m];return `<tr><td><b>${m}</b> <span class="mute">${esc(g.length>70?g.slice(0,68)+'…':g)}</span></td>${ss.map((s,i)=>`<td class="mc">${MOK(s.r[m])?'<span class="mok" aria-label="gösterildi">✓</span>':(s.r[m]?'<span class="mute">·</span>':'')}</td>`).join('')}<td>${p.length?'Yeterlik gösterildi':'<span class="mute">Henüz gösterilmedi</span>'}</td></tr>`}).join('')}<tr class="mtot"><td colspan="${ss.length+1}">${gel?'ICF eşiği (bilgi için): en az':'En az'} ${cc.need}/${cc.of} ifade${gel?'':' gerekli'} · gösterilen ${cc.n}</td><td><b class="${cc.ok?'mgo':'mno'}">${cc.ok?(gel?'Eşikte':'Evet'):'Henüz değil'}</b></td></tr>`}).join('')}</tbody></table></div>`}
+function mCrfHtml(){const M=S.mcs,c=M.crf,L=mLv(),P='crf|',ss=mSes(),hi=mNum(M.hInd),hg=mNum(M.hGrp);
+  return `<div class="mtop"><h3>Birikimli Yetkinlik Değerlendirme Formu · ${L}</h3><div class="mbtns"><button type="button" class="btn2 msm" data-mact="print" data-w="crf">Yazdır ya da PDF</button></div></div>
+  <p class="mute msmall">Bu form yalnızca gözlem formlarına girilen değerlendirmelerden oluşur: bir işaret herhangi bir gözlemde yeterli bulunduysa “yeterlik gösterildi” sayılır. Burada işaret değiştirilmez; değişiklik ilgili gözlem formunda yapılır.</p>
+  <h4>İdari bilgiler</h4><div class="mgrid">${mIn(P+'date',c.date,'Danışanla yetkinlik geri bildirim görüşmesinin tarihi','date')}<div class="mf"><label>Mentor koçluğu saati</label><div class="mro">Bireysel ${hi} · grup ${hg} · toplam ${hi+hg}</div></div><div class="mf"><label>Bireysel incelenen gözlem sayısı</label><div class="mro">${ss.length}</div></div></div>
+  <h4>Mentor koç öz denetim listesi</h4>${mChk3(P+'chk',c.chk)}
+  <h4>Oturum günlüğü</h4><div class="mtw"><table class="mtab2"><thead><tr><th scope="col">Gözlem</th><th scope="col">Mentor görüşmesi</th><th scope="col">Biçim</th><th scope="col">Süre</th><th scope="col">Koçluk görüşmesi</th></tr></thead><tbody>${ss.map(s=>`<tr><td>Gözlem ${mNo(s)}</td><td>${mDate(s.mentorDate)}</td><td>${MMOD[s.modality]||''}</td><td>${s.dur?esc(s.dur)+' dk':'—'}</td><td>${esc(s.clientDate)||'—'}</td></tr>`).join('')||'<tr><td colspan="5">ICF formlarına dahil edilmiş gözlem yok.</td></tr>'}</tbody></table></div>
+  <h4>Yetkinlik 1: Etik uygulama doğrulaması</h4><p class="mute msmall">Gözlemlerdeki niteleyiciler: ${ss.map(s=>`G${mNo(s)} ${s.q1==='o'&&s.q2==='o'?'iki niteleyici gözlendi':(s.q1&&s.q2?'en az biri gözlenmedi':'eksik')}`).join(' · ')}.</p>
+  <div class="mrow"><div class="mmk">Danışanın mentor koçluğu boyunca koçluk etiğini ve standartlarını anladığını ve tutarlı biçimde uyguladığını doğruluyorum.</div>${mRadio(P+'ethics','crfeth',c.ethics,[['yes','Evet'],['no','Hayır']])}</div>${mTa(P+'ethicsNote',c.ethicsNote,'Notlar (gizlilik, sınırlar, çıkar çatışması gibi)','',2)}
+  <h4>${L} koçluk davranışlarının birikimli gösterimi</h4><div data-live="matrix"></div>
+  <h4>Birikimli geri bildirim</h4><p class="mute msmall">Güçlü yönler ve gelişim fırsatları için 2–3 yetkinlikte kanıta dayalı geri bildirim verin. <span data-live="hint"></span></p>${mFbHtml(P+'str',c.str,'Güçlü yönler')}${mFbHtml(P+'dev',c.dev,'Gelişim alanları')}
+  <h4>Sonuç, onay ve imza</h4><div class="mverd" data-live="verdict"></div>${mCk(P+'attest',c.attest,'Danışan bu formu inceledi; geri bildirimi birlikte, eş zamanlı olarak konuştuk.')}<div class="mgrid">${mIn(P+'signName',c.signName,'Mentor koçun adı soyadı')}${mIn(P+'signDate',c.signDate,'İmza tarihi','date')}</div>`}
+function mProg(){const ss=mSes(),cu=mCum();return `<div class="mtw"><table class="mtab2"><thead><tr><th scope="col">Yetkinlik</th>${ss.map(s=>`<th scope="col" class="mc">G${mNo(s)}</th>`).join('')}<th scope="col" class="mc">Birikimli</th></tr></thead><tbody>${MCN.map(c=>{const ms=mMk(c);return `<tr><td>${c}. ${esc(COMPS[c-1])}</td>${ss.map(s=>{const r=ms.filter(y=>s.r[y[0]]).length,n=ms.filter(y=>MOK(s.r[y[0]])).length;return `<td class="mc">${r?n+'/'+ms.length:'—'}</td>`}).join('')}<td class="mc"><b>${cu.comp[c].n}/${cu.comp[c].of}</b></td></tr>`}).join('')}</tbody></table></div>`}
+function mGelHtml(){const L=mLv();return `<div class="mtop"><h3>Gelişim tablosu · ${L} işaretleri</h3><div class="mbtns"><button type="button" class="btn2 msm" data-mact="print" data-w="crf">Yazdır ya da PDF</button></div></div>
+  <p class="mute msmall">Gözlemler boyunca hangi ifadelerin yeterli gösterildiğini ve yetkinliklerin nasıl ilerlediğini gösterir. ICF'ye gönderilecek bir form değildir; aday ICF kimliğine hazırlanmaya başladığında bu gözlemler korunur.</p>
+  <h4>Yetkinliklere göre ilerleme</h4><p class="mute msmall">Her hücre o gözlemde yeterli bulunan ifade sayısıdır; “Birikimli” sütunu herhangi bir gözlemde en az bir kez gösterilenleri sayar.</p><div data-live="prog"></div>
+  <h4>İfadelere göre gösterim</h4><div data-live="matrix"></div><p class="mute msmall" data-live="hint"></p>`}
+function mSetStatus(v){const M=S.mcs;if(!MST[v]||v===M.status)return;const empty=M.sessions.every(mEmpty);M.status=v;
+  if(empty){M.sessions=v==='kimlik'?[mses(true),mses(true),mses(true)]:[mses(false)];M.level=v==='egitim'?'ACC':'PCC';M.open=0}
+  else if(v==='kimlik'){M.sessions.forEach(s=>{if(mEmpty(s))s.icf=true});const k=M.sessions.filter(s=>!s.icf).length;if(k)showToast(`${k} gelişim gözlemi korundu. ICF formlarına yalnızca MCS sahibi bir mentorla yapılan gözlemler girer; uygun olanları gözlemin içinden dahil edin.`,false)}
+  save();renderSide();renderMcs()}
+function renderMcs(){const M=S.mcs,el=$('mcs');
+  if(!M.status){el.innerHTML=`<div class="card mhead"><h2>Gözlem formları</h2><p class="mute msmall">Önce adayın koçluk durumunu seçin; form buna göre biçimlenir. Durumu daha sonra değiştirebilirsiniz, yapılan gözlemler korunur.</p><div class="mchoose">${Object.keys(MST).map(k=>`<button type="button" class="mchoice" data-mstatus="${k}"><b>${MST[k]}</b><span>${MSTD[k]}</span></button>`).join('')}</div></div>`;return}
+  if(M.open!=='crf'&&!(M.open>=0&&M.open<M.sessions.length))M.open=0;const L=M.level,icf=mMode()==='icf',empty=M.sessions.every(mEmpty);
+  const stat=`<div class="mf mw"><label>Adayın koçluk durumu</label>${mRadio('status','mstatus',M.status,Object.entries(MST))}</div>`;
+  const head=icf?`<div class="mtop"><h2>ICF mentor koçluğu formları</h2>${empty?'<button type="button" class="btn2 msm" data-mact="demo">Örnek verilerle doldur</button>':''}</div>
+  <p class="mute msmall">1 Ocak 2027'den itibaren ICF kimlik başvurularında mentor koçluğu, Mentor Koç Uzmanlığı (MCS) sahibi bir mentorla yürütülür. Mentor, gözlediği her koçluk görüşmesi için bir Oturum Gözlem Formu doldurur; en az üç görüşmeden sonra Birikimli Yetkinlik Değerlendirme Formunu hazırlar. Pratika bu formların içeriğini ve denetimlerini hazırlar; resmî gönderim için içerik ICF'nin kendi formuna aktarılır, imzalanır ve PDF olarak danışana iletilir.</p>
+  <div class="mgrid">${stat}<div class="mf"><label>Mentor koçluğu düzeyi</label>${mRadio('level','mlevel',L,[['PCC','PCC'],['ACC','ACC']])}</div>${mIn('mentorName',M.mentorName,'Mentor koçun adı')}${mIn('mentorEmail',M.mentorEmail,'Mentor koçun e-postası','email')}${mIn('clientName',M.clientName,'Danışanın (koç adayının) adı','text',(S.sessions.g1.coach||'').trim())}${mIn('clientEmail',M.clientEmail,'Danışanın e-postası','email')}${mIn('hInd',M.hInd,'Bireysel mentor koçluğu saati','text','',' inputmode="decimal"')}${mIn('hGrp',M.hGrp,'Grup mentor koçluğu saati','text','',' inputmode="decimal"')}</div>
+  <h4>Başvuruya hazırlık</h4>`:`<div class="mtop"><h2>Gözlem formları</h2>${empty?'<button type="button" class="btn2 msm" data-mact="demo">Örnek verilerle doldur</button>':''}</div>
+  <p class="mute msmall">${MSTD[M.status]} Gözlemler ICF yetkinlik işaretlerine dayanır; aday ICF kimliğine hazırlanmaya başladığında korunur.</p>
+  <div class="mgrid">${stat}<div class="mf"><label>İşaret seti</label>${mRadio('level','mlevel',L,[['ACC','ACC'],['PCC','PCC']])}</div>${mIn('mentorName',M.mentorName,'Gözlemi yapan (mentor ya da eğitmen)')}${mIn('clientName',M.clientName,'Koç adayının adı','text',(S.sessions.g1.coach||'').trim())}</div>
+  <h4>Gelişim özeti</h4>`;
+  el.innerHTML=`<div class="card mhead">${head}<ul class="mready" data-live="ready"></ul></div>
+  <div class="mtabs" role="group" aria-label="Formlar">${M.sessions.map((s,i)=>`<button type="button" class="mtb" data-mopen="${i}" aria-pressed="${M.open===i}">Gözlem ${i+1}<span class="mst" data-live="st${i}"></span></button>`).join('')}<button type="button" class="mtb madd" data-mact="add">+ Gözlem ekle</button><button type="button" class="mtb" data-mopen="crf" aria-pressed="${M.open==='crf'}">${icf?'Birikimli form':'Gelişim tablosu'}<span class="mst" data-live="stc"></span></button></div>
+  <div class="card mbody" id="mbody">${M.open==='crf'?(icf?mCrfHtml():mGelHtml()):mSofHtml(M.open)}</div>`;mLive()}
+function mGelSum(){const ss=mSes(),cu=mCum(),all=mAll(),pd=all.filter(m=>cu.per[m].length).length,done=ss.filter(s=>!mMiss(s).length).length,r=MCN.map(c=>[c,cu.comp[c].n/cu.comp[c].of]).sort((a,b)=>b[1]-a[1]);
+  return {pd,all:all.length,items:[`${ss.length} gözlem; ${done} tanesi tamamlandı`,`Bütün gözlemler birlikte ${pd}/${all.length} ifadede yeterlik gösterildi`,pd?`En güçlü yetkinlikler: ${r.slice(0,2).map(x=>x[0]).join(' ve ')}; en çok gelişim alanı olanlar: ${r.slice(-2).map(x=>x[0]).join(' ve ')}`:'Henüz yeterli bulunan ifade yok']}}
+function mLive(){const M=S.mcs,el=$('mcs'),q=k=>el.querySelector(`[data-live="${k}"]`),ss=M.sessions,icf=mMode()==='icf';if(!M.status)return;
+  ss.forEach((s,i)=>{const x=q('st'+i);if(x){if(icf&&!s.icf){x.textContent='gelişim';x.className='mst mgel';return}const m=mMiss(s);x.textContent=m.length?`${m.length} eksik`:'tamam';x.className='mst '+(m.length?'mno':'mgo')}});
+  if(icf){const rd=mReady(),x=q('stc');if(x){const ok=rd.every(r=>r.ok);x.textContent=ok?'hazır':'hazır değil';x.className='mst '+(ok?'mgo':'mno')}const y=q('ready');if(y)y.innerHTML=rd.map(r=>`<li class="${r.ok?'ok':'no'}"><span aria-hidden="true">${r.ok?'✓':'○'}</span> ${esc(r.t)}</li>`).join('')}
+  else{const g=mGelSum(),x=q('stc');if(x){x.textContent=`${g.pd}/${g.all}`;x.className='mst mgo'}const y=q('ready');if(y)y.innerHTML=g.items.map(t=>`<li class="info"><span aria-hidden="true">·</span> ${esc(t)}</li>`).join('')}
+  if(M.open==='crf'){const x=q('matrix');if(x)x.innerHTML=mMatrix();const pr=q('prog');if(pr)pr.innerHTML=mProg();const v=q('verdict');if(v){const ok=mVerdict(),cu=mCum();v.innerHTML=`<div class="${ok?'stamp':'warn'}">${ok?`Danışan ${mLv()} düzeyindeki koçluk becerilerinde her yetkinlik alanında yeterlik göstermiştir.`:`Danışan ${mLv()} düzeyindeki koçluk becerilerinde her yetkinlik alanında henüz yeterlik göstermemiştir.`}${!cu.allOk?' Eşik karşılanmayan yetkinliklerde mentor koçluğuna devam edilir.':''}${M.crf.ethics!=='yes'?' Etik uygulama doğrulaması “Evet” olmadan yeterlik sonucu verilemez.':''}</div>`}
+    const h=q('hint');if(h){const cu=mCum(),r=MCN.map(c=>[c,cu.comp[c].n/cu.comp[c].of]).sort((a,b)=>b[1]-a[1]);h.textContent=`Gözlemlere göre en güçlü yetkinlikler: ${r.slice(0,2).map(x=>x[0]).join(' ve ')}; en çok gelişim alanı olanlar: ${r.slice(-2).map(x=>x[0]).join(' ve ')}.`}}
+  else{const s=ss[M.open];if(!s)return;MCN.forEach(c=>{const x=q('cc'+c);if(x){const ms=mMk(c),n=ms.filter(y=>MOK(s.r[y[0]])).length,r=ms.filter(y=>s.r[y[0]]).length;x.textContent=`· bu gözlemde ${n}/${ms.length} gösterildi${r<ms.length?`, ${ms.length-r} puanlanmadı`:''}`}});
+    const sm=q('sum');if(sm){const all=mAll(),n=all.filter(m=>MOK(s.r[m])).length,cu=mCum(),pd=all.filter(m=>cu.per[m].length).length;sm.textContent=`Bu gözlemde ${all.length} ifadeden ${n} tanesi yeterli bulundu. ${icf?'ICF formlarına dahil gözlemler':'Bütün gözlemler'} birlikte: ${pd}/${all.length} ifadede yeterlik gösterildi.`}
+    const mi=q('miss');if(mi){const m=mMiss(s),full=mFull(s);mi.innerHTML=m.length?`<div class="warn">Bu formda eksik: ${esc(m.join(', '))}.</div>`:`<div class="stamp">${full?'Bu gözlem formu tamam. Yazdırıp imzalayabilir ya da içeriği ICF formuna aktarabilirsiniz.':'Bu gözlem tamam. Gelişim tablosunda öncekilerle birlikte görünür.'}</div>`}}}
+function mSet(p,v){const a=p.split('|');let o=S.mcs;for(let i=0;i<a.length-1;i++){const k=i===0&&a[i]==='s'?'sessions':a[i];o=o[k];if(o==null)return}o[a[a.length-1]]=v}
+function openMcs(){S.screen='mcs';pendingFile=null;pendingConsent=null;pendingConsentCand=null;$('fileWarn').innerHTML='';$('vid').pause();$('aud').pause();closeComposer();renderAll();window.scrollTo(0,0)}
+/* Örnek veriler kurgusaldır: gerçek bir mentor, danışan ya da görüşme içermez. */
+function mDemo(){const M=S.mcs,L=M.level,base=new Date();base.setDate(base.getDate()-98);const iso=d=>d.toISOString().slice(0,10),add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+  M.mentorName=M.mentorName||'Örnek Mentor Koç';M.mentorEmail=M.mentorEmail||'mentor@ornek.test';M.clientName=M.clientName||mClient()||'Örnek Koç Adayı';M.clientEmail=M.clientEmail||'aday@ornek.test';M.hInd=M.hInd||'3';M.hGrp=M.hGrp||'7';
+  const gap=[0,42,91],ic=mMode()==='icf';M.sessions=M.sessions.length>=3?M.sessions:[...M.sessions,...Array.from({length:3-M.sessions.length},()=>mses(ic))];M.sessions.forEach(s=>{s.icf=ic});
+  M.sessions.forEach((s,k)=>{const d=add(base,gap[k]??(91+7*(k-2)));s.mentorDate=iso(d);s.clientDate=mDate(iso(add(d,-3)));s.modality='kayit';s.dur='60';s.q1='o';s.q2='o';s.chk=[true,true,true];s.signName=M.mentorName;s.signDate=iso(d);
+    s.pre='Örnek: Danışan anlaşma kurmayı güçlü, oturumu kapatmayı zayıf gördüğünü yazdı.';s.post='Örnek: Danışan sorularını sadeleştirmeyi ve kapanışta öğrenmeyi sormayı sürdüreceğini yazdı.';
+    MCN.forEach(c=>mMk(c).forEach(([m],j)=>{const ok=((j*7+c*3+k*5)%10)<4+2*k;s.r[m]=L==='PCC'?(ok?'o':'n'):(ok?(j%3===0?'ex':'me'):'be');if(ok)s.ev[m]=`[${String(3+j*2).padStart(2,'0')}:${String((c*11+j*7)%60).padStart(2,'0')}] Örnek kanıt (kurgusal).`}));
+    s.str=[{c:'3',m:mMk(3)[0][0],t:'Örnek: Oturum hedefini danışanla birlikte açıkça belirledi.'},{c:'4',m:mMk(4)[1][0],t:'Örnek: Danışanın duygusunu fark edip destek verdi.'}];s.dev=[{c:'8',m:mMk(8)[0][0],t:'Örnek: Oturum sonunda öğrenilenleri sormadan kapattı.'},{c:'7',m:mMk(7)[2][0],t:'Örnek: Kimi sorular kapalı ve art arda soruldu.'}]});
+  const last=M.sessions[M.sessions.length-1],cu=mCum();MCN.forEach(c=>{let n=cu.comp[c].n;for(const [m] of mMk(c)){if(n>=cu.comp[c].need)break;if(!cu.per[m].length){last.r[m]=L==='PCC'?'o':'me';last.ev[m]='[41:20] Örnek kanıt (kurgusal).';n++}}});
+  const c=M.crf;c.date=last.mentorDate;c.chk=[true,true,true];c.ethics='yes';c.str=[{c:'3',m:'',t:'Örnek: Her oturumda hedef ve başarı ölçütü birlikte kuruldu.'},{c:'4',m:'',t:'Örnek: Güven ortamı üç gözlemde de belirgindi.'}];c.dev=[{c:'8',m:'',t:'Örnek: Kapanış ve hesap verebilirlik tasarımı güçlendirilmeli.'},{c:'7',m:'',t:'Örnek: Soruların tek tek ve açık uçlu sorulması sürdürülmeli.'}];c.attest=false;c.signName='';c.signDate='';M.open=0}
+function mSeedFb(i){const s=S.mcs.sessions[i];if(!s.src)return;const notes=S.sessions[s.src].notes.filter(n=>n.who==='mentor'&&!n.mark&&String(n.text||'').trim()).sort((a,b)=>a.t-b.t);let added=0;
+  const fill=(arr,kind)=>{notes.filter(n=>(n.kind==='guclu')===(kind==='guclu')).forEach(n=>{const c=COMPS.indexOf(n.comp)+1;if(c<3)return;if(arr.some(x=>x.t.includes(n.text)))return;let slot=arr.find(x=>!x.c&&!x.t.trim());if(!slot){if(arr.length>=3)return;slot=mfb();arr.push(slot)}slot.c=String(c);slot.t=`[${fmt(n.t)}] ${n.text}`;added++})};
+  fill(s.str,'guclu');fill(s.dev,'gelisim');showToast(added?`${added} not geri bildirim taslağına eklendi; yetkinlik ve ifadeyi kontrol edin.`:'Eklenecek uygun not bulunamadı (Yetkinlik 3–8 notları ya da boş satır yok).',false)}
+
+/* ---------- yazdırma ---------- */
+const pB=v=>v?'☒':'☐';
+function mPrintHead(t){const M=S.mcs;if(mMode()==='gel')return `<h1>${t}</h1><p class="pn">Pratika gözlem kaydı · ${esc(VER)} · ${esc(MST[M.status]||'')} · ICF'ye gönderilecek bir form değildir. İşaret ifadeleri ICF yetkinlik işaretlerinin Türkçe özetidir.</p><table class="pt"><tr><th>Gözlemi yapan</th><td>${esc(M.mentorName)||'—'}</td><th>Koç adayı</th><td>${esc(mClient())||'—'}</td></tr><tr><th>İşaret seti</th><td colspan="3">${mLv()}</td></tr></table>`;return `<h1>${t}</h1><p class="pn">Pratika taslağı · ${esc(VER)} · İçerik, ICF'nin resmî formuna aktarılmak, imzalanmak ve PDF olarak danışana iletilmek üzere hazırlanmıştır. İşaret ifadeleri resmî metnin Türkçe özetidir.</p>
+  <table class="pt"><tr><th>Mentor koç</th><td>${esc(M.mentorName)||'—'}</td><th>E-posta</th><td>${esc(M.mentorEmail)||'—'}</td></tr><tr><th>Danışan</th><td>${esc(mClient())||'—'}</td><th>E-posta</th><td>${esc(M.clientEmail)||'—'}</td></tr><tr><th>Düzey</th><td colspan="3">${pB(M.level==='ACC')} ACC &nbsp; ${pB(M.level==='PCC')} PCC &nbsp; ${pB(false)} MCC</td></tr></table>`}
+const pChk=a=>{const L=mLv();return `<p>${pB(a[0])} Etkin bir ICF Mentor Koç Uzmanlığına (MCS – ${L}) sahibim.<br>${pB(a[1])} Danışanla akrabalığım ya da bilinen bir çıkar çatışmam yok.<br>${pB(a[2])} Mentor koç beklentilerini okudum, anladım ve uymayı kabul ediyorum.</p>`};
+const pFb=a=>a.filter(x=>x.c||String(x.t).trim()).map(x=>`<tr><td>Yetkinlik ${esc(x.c)}${x.c?': '+esc(COMPS[x.c-1]):''}</td><td>${x.m?esc(x.m)+' · '+esc(mGist(x.m)):'—'}</td><td>${esc(x.t)}</td></tr>`).join('')||'<tr><td colspan="3">—</td></tr>';
+function mSofPrint(i){const s=S.mcs.sessions[i],L=mLv(),q=v=>v==='o'?'Gözlendi':v==='n'?'Gözlenmedi':'—';
+  return `${mPrintHead(`Oturum Gözlem Formu – ${L} (Session Observation Form) · Gözlem ${i+1}`)}<table class="pt"><tr><th>Koçluk görüşmesinin tarihi ya da kimliği</th><td>${esc(s.clientDate)||'—'}</td><th>Mentor koçluğu görüşmesinin tarihi</th><td>${mDate(s.mentorDate)}</td></tr><tr><th>Gözlem biçimi</th><td>${MMOD[s.modality]||''}</td><th>Süre</th><td>${s.dur?esc(s.dur)+' dk':'—'}</td></tr></table>
+  <h2>Danışanın yansıtmaları</h2><p><b>Ön yansıtma:</b> ${esc(s.pre)||'—'}</p><p><b>Son yansıtma:</b> ${esc(s.post)||'—'}</p><h2>Mentor koç öz denetim listesi</h2>${pChk(s.chk)}
+  <h2>Yetkinlik 1: Etik uygulama</h2><p>Q1 ICF Etik Kuralları ile uyum: <b>${q(s.q1)}</b><br>Q2 Koç rolüyle tutarlı uyum: <b>${q(s.q2)}</b>${s.ethicsNote.trim()?`<br>Not: ${esc(s.ethicsNote)}`:''}</p>
+  <p class="pn">${L==='PCC'?'Yetkinlik 2, 4.1, 4.3, 4.4, 5.1–5.4, 6.1, 6.5, 7.1 ve 7.5 işaretleri üzerinden değerlendirilir.':'Yetkinlik 2 için ayrı davranış ifadesi yoktur.'}</p>
+  ${MCN.map(c=>`<h2>Yetkinlik ${c}: ${esc(COMPS[c-1])}</h2><table class="pt pm"><tr><th>İfade</th><th>Değerlendirme</th><th>Kanıt</th></tr>${mMk(c).map(([m,g])=>`<tr><td><b>${m}</b> ${esc(g)}</td><td>${MRL[s.r[m]]||'—'}</td><td>${esc(s.ev[m]||'')}</td></tr>`).join('')}</table>`).join('')}
+  <h2>Gözlem geri bildirimi: güçlü yönler</h2><table class="pt pm"><tr><th>Yetkinlik</th><th>Geri bildirim ifadesi</th><th>Geri bildirim</th></tr>${pFb(s.str)}</table><h2>Gözlem geri bildirimi: gelişim alanları</h2><table class="pt pm"><tr><th>Yetkinlik</th><th>Geri bildirim ifadesi</th><th>Geri bildirim</th></tr>${pFb(s.dev)}</table>
+  <h2>Mentor koç imzası</h2><p class="pn">Görüşmeyi gözlediğimi ve ilgili düzeyin asgari beceri gereklerine göre eksiksiz ve doğru değerlendirdiğimi; formu danışanla eş zamanlı gözden geçirdiğimi; ön ve son yansıtmaları konuştuğumu; danışanın bu formu kimlik başvurusu ya da yenilemesi için gerektiğinde ICF ile paylaşmasına izin verdiğimi beyan ederim.</p><table class="pt"><tr><th>Ad soyad</th><td>${esc(s.signName)||'—'}</td><th>Tarih</th><td>${mDate(s.signDate)}</td></tr><tr><th>İmza</th><td colspan="3" class="psig"></td></tr></table>`}
+function mCrfPrint(){const M=S.mcs,c=M.crf,L=mLv(),ss=mSes(),cu=mCum(),hi=mNum(M.hInd),hg=mNum(M.hGrp);
+  return `${mPrintHead(`Birikimli Yetkinlik Değerlendirme Formu – ${L} (Competency Review Form)`)}<table class="pt"><tr><th>Yetkinlik geri bildirim görüşmesinin tarihi</th><td>${mDate(c.date)}</td><th>Bireysel incelenen gözlem</th><td>${ss.length}</td></tr><tr><th>Bireysel saat</th><td>${hi}</td><th>Grup saat · toplam</th><td>${hg} · ${hi+hg}</td></tr></table>
+  <h2>Mentor koç öz denetim listesi</h2>${pChk(c.chk)}<h2>Oturum günlüğü</h2><table class="pt pm"><tr><th>Gözlem</th><th>Tarih</th><th>Biçim</th><th>Süre</th></tr>${ss.map(s=>`<tr><td>Gözlem ${mNo(s)}</td><td>${mDate(s.mentorDate)}</td><td>${MMOD[s.modality]||''}</td><td>${s.dur?esc(s.dur)+' dk':'—'}</td></tr>`).join('')}</table>
+  <h2>Yetkinlik 1: Etik uygulama</h2><p>Danışanın koçluk etiğini anladığını ve tutarlı uyguladığını doğruluyorum: ${pB(c.ethics==='yes')} Evet ${pB(c.ethics==='no')} Hayır${c.ethicsNote.trim()?`<br>Not: ${esc(c.ethicsNote)}`:''}</p>
+  ${MCN.map(k=>{const cc=cu.comp[k];return `<h2>Yetkinlik ${k}: ${esc(COMPS[k-1])}</h2><table class="pt pm"><tr><th>İfade</th><th>Gösterildiği gözlem(ler)</th><th>Sonuç</th></tr>${mMk(k).map(([m,g])=>`<tr><td><b>${m}</b> ${esc(g)}</td><td>${cu.per[m].length?cu.per[m].map(n=>'G'+n).join(', '):'—'}</td><td>${cu.per[m].length?'Yeterlik gösterildi':'Henüz gösterilmedi'}</td></tr>`).join('')}<tr><td colspan="3">En az ${cc.need} ifadede yeterlik gösterildi mi? ${pB(cc.ok)} Evet ${pB(!cc.ok)} Hayır (gösterilen ${cc.n}/${cc.of})</td></tr></table>`}).join('')}
+  <h2>Birikimli geri bildirim: güçlü yönler</h2><table class="pt pm"><tr><th>Yetkinlik</th><th>Geri bildirim ifadesi</th><th>Geri bildirim</th></tr>${pFb(c.str)}</table><h2>Birikimli geri bildirim: gelişim alanları</h2><table class="pt pm"><tr><th>Yetkinlik</th><th>Geri bildirim ifadesi</th><th>Geri bildirim</th></tr>${pFb(c.dev)}</table>
+  <h2>Sonuç ve onay</h2><p>${pB(mVerdict())} Danışan ${L} düzeyindeki koçluk becerilerinde her yetkinlik alanında yeterlik göstermiştir.<br>${pB(!mVerdict())} Danışan ${L} düzeyindeki koçluk becerilerinde her yetkinlik alanında henüz yeterlik göstermemiştir.<br>${pB(c.attest)} Danışan bu formu inceledi; geri bildirimi birlikte, eş zamanlı olarak konuştuk.</p>
+  <table class="pt"><tr><th>Ad soyad</th><td>${esc(c.signName)||'—'}</td><th>Tarih</th><td>${mDate(c.signDate)}</td></tr><tr><th>İmza</th><td colspan="3" class="psig"></td></tr></table>`}
+function mGelSofPrint(i){const s=S.mcs.sessions[i],L=mLv(),q=v=>v==='o'?'Gözlendi':v==='n'?'Gözlenmedi':'—';
+  return `${mPrintHead(`Gözlem formu · ${L} işaretleri · Gözlem ${i+1}`)}<table class="pt"><tr><th>Görüşmenin tarihi ya da adı</th><td>${esc(s.clientDate)||'—'}</td><th>Geri bildirim tarihi</th><td>${mDate(s.mentorDate)}</td></tr></table>
+  <h2>Etik uygulama</h2><p>Q1 ICF Etik Kuralları ile uyum: <b>${q(s.q1)}</b><br>Q2 Koç rolüyle tutarlı uyum: <b>${q(s.q2)}</b></p>
+  ${MCN.map(c=>`<h2>Yetkinlik ${c}: ${esc(COMPS[c-1])}</h2><table class="pt pm"><tr><th>İfade</th><th>Değerlendirme</th><th>Kanıt</th></tr>${mMk(c).map(([m,g])=>`<tr><td><b>${m}</b> ${esc(g)}</td><td>${MRL[s.r[m]]||'—'}</td><td>${esc(s.ev[m]||'')}</td></tr>`).join('')}</table>`).join('')}
+  <h2>Güçlü yönler</h2><table class="pt pm"><tr><th>Yetkinlik</th><th>İfade</th><th>Geri bildirim</th></tr>${pFb(s.str)}</table><h2>Gelişim alanları</h2><table class="pt pm"><tr><th>Yetkinlik</th><th>İfade</th><th>Geri bildirim</th></tr>${pFb(s.dev)}</table>`}
+function mGelPrint(){const ss=mSes(),cu=mCum(),L=mLv();
+  return `${mPrintHead(`Gelişim tablosu · ${L} işaretleri`)}<h2>Yetkinliklere göre ilerleme</h2><table class="pt pm"><tr><th>Yetkinlik</th>${ss.map(s=>`<th>G${mNo(s)}</th>`).join('')}<th>Birikimli</th></tr>${MCN.map(c=>{const ms=mMk(c);return `<tr><td>${c}. ${esc(COMPS[c-1])}</td>${ss.map(s=>{const r=ms.filter(y=>s.r[y[0]]).length,n=ms.filter(y=>MOK(s.r[y[0]])).length;return `<td>${r?n+'/'+ms.length:'—'}</td>`}).join('')}<td><b>${cu.comp[c].n}/${cu.comp[c].of}</b></td></tr>`}).join('')}</table>
+  ${MCN.map(k=>`<h2>Yetkinlik ${k}: ${esc(COMPS[k-1])}</h2><table class="pt pm"><tr><th>İfade</th><th>Yeterli bulunduğu gözlem(ler)</th></tr>${mMk(k).map(([m,g])=>`<tr><td><b>${m}</b> ${esc(g)}</td><td>${cu.per[m].length?cu.per[m].map(n=>'G'+n).join(', '):'—'}</td></tr>`).join('')}</table>`).join('')}`}
+function mPrint(w){const p=$('mcsPrint'),gel=mMode()==='gel';p.innerHTML=w==='crf'?(gel?mGelPrint():mCrfPrint()):(mFull(S.mcs.sessions[+w])?mSofPrint(+w):mGelSofPrint(+w));p.hidden=false;document.body.classList.add('mprint');
+  const done=()=>{document.body.classList.remove('mprint');p.hidden=true;window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);setTimeout(()=>{try{window.print()}catch(e){done()}},60)}
+
+/* ---------- olaylar ---------- */
+let mDelArm=null;
+$('mcs').addEventListener('input',e=>{const t=e.target.closest('[data-mf]');if(!t||t.type==='radio'||t.type==='checkbox'||t.tagName==='SELECT')return;mSet(t.dataset.mf,t.value);save();mLive()});
+$('mcs').addEventListener('change',e=>{const pl=e.target.closest('[data-mpull]');if(pl){const [i,m]=pl.dataset.mpull.split('|'),s=S.mcs.sessions[+i],n=s&&s.src?S.sessions[s.src].notes.find(x=>x.id===pl.value):null;if(n){const line=`[${fmt(n.t)}] ${n.text}`,cur0=String(s.ev[m]||'').trim();if(!cur0.includes(line))s.ev[m]=cur0?cur0+'\n'+line:line;const ta=$('mcs').querySelector(`[data-mf="s|${i}|ev|${m}"]`);if(ta)ta.value=s.ev[m];save();mLive()}pl.value='';return}
+  const t=e.target.closest('[data-mf]');if(!t)return;const p=t.dataset.mf;if(t.type==='radio'&&!t.checked)return;if(p==='status'){mSetStatus(t.value);return}mSet(p,t.type==='checkbox'?t.checked:t.value);
+  if(/\|c$/.test(p)){const base=p.slice(0,-2);mSet(base+'|m','')}
+  save();if(p==='level'||/\|src$/.test(p)||/\|c$/.test(p)||/\|icf$/.test(p)){const y=window.scrollY;renderMcs();window.scrollTo(0,y)}else mLive()});
+$('mcs').addEventListener('click',e=>{const st0=e.target.closest('[data-mstatus]');if(st0){mSetStatus(st0.dataset.mstatus);return}const o=e.target.closest('[data-mopen]');if(o){S.mcs.open=o.dataset.mopen==='crf'?'crf':+o.dataset.mopen;mDelArm=null;save();renderMcs();const tb=$('mcs').querySelector('.mtabs');if(tb)tb.scrollIntoView({block:'start'});return}
+  const b=e.target.closest('[data-mact]');if(!b)return;const a=b.dataset.mact,M=S.mcs;
+  if(a==='add'){M.sessions.push(mses());M.open=M.sessions.length-1;save();renderMcs();return}
+  if(a==='del'){const i=+b.dataset.w;if(mDelArm!==i){mDelArm=i;b.textContent='Silmeyi onaylayın';return}mDelArm=null;M.sessions.splice(i,1);if(!M.sessions.length)M.sessions.push(mses());M.open=Math.min(i,M.sessions.length-1);save();renderMcs();showToast(mMode()==='icf'&&mSes().length<3?'Gözlem silindi. Başvuru için en az üç ICF gözlem formu gerekir.':'Gözlem silindi.',false);return}
+  if(a==='addfb'||a==='delfb'){const arr=b.dataset.p.split('|').reduce((o,k,ix)=>o[ix===0&&k==='s'?'sessions':k],M);if(a==='addfb'&&arr.length<3)arr.push(mfb());if(a==='delfb'&&arr.length>2)arr.splice(+b.dataset.k,1);save();const y=window.scrollY;renderMcs();window.scrollTo(0,y);return}
+  if(a==='seedfb'){mSeedFb(+b.dataset.w);save();const y=window.scrollY;renderMcs();window.scrollTo(0,y);return}
+  if(a==='demo'){mDemo();save();renderMcs();showToast(mMode()==='icf'?'Örnek (kurgusal) verilerle üç gözlem formu ve birikimli form dolduruldu.':'Örnek (kurgusal) verilerle üç gözlem dolduruldu; gelişim tablosu hazır.',false);return}
+  if(a==='print'){mPrint(b.dataset.w)}});
 
 renderAll();vsweep();restoreMedia();
 }
