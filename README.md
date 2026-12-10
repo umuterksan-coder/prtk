@@ -1,6 +1,6 @@
 # Pratika Sandbox (kurulabilir web uygulaması)
 
-Bu klasör, Pratika teknik deneyinin telefona kurulabilen sürümüdür (Sandbox v0.9.0). Bir DecisionFit Analytics ürün deneyidir; güvenli ticari ürün (Pratika Academy) değildir.
+Bu klasör, Pratika teknik deneyinin telefona kurulabilen sürümüdür (Sandbox v0.9.1). Bir DecisionFit Analytics ürün deneyidir; güvenli ticari ürün (Pratika Academy) değildir.
 
 ## Ne içerir
 
@@ -18,6 +18,10 @@ Mentor görünümündeki "Gözlem formları" ekranı adayın koçluk durumu seç
 Sayfada hiçbir kayıt ya da kişisel veri yoktur. Görüşme kaydı kullanıcının cihazından seçilir ve sunucuya gönderilmez. Uygulama kapanıp açıldığında kaldığı yerden devam edebilmek için kaydın bir kopyası, kayıt silinene ya da deney sıfırlanana kadar yalnızca o cihazın tarayıcı depolamasında (IndexedDB) tutulur; silmenin başarılı olup olmadığı kullanıcıya gösterilir. Notlar, kararlar ve işaretler tarayıcının yerel depolamasında, sesli notlar IndexedDB'de, yalnızca o cihazda kalır. Service worker görüşme kayıtlarını ve sesli notları önbelleğe almaz.
 
 Yazılı notlar ve gözlem formları "Yedeği indir" ve "Yedeği yükle" ile başka bir cihaza taşınabilir; sesli notlar ve kayıt dosyaları yedeğe girmez.
+
+## Yerel transkript (masaüstü)
+
+Mentor görünümünde ve geniş ekranda, açık olan kayıt bu bilgisayarda metne dökülebilir. Ses hiçbir sunucuya gönderilmez. Çalıştırma kütüphanesi ve Whisper modeli ilk kullanımda internetten indirilir (kütüphane jsDelivr'den, model Hugging Face'ten) ve tarayıcı önbelleğinde kalır; bu dosyalar uygulama paketinin içinde değildir, bu yüzden "hiçbir koşulda veri çıkmaz" güvencesi verilmez. İş bitince model bellekten çıkarılır. Transkript, kaydın dosya özetine bağlı olarak tarayıcının yerel depolamasında tutulur ve "Yedeği indir" ile alınan yedeğe girer. Kayıt değişince, silinince ya da koçi onayı geri çekilince transkript silinir; silinmiş ya da onayı geçerli olmayan bir kaydın transkripti yedekten geri alınmaz. Nota ya da gözlem formuna eklenen alıntılar ayrı metinlerdir: transkript silinse de not ve formda kalır; daha önce indirilmiş yedekler ve panoya kopyalanan metinler de uygulamanın denetimi dışındadır. Telefon ile bilgisayar arasında kendiliğinden eşitleme yoktur; işaretler yedek dosyasıyla taşınır ve kayıt bilgisayarda yeniden seçilir.
 
 Yalnızca kurgusal (sentetik) görüşme kayıtlarıyla kullanılmalıdır.
 
