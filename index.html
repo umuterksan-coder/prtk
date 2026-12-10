@@ -109,7 +109,7 @@ button.stat:hover{border-color:var(--teal)}
 <header class="top">
   <div class="brand">
     <svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#E9E3F4"/><path d="M7 22 C 10 22, 11 15, 14 15 S 18 27, 21 27 S 25 13, 28 13 S 32 22, 34 22" fill="none" stroke="#72589F" stroke-width="2.4" stroke-linecap="round"/><circle cx="28" cy="13" r="3.2" fill="#E3BE74" stroke="#E9E3F4" stroke-width="1.2"/></svg>
-    <div><b>Pratika</b><small class="sub">Dinle. Yakala. Geliştir. <span class="ver">· Sandbox v0.8.3</span></small></div>
+    <div><b>Pratika</b><small class="sub">Dinle. Yakala. Geliştir. <span class="ver">· Sandbox v0.9.0</span></small></div>
   </div>
   <div class="seg" role="group" aria-label="Görünüm">
     <button type="button" data-view="mentor" aria-pressed="true">Mentor görünümü</button>
@@ -208,9 +208,11 @@ button.stat:hover{border-color:var(--teal)}
       <div class="time"><button type="button" id="tMinus" aria-label="Not zamanını 2 saniye geri al">−2</button><span id="tShow">0:00</span><button type="button" id="tPlus" aria-label="Not zamanını 2 saniye ileri al">+2</button></div>
       <div><label for="cComp">Yetkinlik (ICF temel yetkinlikleri)</label><select id="cComp"></select></div>
       <div class="full kinds" id="cKinds"></div>
+      <div class="full trq" id="cTr" hidden></div>
       <div class="full"><label for="cText" id="cTextLabel">Not</label><textarea id="cText" placeholder="Koçiyi değil, koçun davranışını anlatın."></textarea></div>
       <div class="full" style="display:flex;gap:10px;flex-wrap:wrap"><button type="submit" class="btn" id="cSave">Notu kaydet</button><button type="button" class="btn2" id="cCancel">Vazgeç</button></div>
     </form>
+    <div class="trcard" id="trCard" hidden></div>
   </div>
   <aside id="notes" aria-live="polite"></aside>
 </section>
@@ -357,12 +359,12 @@ const COMPS=['Etik uygulamaları gösterir','Koçluk zihniyetini somutlaştırı
 const METHODS={kayit:'Kayıttan gözlem (kayıt burada incelendi)',canli:'Canlı gözlem (mentor görüşmeye katıldı)',onceden:'Önceden yapılmış gözlem (kayıt daha önce dinlendi)'};
 const TYPES={egitim:'Eğitim içi uygulama',gozlem:'Gözlemlenen koçluk görüşmesi',mentor:'Resmî mentor koçluğu'};
 const LEVELS=['Belirgin ilerleme','Kısmi ilerleme','Değişim görülmedi','Yeterli gözlem oluşmadı'];
-const NOOBS='Yeterli gözlem oluşmadı',VER='Sandbox v0.8.3 · 09.12.2026';
+const NOOBS='Yeterli gözlem oluşmadı',VER='Sandbox v0.9.0 · 10.12.2026';
 const RET={tamam:'Değerlendirme tamamlanınca silinecek',gun30:'En geç 30 gün içinde silinecek',egitim:'Eğitim programı süresince saklanacak'};
 const KEY='pratika-teknik-deney-v1';
 const blank=()=>({type:'egitim',coach:'',coachee:'',date:'',fileName:'',fileSig:'',fileHash:'',fileHashKind:'',dur:0,pos:0,notes:[],decision:'',general:'',obsMethod:'kayit',decisionDigest:'',focus:{comp:'',goal:'',version:1,history:[],evidence:null,evidenceGen:'',evidenceAt:''},focusObs:{level:'',text:'',comp:'',ver:0,goal:''},selfFocus:{level:'',text:'',comp:'',ver:0,goal:''},approval:null,approvalLog:[],consent:{status:'bekleniyor',ok:false,at:'',retention:'',by:'',hash:'',withdrawnAt:''},consentLog:[],corrections:[],rounds:[],recDeleted:null,active:0,time:{play:0,write:0,other:0,idle:0,aday:0,bg:0}});
 let S={view:'mentor',tab:'g1',screen:'home',sessions:{g1:blank(),g2:blank()}};
-try{const p=JSON.parse(localStorage.getItem(KEY)||'null');if(p&&p.sessions){S.view=p.view||'mentor';S.tab=p.tab||'g1';S.screen=p.screen==='aday'?'aday':p.screen==='mcs'?'mcs':'home';S.mcs=p.mcs;S.showSamples=p.showSamples!==false;S.pk=p.pk===true;['g1','g2'].forEach(k=>{const b=blank(),o=p.sessions[k]||{};const s=Object.assign(b,o);s.focus=Object.assign(blank().focus,o.focus);s.focusObs=Object.assign(blank().focusObs,o.focusObs);s.selfFocus=Object.assign(blank().selfFocus,o.selfFocus);s.time=Object.assign(blank().time,o.time);s.consent=Object.assign(blank().consent,o.consent);if(!s.consent.status)s.consent.status=s.consent.ok?(s.consent.withdrawnAt?'geri_cekildi':'gecerli'):'bekleniyor';s.consent.ok=s.consent.status==='gecerli';if(!Array.isArray(s.consentLog))s.consentLog=[];if(!Array.isArray(s.corrections))s.corrections=[];if(!Array.isArray(s.rounds))s.rounds=[];if(!s.recDeleted||typeof s.recDeleted!=='object')s.recDeleted=null;if(!Array.isArray(s.approvalLog))s.approvalLog=[];if(s.approval&&!s.approval.parts){s.approvalLog.push({by:s.approval.by,at:s.approval.at,digest:'-',endedAt:new Date().toLocaleString('tr-TR'),why:'eski sürümde verilen onay içerik özeti taşımıyor'});s.approval=null}S.sessions[k]=s})}}catch(e){}
+try{const p=JSON.parse(localStorage.getItem(KEY)||'null');if(p&&p.sessions){S.view=p.view||'mentor';S.tab=p.tab||'g1';S.screen=p.screen==='aday'?'aday':p.screen==='mcs'?'mcs':'home';S.mcs=p.mcs;S.showSamples=p.showSamples!==false;S.pk=p.pk===true;['g1','g2'].forEach(k=>{const b=blank(),o=p.sessions[k]||{};const s=Object.assign(b,o);s.tr=trClean(o.tr,s);s.focus=Object.assign(blank().focus,o.focus);s.focusObs=Object.assign(blank().focusObs,o.focusObs);s.selfFocus=Object.assign(blank().selfFocus,o.selfFocus);s.time=Object.assign(blank().time,o.time);s.consent=Object.assign(blank().consent,o.consent);if(!s.consent.status)s.consent.status=s.consent.ok?(s.consent.withdrawnAt?'geri_cekildi':'gecerli'):'bekleniyor';s.consent.ok=s.consent.status==='gecerli';if(!Array.isArray(s.consentLog))s.consentLog=[];if(!Array.isArray(s.corrections))s.corrections=[];if(!Array.isArray(s.rounds))s.rounds=[];if(!s.recDeleted||typeof s.recDeleted!=='object')s.recDeleted=null;if(!Array.isArray(s.approvalLog))s.approvalLog=[];if(s.approval&&!s.approval.parts){s.approvalLog.push({by:s.approval.by,at:s.approval.at,digest:'-',endedAt:new Date().toLocaleString('tr-TR'),why:'eski sürümde verilen onay içerik özeti taşımıyor'});s.approval=null}S.sessions[k]=s})}}catch(e){}
 /* Gelişim izi tek bir koç adayına aittir: aday adı iki görüşmede ortaktır. */
 {const a=S.sessions.g1,b=S.sessions.g2,c=a.coach||b.coach;a.coach=b.coach=c}
 let focusEdit=false,pendingFile=null,editId=null,noteFilter='all';
@@ -416,7 +418,7 @@ function recCard(s){const m=S.view==='mentor',c=s.consent,done=s.decision==='tam
   return h+'<div id="recMsg"></div></div>'}
 function deleteRecord(k,why){const s=S.sessions[k];undo=null;mGen++;$('toast').hidden=true;pendingFile=null;pendingConsent=null;pendingConsentCand=null;if(urls[k]){try{URL.revokeObjectURL(urls[k])}catch(e){}urls[k]=null}kinds[k]='';ready[k]=false;
   if(S.tab===k){['vid','aud'].forEach(id=>{const el=$(id);el.pause();el.removeAttribute('src');delete el.dataset.k;el.load()});$('stage').hidden=true}
-  dropVoices(s,true);closePocket();s.recDeleted={at:nowStr(),why,hash:s.fileHash||'',name:s.fileName,by:S.view==='mentor'?'mentor':'aday'};closeComposer();save();renderAll();mdelCk(k)}
+  dropVoices(s,true);closePocket();s.tr=null;trCancel(k);s.recDeleted={at:nowStr(),why,hash:s.fileHash||'',name:s.fileName,by:S.view==='mentor'?'mentor':'aday'};closeComposer();save();renderAll();mdelCk(k)}
 function renderConsent(){const s=cur(),c=s.consent;
   if(s.recDeleted){$('consent').innerHTML=`<div class="consent"><b>Bu görüşmenin kaydı silindi</b> (${esc(s.recDeleted.at)}, ${esc(s.recDeleted.why)}).<br><span class="mute">${esc(s.recDeleted.name||'')}${s.recDeleted.hash?' · dosya özeti '+esc(s.recDeleted.hash.slice(0,12)):''} · ${s.decision?'değerlendirme salt okunur olarak korunuyor':'görüşme eksik olarak kapandı'}.</span>${s.recDeleted.copy==='silindi'?'<br><span class="mute">Bu cihazdaki kopya da silindi.</span>':s.recDeleted.copy?`<div class="warn" role="alert" style="margin-top:8px">Kaydın bu cihazdaki kopyası ${s.recDeleted.copy==='silinemedi'?'silinemedi':'için silme doğrulanamadı'}. Uygulama her açılışta yeniden dener. <button type="button" class="btn2" data-act="redelcopy" style="margin-left:6px">Şimdi yeniden dene</button></div>`:''}</div>`;return}
   const pf=pendingConsent&&pendingConsent.k===S.tab?pendingConsent:null;
@@ -517,7 +519,7 @@ function renderNotes(){
   const fb=(k,l)=>`<button type="button" data-nf="${k}" aria-pressed="${noteFilter===k}">${l}</button>`;
   $('notes').innerHTML=`<div class="notehead"><h2>Notlar</h2><span class="mute">${mc} mentor · ${ac} aday</span></div>${(()=>{const q=s.notes.filter(n=>n.who===me&&n.mark).length;if(!q&&!(undo&&undo.queue))cqRun=null;return q&&!s.recDeleted?`<button type="button" class="btn qstart" data-queue="1">${q} işareti sınıflandır</button>`:''})()}
   ${s.notes.length?`<div class="nf" role="group" aria-label="Not süzgeci">${fb('all','Tümü')}${fb('mentor','Mentor')}${fb('aday','Aday')}${S.tab==='g2'&&f?fb('odak','Odak'):''}</div>`:''}
-  ${list.length?`<ul class="nl">${list.map(n=>`<li class="${isF(n)?'isfocus':''}" style="--c:${n.who==='mentor'?'var(--teal)':'var(--amber)'}"><button type="button" class="ts" data-seek="${n.t}" aria-label="${fmt(n.t)} konumuna git">${fmt(n.t)}</button><div><div class="tags"><span class="chip ${n.who==='mentor'?'cm':'ca'}">${n.who==='mentor'?'Mentor':'Aday'}</span>${n.mark?'<span class="chip cmark">İşaret · sınıflandırılacak</span>':`<span class="chip" style="background:var(--bg)">${esc(n.comp)}</span><span class="chip" style="background:var(--bg)">${esc(kindLabel(n))}</span>`}${n.edited?'<span class="chip" style="background:var(--bg)">düzenlendi</span>':''}</div><div>${n.text?esc(n.text):(n.mark?'<span class="mute">Telefonda bırakılan işaret; not yazılmadı.</span>':'')}</div>${n.voice?(n.voice.deleted?'<div class="mute">Sesli not kayıtla birlikte silindi.</div>':n.voice.away?'<div class="mute">Sesli not bu cihazda yok (başka cihazda kaydedilmiş ya da kalıcı kaydedilememiş).</div>':`<button type="button" class="vplay" data-voice="${esc(n.id)}">▶ Sesli not${n.voice.dur?' · '+n.voice.dur+' sn':''}${n.voice.temp?' · kalıcı kaydedilemedi':''}</button>`):''}</div>${n.who===me?`<div class="acts"><button type="button" class="edit" data-edit="${esc(n.id)}" aria-label="${n.mark?'İşareti sınıflandır':'Notu düzenle'}">${n.mark?'Sınıflandır':'✎'}</button><button type="button" class="del" data-del="${esc(n.id)}" aria-label="Notu sil">×</button></div>`:'<span></span>'}</li>`).join('')}</ul>`:`<p class="mute">${s.notes.length?'Bu süzgeçte not yok.':S.view==='mentor'?'Henüz not yok. Önemli bir anda "Bu ana mentor notu ekle"ye basın.':'Henüz not yok. İyi giden ya da farklı yapabileceğiniz anları işaretleyin.'}</p>`}`;
+  ${list.length?`<ul class="nl">${list.map(n=>`<li class="${isF(n)?'isfocus':''}" style="--c:${n.who==='mentor'?'var(--teal)':'var(--amber)'}"><button type="button" class="ts" data-seek="${n.t}" aria-label="${fmt(n.t)} konumuna git">${fmt(n.t)}</button><div><div class="tags"><span class="chip ${n.who==='mentor'?'cm':'ca'}">${n.who==='mentor'?'Mentor':'Aday'}</span>${n.mark?'<span class="chip cmark">İşaret · sınıflandırılacak</span>':`<span class="chip" style="background:var(--bg)">${esc(n.comp)}</span><span class="chip" style="background:var(--bg)">${esc(kindLabel(n))}</span>`}${n.edited?'<span class="chip" style="background:var(--bg)">düzenlendi</span>':''}</div><div>${n.text?esc(n.text):(n.mark?'<span class="mute">Telefonda bırakılan işaret; not yazılmadı.</span>':'')}</div>${trNoteQ(s,n)}${n.voice?(n.voice.deleted?'<div class="mute">Sesli not kayıtla birlikte silindi.</div>':n.voice.away?'<div class="mute">Sesli not bu cihazda yok (başka cihazda kaydedilmiş ya da kalıcı kaydedilememiş).</div>':`<button type="button" class="vplay" data-voice="${esc(n.id)}">▶ Sesli not${n.voice.dur?' · '+n.voice.dur+' sn':''}${n.voice.temp?' · kalıcı kaydedilemedi':''}</button>`):''}</div>${n.who===me?`<div class="acts"><button type="button" class="edit" data-edit="${esc(n.id)}" aria-label="${n.mark?'İşareti sınıflandır':'Notu düzenle'}">${n.mark?'Sınıflandır':'✎'}</button><button type="button" class="del" data-del="${esc(n.id)}" aria-label="Notu sil">×</button></div>`:'<span></span>'}</li>`).join('')}</ul>`:`<p class="mute">${s.notes.length?'Bu süzgeçte not yok.':S.view==='mentor'?'Henüz not yok. Önemli bir anda "Bu ana mentor notu ekle"ye basın.':'Henüz not yok. İyi giden ya da farklı yapabileceğiniz anları işaretleyin.'}</p>`}`;
 }
 function kindLabel(n){return n.kind==='guclu'?(n.who==='mentor'?'Güçlü an':'İyi giden an'):(n.who==='mentor'?'Gelişim alanı':'Farklı yapabileceğim an')}
 
@@ -633,7 +635,7 @@ function summary(full){
 }
 function clearMedia(){mGen++;['g1','g2'].forEach(k=>{if(urls[k]){try{URL.revokeObjectURL(urls[k])}catch(e){}urls[k]=null}kinds[k]='';ready[k]=false});['vid','aud'].forEach(id=>{const el=$(id);el.pause();el.removeAttribute('src');delete el.dataset.k;el.load()});$('stage').hidden=true;$('fname').textContent='';pendingFile=null;$('fileWarn').innerHTML=''}
 function exportData(target){if(['g1','g2'].some(k=>S.sessions[k].notes.some(n=>n.voice&&!n.voice.deleted)))showToast('Bu yedek işaretleri ve yazılı notları içerir; sesli notların ses dosyalarını içermez.',false);const t=JSON.stringify({app:'pratika-teknik-deney',version:VER,exportedAt:new Date().toISOString(),state:S},null,1);
-  const box=m=>{target.innerHTML=`<div class="warn">${m} Yedek, not metinlerini içerir; işiniz bitince silin.</div><textarea readonly style="min-height:180px;margin-top:8px" aria-label="Yedek metni">${esc(t)}</textarea>`};
+  const box=m=>{target.innerHTML=`<div class="warn">${m} Yedek, not metinlerini ve varsa transkriptleri içerir; işiniz bitince silin.</div><textarea readonly style="min-height:180px;margin-top:8px" aria-label="Yedek metni">${esc(t)}</textarea>`};
   /* Paylaşılan sayfada tarayıcı indirmeye izin vermez; orada metin gösterilir ve panoya kopyalanır. */
   if(location.protocol==='file:'){try{const u=URL.createObjectURL(new Blob([t],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='pratika-teknik-deney-yedek.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);target.innerHTML='<div class="stamp">Yedek indirildi. Dosya not metinlerini içerir; işiniz bitince silin.</div>';return}catch(e){}}
   const manual='Yedek metni aşağıda: tümünü seçip kopyalayın ve .json uzantılı bir metin dosyasına kaydedin.';
@@ -707,7 +709,7 @@ function renderCrumb(){const m=S.view==='mentor',n=candName();
   $('crumb').innerHTML=`<button type="button" class="back" data-go="home">← ${m?'Adaylar':'Ana sayfa'}</button><div class="who"><span class="av" style="--c:#72589F">${esc(initials(n))}</span><div><b>${esc(n)}</b> <span class="tag live">Deneme</span><div class="mute">Görüşme 1 ${stChip(sStat('g1'))} · Görüşme 2 ${stChip(sStat('g2'))}</div></div></div>`}
 function openWork(k){S.screen='aday';S.tab=k;focusEdit=false;noteFilter='all';pendingFile=null;pendingConsent=null;pendingConsentCand=null;$('fileWarn').innerHTML='';closeComposer();renderAll();window.scrollTo(0,0)}
 function goHome(f){S.screen='home';pendingFile=null;pendingConsent=null;pendingConsentCand=null;$('fileWarn').innerHTML='';if(f)homeFilter=f;$('vid').pause();$('aud').pause();closeComposer();renderAll();window.scrollTo(0,0)}
-function renderAll(){if(S.screen==='mcs'&&S.view!=='mentor')S.screen='home';renderHead();renderSide();$('mcs').hidden=S.screen!=='mcs';if(S.screen==='mcs'){$('home').hidden=true;$('work').hidden=true;$('vid').pause();$('aud').pause();renderMcs();save();return}if(S.screen==='home'){$('home').hidden=false;$('work').hidden=true;$('vid').pause();$('aud').pause();renderHome();save();return}$('home').hidden=true;$('work').hidden=false;renderCrumb();renderFocusbar();if(isSession()){renderMeta();renderConsent();loadMedia();syncAdd();renderTimeline();renderNotes();renderBelow()}else{$('vid').pause();$('aud').pause();renderTrace()}save()}
+function renderAll(){if(S.screen==='mcs'&&S.view!=='mentor')S.screen='home';renderHead();renderSide();$('mcs').hidden=S.screen!=='mcs';if(S.screen==='mcs'){$('home').hidden=true;$('work').hidden=true;$('vid').pause();$('aud').pause();renderMcs();save();return}if(S.screen==='home'){$('home').hidden=false;$('work').hidden=true;$('vid').pause();$('aud').pause();renderHome();save();return}$('home').hidden=true;$('work').hidden=false;renderCrumb();renderFocusbar();if(isSession()){renderMeta();renderConsent();loadMedia();syncAdd();renderTimeline();renderNotes();renderBelow();trRender()}else{$('vid').pause();$('aud').pause();renderTrace()}save()}
 
 function tick(){
   if(!isSession()||!urls[S.tab])return;
@@ -728,9 +730,9 @@ function tick(){
 function togglePlay(){if(!urls[S.tab])return;const el=media();if(el.paused){el.play().catch(()=>{})}else el.pause()}
 function seek(t){if(!urls[S.tab])return;const el=media();el.currentTime=Math.max(0,Math.min(t,el.duration||t));tick()}
 
-function applyFile(f,fh,same){const k=S.tab,s=cur();ready[k]=false;undo=null;mGen++;sizes[k]=f.size||0;if(!s.consent.hash)s.consent.hash=fh.hash||sigOf(f);if(urls[k])URL.revokeObjectURL(urls[k]);urls[k]=URL.createObjectURL(f);kinds[k]=(f.type||'').startsWith('video')?'video':'audio';if(!same)s.pos=0;s.fileName=f.name;s.fileSig=sigOf(f);s.fileHash=fh.hash;s.fileHashKind=fh.kind;keepMedia(k,f,fh.hash||sigOf(f));if(!same)s.peaks=null;
+function applyFile(f,fh,same){const k=S.tab,s=cur();ready[k]=false;undo=null;mGen++;sizes[k]=f.size||0;if(!s.consent.hash)s.consent.hash=fh.hash||sigOf(f);if(urls[k])URL.revokeObjectURL(urls[k]);urls[k]=URL.createObjectURL(f);kinds[k]=(f.type||'').startsWith('video')?'video':'audio';if(!same)s.pos=0;s.fileName=f.name;s.fileSig=sigOf(f);s.fileHash=fh.hash;s.fileHashKind=fh.kind;keepMedia(k,f,fh.hash||sigOf(f));if(!same){s.peaks=null;s.tr=null}
   const o=S.sessions[k==='g1'?'g2':'g1'];$('fileWarn').innerHTML=(fh.hash&&o.fileHash===fh.hash)?`<div class="warn">Bu dosya Görüşme ${k==='g1'?2:1}'deki kayıtla aynı içeriğe sahip. İki görüşme için ayrı kayıt bekleniyor; yanlış dosya seçtiyseniz değiştirin.</div>`:'';
-  renderConsent();loadMedia();syncAdd();renderTimeline();renderBelow();save()}
+  renderConsent();loadMedia();syncAdd();renderTimeline();renderBelow();trRender();save()}
 $('file').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const k=S.tab,s=cur();if(!cValid(s)||s.recDeleted)return;
   const fh=await hashFile(f);if(S.tab!==k)return;
   /* v0.6.0: Dosya önce sınanır; açılamıyorsa notlar, değerlendirme ve önceki kayıt hiç değiştirilmez. */
@@ -780,7 +782,7 @@ function openComposer(note){
   {const q=ed&&ed.mark?myMarks():[];$('cQueue').hidden=!q.length;if(q.length){const ix=q.findIndex(x=>x.id===ed.id);{const who=S.view==='mentor'?'mentor':'aday';if(!cqRun||cqRun.key!==S.tab||cqRun.who!==who)cqRun={key:S.tab,who,total:q.length,done:0};cqRun.total=Math.max(cqRun.total,cqRun.done+q.length)}$('cqInfo').textContent=cqRun.done+' / '+cqRun.total+' tamamlandı · '+q.length+' işaret kaldı · sıradaki '+(ix+1)+'.'+(Number.isFinite(ed.tap)&&ed.tap!==ed.t?' · dokunma anı '+fmt(ed.tap):'');$('cqVoice').hidden=!(ed.voice&&!ed.voice.deleted&&!ed.voice.away);try{el.currentTime=ed.t}catch(e){}tick()}
   $('cSave').textContent=ed&&ed.mark?(q.length>1?'Kaydet ve ilerle':'Kaydet'):ed?'Değişikliği kaydet':'Notu kaydet';}
   $('cText').value=ed?ed.text:'';$('composer').hidden=false;$('cText').focus();
-}
+;trComposer()}
 function closeComposer(){$('composer').hidden=true;editId=null}
 function myMarks(){const who=S.view==='mentor'?'mentor':'aday';return cur().notes.filter(n=>n.who===who&&n.mark).sort((a,b)=>a.t-b.t)}
 function nextMark(afterT){const q=myMarks();return q.find(n=>n.t>=afterT)||q[0]||null}
@@ -861,7 +863,7 @@ function parseBackup(t){
     b.fileName=str(o.fileName,400);b.fileSig=str(o.fileSig,600);b.fileHash=/^[0-9a-f]{64}$/.test(o.fileHash)?o.fileHash:'';b.fileHashKind=str(o.fileHashKind,60);b.dur=num(o.dur);b.pos=num(o.pos);
     b.general=str(o.general);b.obsMethod=METHODS[o.obsMethod]?o.obsMethod:'kayit';b.decision=o.decision==='tamam'||o.decision==='yeniden'?o.decision:'';
     const ids=new Set();b.notes=o.notes.map(n=>{const mk=n&&n.mark===true;if(!n||typeof n!=='object'||(!mk&&(!cmp(n.comp)||!str(n.text).trim()))||(n.who!=='mentor'&&n.who!=='aday'))throw new Error('not');let id=str(n.id,40)||Math.random().toString(36).slice(2);while(ids.has(id))id+='x';ids.add(id);const o2={id,t:Math.round(num(n.t)),who:n.who,comp:cmp(n.comp),kind:n.kind==='guclu'?'guclu':'gelisim',text:str(n.text),focusAt:cmp(n.focusAt),focusVer:num(n.focusVer),edited:str(n.edited,60)||undefined};if(mk)o2.mark=true;if(n.voice&&typeof n.voice==='object'){o2.voice={dur:num(n.voice.dur)};if(n.voice.deleted)o2.voice.deleted=true}if(Number.isFinite(n.tap))o2.tap=num(n.tap);if(Number.isFinite(n.back))o2.back=num(n.back);return o2});
-    b.focusObs=fo(o.focusObs);b.selfFocus=fo(o.selfFocus);
+    b.tr=trClean(o.tr,b);b.focusObs=fo(o.focusObs);b.selfFocus=fo(o.selfFocus);
     const co=o.consent&&typeof o.consent==='object'?o.consent:{};let cst=['bekleniyor','gecerli','geri_cekildi'].includes(co.status)?co.status:(co.ok===true?'gecerli':'bekleniyor');if(cst!=='bekleniyor'&&!RET[co.retention])cst='bekleniyor';b.consent={status:cst,ok:cst==='gecerli',at:str(co.at,60),retention:RET[co.retention]?co.retention:'',by:co.by==='mentor'||co.by==='aday'?co.by:'',hash:str(co.hash,600),withdrawnAt:str(co.withdrawnAt,60)};
     b.consentLog=(Array.isArray(o.consentLog)?o.consentLog:[]).filter(x=>x&&typeof x==='object').map(x=>({at:str(x.at,60),retention:RET[x.retention]?x.retention:'',hash:str(x.hash,600),endedAt:str(x.endedAt,60),why:str(x.why,300)}));
     b.corrections=(Array.isArray(o.corrections)?o.corrections:[]).filter(x=>x&&typeof x==='object'&&str(x.text).trim()).map(x=>({at:str(x.at,60),text:str(x.text),by:'mentor'}));
@@ -1114,6 +1116,102 @@ async function restoreMedia(){
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')save()});
 window.addEventListener('pagehide',()=>save());
+/* v0.9.0: Masaüstü yerel transkript. Kayıt, tarayıcının kendi iş parçacığında Whisper ile metne dökülür; ses hiçbir sunucuya gönderilmez.
+   İnternete yalnızca model ve çalıştırma kütüphanesini ilk kez indirmek için bağlanılır; sonra önbellekten, internetsiz de çalışır (T0.1–T0.2.1 deneyleri, 10.12.2026).
+   Transkript kayda bağlıdır: kayıt değişince, silinince ya da koçi onayını geri çekince transkript de silinir. Karar ve form onayının içeriğine girmez.
+   Yalnızca mentor görünümünde ve geniş ekranda gösterilir; telefonda gözlem, bilgisayarda belge kararı korunur. */
+const TR_LIB=window.__PRATIKA_TJS||'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js';
+const TR_MODELS={'onnx-community/whisper-large-v3-turbo':'Whisper large-v3-turbo','Xenova/whisper-small':'Whisper small'};
+const TR_SUS=/altyaz[ıi]|abone ol|izlediğiniz için|teşekkürler izlediğiniz|www\.|\.com\b/i;
+const TR_WORKER=`let asr=null;
+self.onmessage=async e=>{const m=e.data;try{
+ if(m.type==='load'){const T=await import(m.lib);T.env.allowLocalModels=false;let last=null;
+  for(const dt of m.dtypes){try{asr=await T.pipeline('automatic-speech-recognition',m.model,{device:m.device,dtype:dt,progress_callback:p=>self.postMessage({type:'progress',p:{status:p.status,file:p.file||'',loaded:p.loaded,total:p.total}})});self.postMessage({type:'loaded',dtype:dt});return}catch(err){last=err}}
+  throw last||new Error('Model yüklenemedi')}
+ if(m.type==='run'){const out=await asr(m.audio,{language:'turkish',task:'transcribe',return_timestamps:true});self.postMessage({type:'seg',id:m.id,out:{text:out.text||'',chunks:(out.chunks||[]).map(c=>({t:c.timestamp,text:c.text}))}})}
+}catch(err){self.postMessage({type:'error',where:m.type,id:m.id,text:String(err&&err.message||err)})}};`;
+let trJob=null,trW=null,trPend={},trSeq=0,trGpu=null,trNote=null;
+const trDesk=()=>!window.matchMedia||window.matchMedia('(min-width: 701px)').matches;
+function trValid(s){return !!(s&&s.tr&&!s.recDeleted&&s.tr.rec&&s.tr.rec===(s.fileHash||s.fileSig||'')&&Array.isArray(s.tr.segs))}
+/* Kayıttan ya da yedekten gelen transkript doğrulanır; kayda bağlı değilse alınmaz. */
+function trClean(o,s){try{if(!o||typeof o!=='object'||!Array.isArray(o.segs))return null;const rec=typeof o.rec==='string'?o.rec:'';if(!rec||rec!==(s.fileHash||s.fileSig||''))return null;
+  const n=v=>Number.isFinite(v)&&v>=0?Math.round(v*100)/100:0,st=(v,m)=>typeof v==='string'?v.slice(0,m):'';
+  const segs=o.segs.slice(0,6000).filter(x=>x&&typeof x==='object').map(x=>({s:n(x.s),e:n(x.e),r:st(x.r,2000),x:st(x.x,2000),k:x.k==='k'||x.k==='d'?x.k:'',u:x.u===true})).filter(x=>x.x.trim());
+  return{rec,model:st(o.model,120),dev:o.dev==='webgpu'?'webgpu':'wasm',dtype:st(o.dtype,60),at:st(o.at,60),ms:n(o.ms),dur:n(o.dur),segs}}catch(e){return null}}
+async function trDetect(){if(trGpu)return trGpu;let w=false,f=false;try{if(navigator.gpu){const a=await navigator.gpu.requestAdapter();if(a){w=true;f=a.features.has('shader-f16')}}}catch(e){}trGpu={webgpu:w,f16:f};return trGpu}
+function trDtypes(model,dev){const big=model.includes('large');if(dev==='webgpu'){const l=[];if(trGpu&&trGpu.f16)l.push({encoder_model:'fp16',decoder_model_merged:'q4'});l.push({encoder_model:'fp32',decoder_model_merged:'q4'});if(!big)l.push('fp32');return l}return big?[{encoder_model:'q8',decoder_model_merged:'q8'},'q8']:[{encoder_model:'q8',decoder_model_merged:'q8'},'q8','fp32']}
+/* İş bitince ya da durdurulunca çalıştırıcı kapatılır: model belleği boşaltılır (8 GB'lık bilgisayarlarda ağırlaşmayı önler). */
+function trKill(){if(trW){try{trW.terminate()}catch(e){}trW=null}Object.values(trPend).forEach(p=>p.rej(new Error('durduruldu')));trPend={}}
+function trCancel(k){if(trJob&&(k===undefined||trJob.k===k)){trKill();trJob=null}}
+function trLoad(job){return new Promise((res,rej)=>{trKill();const u=URL.createObjectURL(new Blob([TR_WORKER],{type:'text/javascript'}));trW=new Worker(u);const files={};
+  trW.onerror=e=>rej(new Error(e.message||'çalıştırıcı başlatılamadı'));
+  trW.onmessage=e=>{const m=e.data;
+    if(m.type==='progress'){const p=m.p;let L=0,T=0;if(p.status==='progress_total'&&p.total){L=p.loaded;T=p.total}else if(p.status==='progress'&&p.file){files[p.file]={l:p.loaded||0,t:p.total||0};Object.values(files).forEach(f=>{L+=f.l;T+=f.t})}if(T&&trJob===job){job.msg='Model hazırlanıyor: '+Math.round(L/1048576)+' / '+Math.round(T/1048576)+' MB (ilk seferde indirilir, sonra bu bilgisayardan gelir)';trProgress(L/T)}return}
+    if(m.type==='loaded'){job.dtype=typeof m.dtype==='string'?m.dtype:Object.values(m.dtype).join('/');res();return}
+    if(m.type==='seg'){const r=trPend[m.id];delete trPend[m.id];if(r)r.res(m.out);return}
+    if(m.type==='error'){if(m.where==='load')rej(new Error(m.text));else{const r=trPend[m.id];delete trPend[m.id];if(r)r.rej(new Error(m.text))}}};
+  trW.postMessage({type:'load',lib:TR_LIB,model:job.model,device:job.dev,dtypes:trDtypes(job.model,job.dev)})})}
+function trRunPart(audio){return new Promise((res,rej)=>{if(!trW){rej(new Error('durduruldu'));return}const id=++trSeq;trPend[id]={res,rej};trW.postMessage({type:'run',id,audio},[audio.buffer])})}
+async function trDecode(url){const buf=await fetch(url).then(r=>r.arrayBuffer());const AC=window.AudioContext||window.webkitAudioContext,ctx=new AC();let ab;try{ab=await ctx.decodeAudioData(buf)}finally{try{ctx.close()}catch(e){}}
+  const len=Math.ceil(ab.duration*16000),off=new OfflineAudioContext(1,len,16000),src=off.createBufferSource();src.buffer=ab;src.connect(off.destination);src.start();return (await off.startRendering()).getChannelData(0).slice()}
+/* Kayıt 30 saniyeyi aşmayan parçalara, mümkünse sessiz anlardan bölünür. */
+function trSplit(x){const SR=16000,hop=800,n=Math.floor(x.length/hop),rms=new Float32Array(n);for(let k=0;k<n;k++){let q=0;for(let j=k*hop,e=j+hop;j<e;j++)q+=x[j]*x[j];rms[k]=Math.sqrt(q/hop)}
+  const total=x.length/SR,out=[];let st=0;while(st<total-0.2){let end=st+28;if(end>=total){out.push([st,total]);break}const a=Math.floor((end-6)/0.05),b=Math.min(n-1,Math.floor(end/0.05));let best=b,bv=Infinity;for(let k=a;k<=b;k++)if(rms[k]<bv){bv=rms[k];best=k}end=best*0.05+0.025;if(end<=st+8)end=st+28;out.push([st,end]);st=end}
+  return out.map(([s,e])=>{let mx=0;for(let k=Math.floor(s/0.05);k<Math.min(n,Math.ceil(e/0.05));k++)mx=Math.max(mx,rms[k]);return{s,e,loud:mx}})}
+/* Parçalı satırlar birleştirilir: cümle sonu noktalaması yoksa, ara 0,8 saniyeden kısaysa ve birleşik satır 15 saniyeyi geçmiyorsa. */
+function trAppend(job,p,out){const add=[];if(out.chunks&&out.chunks.length){for(const c of out.chunks){const tx=(c.text||'').trim();if(!tx)continue;let a=Number(c.t&&c.t[0]),b=Number(c.t&&c.t[1]);if(!Number.isFinite(a))a=0;if(!Number.isFinite(b)||b<=a)b=p.e-p.s;add.push({s:Math.min(p.s+a,p.e),e:Math.min(p.s+b,p.e),r:tx,x:tx,k:'',u:TR_SUS.test(tx)})}}else if((out.text||'').trim())add.push({s:p.s,e:p.e,r:out.text.trim(),x:out.text.trim(),k:'',u:TR_SUS.test(out.text)});
+  for(const a of add){const g=job.segs,last=g[g.length-1];if(last&&last.r===a.r)a.u=true;
+    if(last&&!last.u&&!a.u&&!/[.?!…]["”'»)]?$/.test(last.x)&&a.s-last.e<0.8&&a.e-last.s<=15){last.e=a.e;last.r+=' '+a.r;last.x+=' '+a.x}else g.push(a)}}
+async function trStart(){const k=S.tab,s=cur();if(trJob||!urls[k]||!cValid(s)||s.recDeleted)return;
+  if(trValid(s)&&!confirm('Mevcut transkript ve üzerindeki düzeltmeler silinip kayıt yeniden metne dökülsün mü?'))return;
+  const g=await trDetect(),sel=$('trModel'),model=sel&&TR_MODELS[sel.value]?sel.value:(g.webgpu?'onnx-community/whisper-large-v3-turbo':'Xenova/whisper-small'),dev=g.webgpu?'webgpu':'wasm';
+  const job={id:Date.now(),k,rec:recIdOf(s),model,dev,phase:'load',segs:[],msg:'Kayıt hazırlanıyor…',frac:0};trJob=job;trNote=null;trRender();
+  try{const pcm=await trDecode(urls[k]);if(trJob!==job)return;job.dur=pcm.length/16000;job.msg='Model yükleniyor…';trProgress(0);
+    await trLoad(job);if(trJob!==job)return;job.phase='run';job.t1=performance.now();trRender();
+    const parts=trSplit(pcm);let done=0;
+    for(const p of parts){if(trJob!==job)return;job.msg='Metne dökülüyor: '+fmt(p.s)+' / '+fmt(job.dur)+' · ses bu bilgisayardan çıkmıyor';trProgress(done/parts.length);
+      if(p.loud>=0.004){const out=await trRunPart(pcm.slice(Math.floor(p.s*16000),Math.min(pcm.length,Math.ceil(p.e*16000))));if(trJob!==job)return;trAppend(job,p,out);trList(job)}
+      done++;trProgress(done/parts.length)}
+    const ms=performance.now()-job.t1,s2=S.sessions[k];trKill();trJob=null;
+    if(recIdOf(s2)!==job.rec||s2.recDeleted||!cValid(s2)){trNote={k,cls:'warn',text:'Kayıt çözümleme sırasında değiştiği için transkript kaydedilmedi.'};trRender();return}
+    const r=v=>Math.round(v*100)/100;
+    s2.tr={rec:job.rec,model,dev,dtype:job.dtype||'',at:nowStr(),ms:Math.round(ms),dur:r(job.dur),segs:job.segs.map(x=>({s:r(x.s),e:r(x.e),r:x.r,x:x.x,k:'',u:!!x.u}))};
+    trNote={k,cls:'stamp',text:'Transkript hazır: '+fmt(job.dur)+' uzunluğundaki kayıt '+fmt(ms/1000)+' içinde metne döküldü; model bellekten çıkarıldı.'};save();renderAll()
+  }catch(e){if(trJob!==job)return;trKill();trJob=null;const m=String(e&&e.message||e);trNote={k,cls:'warn',text:'Transkript oluşturulamadı: '+m.slice(0,240)+(/fetch|network|Failed|import/i.test(m)?' İlk kullanımda model ve kütüphane internetten indirilir; bağlantıyı ve kurumsal ağ engellerini kontrol edin.':'')};trRender()}}
+function trProgress(f){const j=trJob;if(!j)return;j.frac=f;if(S.tab!==j.k)return;const b=$('trBar'),t=$('trSt');if(b)b.style.width=Math.max(0,Math.min(1,f))*100+'%';if(t)t.textContent=j.msg}
+const trSpk=k=>k==='k'?'Koç':k==='d'?'Koçi':'—';
+const trRow=(x,i,ed)=>`<div class="trrow" data-i="${i}"><button type="button" class="ts" data-trseek="${x.s}" aria-label="${fmt(x.s)} konumuna git">${fmt(x.s)}</button><button type="button" class="trspk${x.k?' '+x.k:''}" data-trspk="${i}"${ed?'':' disabled'} aria-label="Konuşmacı: ${trSpk(x.k)}">${trSpk(x.k)}</button><div class="trtx${x.x!==x.r?' ed':''}${x.u?' sus':''}"${ed?' contenteditable="plaintext-only"':''} spellcheck="false" data-trtx="${i}">${esc(x.x)}</div></div>`;
+function trList(j){if(S.tab!==j.k)return;const l=$('trList');if(!l)return;l.innerHTML=j.segs.map((x,i)=>trRow(x,i,false)).join('');l.scrollTop=l.scrollHeight}
+function trRender(){const c=$('trCard');if(!c)return;const s=isSession()?cur():null,show=!!s&&S.view==='mentor'&&!s.recDeleted&&cValid(s)&&!!urls[S.tab]&&trDesk();c.hidden=!show;if(!show)return;
+  const job=trJob&&trJob.k===S.tab?trJob:null,other=trJob&&trJob.k!==S.tab,ok=trValid(s),note=trNote&&trNote.k===S.tab?trNote:null;
+  const key=[S.tab,recIdOf(s),ok?s.tr.at:'-',job?job.id+job.phase:'-',other?1:0,note?note.text:''].join('|');if(c.dataset.key===key&&!job)return;c.dataset.key=key;
+  let h=`<div class="trhead"><h3>Transkript</h3><span class="chip trloc">Yerel · ses bu bilgisayardan çıkmaz</span></div>`+(note?`<div class="${note.cls}" style="margin-top:8px">${esc(note.text)}</div>`:'');
+  if(job){h+=`<p class="mute" id="trSt" style="margin:8px 0 0">${esc(job.msg)}</p><div class="trbar" aria-hidden="true"><i id="trBar" style="width:${(job.frac||0)*100}%"></i></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="btn2" data-tr="stop">Durdur</button><span class="mute" style="align-self:center;font-size:14px">${esc(TR_MODELS[job.model])} · ${job.dev==='webgpu'?'ekran kartı (WebGPU)':'işlemci'}. Bu sırada başka işlerle uğraşabilirsiniz; bitince model bellekten çıkarılır.</span></div><div class="trlist" id="trList">${job.segs.map((x,i)=>trRow(x,i,false)).join('')}</div>`}
+  else if(ok){const t=s.tr;h+=`<p class="mute trprov">${esc(TR_MODELS[t.model]||t.model)} · ${t.dev==='webgpu'?'WebGPU':'işlemci'}${t.dtype?' · '+esc(t.dtype):''} · ${esc(t.at)}${t.ms?' · '+fmt(t.dur)+' kayıt '+fmt(t.ms/1000)+' içinde çözüldü':''}. Zamana tıklayınca kayıt o ana gider. Konuşmacıyı Koç ya da Koçi olarak işaretleyebilir, metni yerinde düzeltebilirsiniz. Mentor notlarının yanında o anın alıntısı görünür; gözlem formunda "Nottan ekle" alıntıyla birlikte de eklenebilir.</p><div class="trlist" id="trList">${t.segs.map((x,i)=>trRow(x,i,true)).join('')}</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn2" data-tr="copy">Metni kopyala</button><button type="button" class="btn2" data-tr="start"${other?' disabled':''}>Yeniden metne dök</button><button type="button" class="btn2 mdanger" data-tr="del">Transkripti sil</button></div>`}
+  else{h+=`<p class="mute" style="margin:8px 0 0">Kaydı bu bilgisayarda metne dökün: ses hiçbir sunucuya gönderilmez. Model ilk kullanımda bir kez indirilir (birkaç yüz MB) ve tarayıcıda saklanır; sonra internetsiz de çalışır. 40 dakikalık bir kayıt, tümleşik ekran kartlı bir dizüstünde yaklaşık yarım saat sürer.</p><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-top:8px"><label style="margin:0">Model<select id="trModel" style="margin-top:4px"><option value="onnx-community/whisper-large-v3-turbo"${trGpu&&!trGpu.webgpu?'':' selected'}>Whisper large-v3-turbo (önerilen, WebGPU)</option><option value="Xenova/whisper-small"${trGpu&&!trGpu.webgpu?' selected':''}>Whisper small (ekran kartı desteği yoksa)</option></select></label><button type="button" class="btn" data-tr="start"${other?' disabled':''}>Metne dök</button></div>${other?'<p class="mute" style="margin:8px 0 0">Diğer görüşmenin kaydı şu anda metne dökülüyor; bitince burada başlatabilirsiniz.</p>':''}${trGpu&&!trGpu.webgpu?'<div class="warn">Bu tarayıcıda ekran kartı desteği (WebGPU) yok; işlemciyle çalışma çok yavaş olur. Chrome ya da Edge\'in güncel sürümünü deneyin.</div>':''}<p class="mute" style="margin:8px 0 0;font-size:14px">Bilgisayarın çok ağırlaşmaması için çözümleme sırasında başka bir sekmede model açık tutmayın. Transkript bu kayda bağlıdır; kayıt silinince ya da koçi onayını geri çekince transkript de silinir. Yapay zekâ değerlendirme yapmaz; yalnızca konuşmayı metne döker.</p>`}
+  c.innerHTML=h;trHilite(true)}
+let trCur=-1;
+function trHilite(force){const s=isSession()?cur():null;if(!s||!trValid(s)||trJob&&trJob.k===S.tab)return;const t=media().currentTime||0,g=s.tr.segs;let k=-1;for(let i=0;i<g.length;i++)if(g[i].s<=t+0.05&&t<g[i].e){k=i;break}if(k===trCur&&!force)return;trCur=k;const c=$('trCard');if(!c)return;c.querySelectorAll('.trrow.cur').forEach(x=>x.classList.remove('cur'));if(k>=0){const r=c.querySelector(`.trrow[data-i="${k}"]`);if(r){r.classList.add('cur');if(!media().paused&&!r.contains(document.activeElement)){const l=$('trList');if(l)l.scrollTop=r.offsetTop-l.offsetTop-l.clientHeight/3}}}}
+['vid','aud'].forEach(id=>$(id).addEventListener('timeupdate',()=>trHilite(false)));
+/* Bir anın alıntısı: o anda konuşulan satır ile sonraki 7 saniyede başlayan satırlar; toplam 20 saniyeyi aşmaz. Not zamanı geriye düşmeyle konduğu için davranış genellikle işaretten sonra gelir. */
+function trQuote(s,t){if(!trValid(s))return null;const g=s.tr.segs;let b=-1;for(let i=0;i<g.length;i++){if(g[i].u)continue;if(g[i].s<=t+0.5)b=i;else break}
+  if(b<0||g[b].e<t-4){const nx=g.findIndex(x=>!x.u&&x.s>t-0.5);if(nx<0||g[nx].s>t+8)return null;b=nx}
+  let e=b;for(let i=b+1;i<g.length;i++){if(g[i].u)continue;if(g[i].s<=t+7&&g[i].e-g[b].s<=20)e=i;else break}
+  const xs=g.slice(b,e+1).filter(x=>!x.u);if(!xs.length)return null;return{s:xs[0].s,e:xs[xs.length-1].e,text:xs.map(x=>(x.k?trSpk(x.k)+': ':'')+x.x).join(' ')}}
+function trNoteQ(s,n){if(S.view!=='mentor'||!trDesk())return'';const q=trQuote(s,n.t);return q?`<div class="trnq"><span class="mute">Transkript ${fmt(q.s)}–${fmt(q.e)}:</span> “${esc(q.text)}”</div>`:''}
+function trComposer(){const el=$('cTr');if(!el)return;const s=isSession()?cur():null,q=s&&S.view==='mentor'&&trDesk()?trQuote(s,compT):null;el.hidden=!q;el.innerHTML=q?`<span class="mute">Transkript ${fmt(q.s)}–${fmt(q.e)}:</span> “${esc(q.text)}” <button type="button" class="btn2 msm" id="cTrAdd" style="margin-left:6px">Alıntıyı nota ekle</button>`:''}
+$('composer').addEventListener('click',e=>{if(!e.target.closest('#cTrAdd'))return;const s=cur(),q=trQuote(s,compT);if(!q)return;const ta=$('cText'),add='“'+q.text+'”';if(!ta.value.includes(add)){ta.value=ta.value.trim()?ta.value.trim()+' '+add:add}ta.focus()});
+$('tMinus').addEventListener('click',trComposer);$('tPlus').addEventListener('click',trComposer);
+$('trCard').addEventListener('click',e=>{const sk=e.target.closest('[data-trseek]');if(sk){seek(Number(sk.dataset.trseek));const el=media();if(urls[S.tab])el.play().catch(()=>{});return}
+  const sp=e.target.closest('[data-trspk]');if(sp){const s=cur();if(!trValid(s))return;const x=s.tr.segs[+sp.dataset.trspk];if(!x)return;x.k=x.k===''?'k':x.k==='k'?'d':'';sp.className='trspk'+(x.k?' '+x.k:'');sp.textContent=trSpk(x.k);sp.setAttribute('aria-label','Konuşmacı: '+trSpk(x.k));save();renderNotes();return}
+  const b=e.target.closest('[data-tr]');if(!b)return;const a=b.dataset.tr,s=cur();
+  if(a==='start'){trStart();return}
+  if(a==='stop'){trCancel();trNote={k:S.tab,cls:'warn',text:'Çözümleme durduruldu; model bellekten çıkarıldı. Yarım kalan transkript kaydedilmedi.'};trRender();return}
+  if(a==='copy'&&trValid(s)){const t=s.tr.segs.map(x=>'['+fmt(x.s)+'] '+(x.k?trSpk(x.k)+': ':'')+x.x).join('\n');try{navigator.clipboard.writeText(t).then(()=>showToast('Transkript panoya kopyalandı.',false),()=>showToast('Kopyalanamadı.',false))}catch(e2){showToast('Kopyalanamadı.',false)}return}
+  if(a==='del'&&trValid(s)){if(!confirm('Bu kaydın transkripti ve üzerindeki düzeltmeler silinsin mi? Bu işlem geri alınamaz.'))return;s.tr=null;trNote={k:S.tab,cls:'stamp',text:'Transkript silindi.'};save();renderAll()}});
+$('trCard').addEventListener('focusout',e=>{const t=e.target.closest('[data-trtx]');if(!t)return;const s=cur();if(!trValid(s))return;const x=s.tr.segs[+t.dataset.trtx];if(!x)return;const v=t.textContent.replace(/\s+/g,' ').trim();if(v&&v!==x.x){x.x=v;t.classList.toggle('ed',x.x!==x.r);save();renderNotes()}else if(!v)t.textContent=x.x});
+trDetect();
+
 /* Kurulabilir uygulama (v0.5.0): yalnızca https üzerinden açıldığında service worker kaydedilir. Yeni sürüm kendiliğinden devreye girmez; ses kaydı ya da açık form yokken kullanıcı onayıyla yenilenir. */
 let swWaiting=null,installEv=null;
 function appBar(text,btn,fn){$('appBarText').textContent=text;$('appBarBtn').textContent=btn;$('appBarBtn').onclick=fn;$('appBar').hidden=false}
@@ -1272,7 +1370,7 @@ function mPhoneNote(){if(!mPhoneQ.matches)return'';const icf=mMode()==='icf';
 function mFwInner(i){const s=S.mcs.sessions[i],L=s.fw,P=`s|${i}|`,lockedFw=!mEmpty(s);return `<span class="mute msmall">Bu gözlemin değerlendirme çerçevesi:</span> ${lockedFw?`<b>${L}</b> <span class="mute msmall">(gözleme veri girildiği için sabit)</span>`:mRadio(P+'fw',`fw_${i}`,L,[['ACC','ACC'],['PCC','PCC']])}${L!==mLv()?`<p class="mute msmall">Birikimli hesap ${mLv()} çerçevesiyle yapıldığı için bu gözlem o hesaba girmez; kendi çerçevesiyle korunur.</p>`:''}`}
 function mSofHtml(i){const M=S.mcs,s=M.sessions[i],L=s.fw,P=`s|${i}|`,full=mFull(s),icfm=mMode()==='icf',srcOk=k=>S.sessions[k]&&S.sessions[k].notes.some(n=>n.who==='mentor'&&!n.mark);
   const c2=L==='PCC'?'Yetkinlik 2 ayrıca puanlanmaz; 4.1, 4.3, 4.4, 5.1, 5.2, 5.3, 5.4, 6.1, 6.5, 7.1 ve 7.5 işaretleri üzerinden değerlendirilir.':'Yetkinlik 2 için ayrı bir davranış ifadesi yoktur.';
-  const comps=MCN.map(c=>{const notes=s.src?mSrcNotes(s.src,c):[];return `<fieldset class="mcomp"><legend>Yetkinlik ${c}: ${esc(COMPS[c-1])} <span class="mcc" data-live="cc${c}"></span></legend>${mMkF(L,c).map(([m,g])=>`<div class="mrow"><div class="mmk"><b>${m}</b> ${esc(g)}</div>${mRadio(P+'r|'+m,`r${i}_${m}`,s.r[m]||'',MRATE[L])}<div class="mev"><textarea data-mf="${P}ev|${m}" rows="1" aria-label="${m} kanıtı" placeholder="Kanıt: zaman damgası ya da alıntı">${esc(s.ev[m]||'')}</textarea>${(s.evSrc[m]||[]).some(e=>e&&e.rec&&mRecNow(e.src)!==e.rec)?'<span class="mprov">Bu kanıtın bir kısmı önceki kayıttan aktarıldı.</span>':''}${notes.length?`<select data-mpull="${i}|${m}" aria-label="${m} için nottan kanıt ekle"><option value="">Nottan ekle</option>${notes.map(n=>`<option value="${esc(n.id)}">${fmt(n.t)} · ${esc(String(n.text).slice(0,70))}</option>`).join('')}</select>`:''}</div></div>`).join('')}</fieldset>`}).join('');
+  const comps=MCN.map(c=>{const notes=s.src?mSrcNotes(s.src,c):[];return `<fieldset class="mcomp"><legend>Yetkinlik ${c}: ${esc(COMPS[c-1])} <span class="mcc" data-live="cc${c}"></span></legend>${mMkF(L,c).map(([m,g])=>`<div class="mrow"><div class="mmk"><b>${m}</b> ${esc(g)}</div>${mRadio(P+'r|'+m,`r${i}_${m}`,s.r[m]||'',MRATE[L])}<div class="mev"><textarea data-mf="${P}ev|${m}" rows="1" aria-label="${m} kanıtı" placeholder="Kanıt: zaman damgası ya da alıntı">${esc(s.ev[m]||'')}</textarea>${(s.evSrc[m]||[]).some(e=>e&&e.rec&&mRecNow(e.src)!==e.rec)?'<span class="mprov">Bu kanıtın bir kısmı önceki kayıttan aktarıldı.</span>':''}${notes.length?`<select data-mpull="${i}|${m}" aria-label="${m} için nottan kanıt ekle"><option value="">Nottan ekle</option>${(()=>{const src=S.sessions[s.src],qn=notes.filter(n=>trQuote(src,n.t));const o=n=>`<option value="${esc(n.id)}">${fmt(n.t)} · ${esc(String(n.text).slice(0,70))}</option>`;return qn.length?`<optgroup label="Not">${notes.map(o).join('')}</optgroup><optgroup label="Not ve transkript alıntısı">${qn.map(n=>`<option value="q:${esc(n.id)}">${fmt(n.t)} · ${esc(String(n.text).slice(0,50))} + alıntı</option>`).join('')}</optgroup>`:notes.map(o).join('')})()}</select>`:''}</div></div>`).join('')}</fieldset>`}).join('');
   const srcSel=`<div class="mf"><label>Pratika'daki kayıt<select data-mf="${P}src"><option value="">Bağlı değil</option>${['g1','g2'].map((k,j)=>`<option value="${k}"${s.src===k?' selected':''}${srcOk(k)?'':' disabled'}>Görüşme ${j+1}${srcOk(k)?'':' (mentor notu yok)'}</option>`).join('')}</select></label></div>`;
   const seed=s.src?`<p class="mute msmall">Görüşme ${s.src==='g1'?1:2} kaydındaki mentor notları her işaretin yanında “Nottan ekle” seçeneği olarak gelir. <button type="button" class="btn2 msm" data-mact="seedfb" data-w="${i}">Güçlü yön ve gelişim notlarından geri bildirim taslağı oluştur</button></p>`:'';
   const eth=`<div class="mrow"><div class="mmk"><b>Q1</b> Koç, ICF Etik Kuralları ile uyumlu davranıyor.</div>${mRadio(P+'q1',`q1_${i}`,s.q1,[['o','Gözlendi'],['n','Gözlenmedi']])}</div><div class="mrow"><div class="mmk"><b>Q2</b> Koç, koç rolüyle tutarlı biçimde uyumlu.</div>${mRadio(P+'q2',`q2_${i}`,s.q2,[['o','Gözlendi'],['n','Gözlenmedi']])}</div>`;
@@ -1412,7 +1510,7 @@ mPhoneQ.addEventListener('change',()=>{if(S.screen==='mcs'&&S.view==='mentor')re
 function mSignTrack(p){const a=p.split('|');if(a[0]==='s'&&(a[2]==='signName'||a[2]==='signDate')){const s=S.mcs.sessions[+a[1]];if(s)s.signHash=s.signName.trim()&&s.signDate?mHashS(s):''}
   if(a[0]==='crf'&&(a[1]==='signName'||a[1]==='signDate'||a[1]==='attest')){const c=S.mcs.crf;c.signHash=c.signName.trim()&&c.signDate?mHashC():''}}
 $('mcs').addEventListener('input',e=>{const t=e.target.closest('[data-mf]');if(!t||t.type==='radio'||t.type==='checkbox'||t.tagName==='SELECT')return;mSet(t.dataset.mf,t.value);mSignTrack(t.dataset.mf);save();mLive()});
-$('mcs').addEventListener('change',e=>{const pl=e.target.closest('[data-mpull]');if(pl){const [i,m]=pl.dataset.mpull.split('|'),s=S.mcs.sessions[+i],n=s&&s.src?S.sessions[s.src].notes.find(x=>x.id===pl.value):null;if(n){const line=`[${fmt(n.t)}] ${n.text}`,cur0=String(s.ev[m]||'').trim();if(!cur0.includes(line)){s.ev[m]=cur0?cur0+'\n'+line:line;(s.evSrc[m]=Array.isArray(s.evSrc[m])?s.evSrc[m]:[]).push({src:s.src,note:n.id,t:n.t,rec:mRecNow(s.src),round:(S.sessions[s.src].rounds||[]).length})}const ta=$('mcs').querySelector(`[data-mf="s|${i}|ev|${m}"]`);if(ta)ta.value=s.ev[m];save();mLive()}pl.value='';return}
+$('mcs').addEventListener('change',e=>{const pl=e.target.closest('[data-mpull]');if(pl){const [i,m]=pl.dataset.mpull.split('|'),s=S.mcs.sessions[+i],wq=pl.value.startsWith('q:'),nid=wq?pl.value.slice(2):pl.value,n=s&&s.src?S.sessions[s.src].notes.find(x=>x.id===nid):null,q=n&&wq?trQuote(S.sessions[s.src],n.t):null;if(n){const line=`[${fmt(n.t)}] ${n.text}`+(q?` · Transkript ${fmt(q.s)}–${fmt(q.e)}: “${q.text}”`:''),cur0=String(s.ev[m]||'').trim();if(!cur0.includes(line)){s.ev[m]=cur0?cur0+'\n'+line:line;(s.evSrc[m]=Array.isArray(s.evSrc[m])?s.evSrc[m]:[]).push({src:s.src,note:n.id,t:n.t,rec:mRecNow(s.src),round:(S.sessions[s.src].rounds||[]).length,quote:!!q})}const ta=$('mcs').querySelector(`[data-mf="s|${i}|ev|${m}"]`);if(ta)ta.value=s.ev[m];save();mLive()}pl.value='';return}
   const t=e.target.closest('[data-mf]');if(!t)return;const p=t.dataset.mf;if(t.type==='radio'&&!t.checked)return;if(p==='status'){mSetStatus(t.value);return}mSet(p,t.type==='checkbox'?t.checked:t.value);mSignTrack(p);
   if(p==='level'){const M=S.mcs;M.sessions.forEach(s=>{if(mEmpty(s))s.fw=M.level});const k=M.sessions.filter(s=>s.fw!==M.level).length;if(k)showToast(`Yeni gözlemler ve birikimli hesap artık ${M.level} çerçevesiyle. ${k} gözlem kendi çerçevesiyle (${M.level==='PCC'?'ACC':'PCC'}) korunur ve bu hesaba girmez.`,false)}
   if(/\|src$/.test(p)){const s=S.mcs.sessions[+p.split('|')[1]];if(s)s.srcRec=s.src?mRecNow(s.src):''}
@@ -1668,6 +1766,25 @@ body.pocketOn{overflow:hidden}
   .side .cnt{position:absolute;top:3px;right:calc(50% - 22px);margin:0;padding:0 6px;font-size:10px}
   .meta{grid-template-columns:repeat(2,minmax(0,1fr))}.meta>:first-child,.meta>:last-child{grid-column:1/-1}
 }
+
+/* v0.9.0: masaüstü yerel transkript */
+.trcard{margin-top:16px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.trhead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.trhead h3{margin:0}
+.trloc{background:var(--tealbg);color:var(--teal)}
+.trprov{margin:8px 0 0;font-size:14px}
+.trlist{max-height:420px;overflow:auto;margin-top:10px;display:grid;gap:2px;position:relative}
+.trrow{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:8px;align-items:start;padding:4px 6px;border-radius:8px}
+.trrow.cur{background:var(--tealbg)}
+.trrow .ts{min-height:32px;min-width:52px;border-radius:8px;border:1px solid var(--line);background:var(--panel);font-weight:700;font-variant-numeric:tabular-nums}
+.trspk{min-height:32px;min-width:52px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-size:13px;color:var(--mute)}
+.trspk.k{background:var(--tealbg);color:var(--teal);border-color:transparent;font-weight:700}
+.trspk.d{background:var(--amberbg);color:var(--amber);border-color:transparent;font-weight:700}
+.trtx{padding:5px 2px;outline:none;border-radius:6px}.trtx:focus{background:var(--bg)}.trtx.ed{border-bottom:1px dashed var(--soft)}.trtx.sus{color:var(--mute);font-style:italic}
+.trbar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:8px}.trbar i{display:block;height:100%;width:0;background:var(--teal);transition:width .2s}
+.trnq{margin-top:6px;font-size:14px;padding:6px 8px;border-left:3px solid var(--soft);background:var(--bg);border-radius:0 8px 8px 0}
+.trq{font-size:14px;padding:8px 10px;border-left:3px solid var(--soft);background:var(--bg);border-radius:0 8px 8px 0}
+@media(max-width:700px){#trCard,.trnq,#cTr{display:none!important}}
 </style>
 </body>
 </html>
