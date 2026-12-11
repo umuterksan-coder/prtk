@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pratika teknik deney</title>
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="font-manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="font-newsreader-latin.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="theme-color" content="#F3F4F7">
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -109,7 +111,7 @@ button.stat:hover{border-color:var(--teal)}
 <header class="top">
   <div class="brand">
     <svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#E9E3F4"/><path d="M7 22 C 10 22, 11 15, 14 15 S 18 27, 21 27 S 25 13, 28 13 S 32 22, 34 22" fill="none" stroke="#72589F" stroke-width="2.4" stroke-linecap="round"/><circle cx="28" cy="13" r="3.2" fill="#E3BE74" stroke="#E9E3F4" stroke-width="1.2"/></svg>
-    <div><b>Pratika</b><small class="sub">Dinle. Yakala. Geliştir. <span class="ver">· Sandbox v0.9.2</span></small></div>
+    <div><b>Pratika</b><small class="sub">Dinle. Yakala. Geliştir. <span class="ver">· Sandbox v0.10.0</span></small></div>
   </div>
   <div class="seg" role="group" aria-label="Görünüm">
     <button type="button" data-view="mentor" aria-pressed="true">Mentor görünümü</button>
@@ -361,7 +363,7 @@ const COMPS=['Etik uygulamaları gösterir','Koçluk zihniyetini somutlaştırı
 const METHODS={kayit:'Kayıttan gözlem (kayıt burada incelendi)',canli:'Canlı gözlem (mentor görüşmeye katıldı)',onceden:'Önceden yapılmış gözlem (kayıt daha önce dinlendi)'};
 const TYPES={egitim:'Eğitim içi uygulama',gozlem:'Gözlemlenen koçluk görüşmesi',mentor:'Resmî mentor koçluğu'};
 const LEVELS=['Belirgin ilerleme','Kısmi ilerleme','Değişim görülmedi','Yeterli gözlem oluşmadı'];
-const NOOBS='Yeterli gözlem oluşmadı',VER='Sandbox v0.9.2 · 11.12.2026';
+const NOOBS='Yeterli gözlem oluşmadı',VER='Sandbox v0.10.0 · 11.12.2026';
 const RET={tamam:'Değerlendirme tamamlanınca silinecek',gun30:'En geç 30 gün içinde silinecek',egitim:'Eğitim programı süresince saklanacak'};
 const KEY='pratika-teknik-deney-v1';
 const blank=()=>({type:'egitim',coach:'',coachee:'',date:'',fileName:'',fileSig:'',fileHash:'',fileHashKind:'',dur:0,pos:0,notes:[],decision:'',general:'',obsMethod:'kayit',decisionDigest:'',focus:{comp:'',goal:'',version:1,history:[],evidence:null,evidenceGen:'',evidenceAt:''},focusObs:{level:'',text:'',comp:'',ver:0,goal:''},selfFocus:{level:'',text:'',comp:'',ver:0,goal:''},approval:null,approvalLog:[],consent:{status:'bekleniyor',ok:false,at:'',retention:'',by:'',hash:'',withdrawnAt:''},consentLog:[],corrections:[],rounds:[],recDeleted:null,active:0,time:{play:0,write:0,other:0,idle:0,aday:0,bg:0}});
@@ -424,7 +426,7 @@ function deleteRecord(k,why){const s=S.sessions[k];undo=null;mGen++;$('toast').h
 function renderConsent(){const s=cur(),c=s.consent;
   if(s.recDeleted){$('consent').innerHTML=`<div class="consent"><b>Bu görüşmenin kaydı silindi</b> (${esc(s.recDeleted.at)}, ${esc(s.recDeleted.why)}).<br><span class="mute">${esc(s.recDeleted.name||'')}${s.recDeleted.hash?' · dosya özeti '+esc(s.recDeleted.hash.slice(0,12)):''} · ${s.decision?'değerlendirme salt okunur olarak korunuyor':'görüşme eksik olarak kapandı'}.</span>${s.recDeleted.copy==='silindi'?'<br><span class="mute">Bu cihazdaki kopya da silindi.</span>':s.recDeleted.copy?`<div class="warn" role="alert" style="margin-top:8px">Kaydın bu cihazdaki kopyası ${s.recDeleted.copy==='silinemedi'?'silinemedi':'için silme doğrulanamadı'}. Uygulama her açılışta yeniden dener. <button type="button" class="btn2" data-act="redelcopy" style="margin-left:6px">Şimdi yeniden dene</button></div>`:''}</div>`;return}
   const pf=pendingConsent&&pendingConsent.k===S.tab?pendingConsent:null;
-  if(c.status==='gecerli'&&!pf){$('consent').innerHTML=`<p class="mute" style="margin:0 0 10px">Koçi onayı geçerli (${esc(c.at)}) · ${esc(RET[c.retention]||'')}${c.hash&&s.fileName?' · bu kayda bağlı':''}</p>`;return}
+  if(c.status==='gecerli'&&!pf){$('consent').innerHTML=`<p class="cok" title="Koçi onayı ${esc(c.at)} · ${esc(RET[c.retention]||'')}${c.hash&&s.fileName?' · bu kayda bağlı':''}">Koçi onayı geçerli · ${esc(RET[c.retention]||'')}</p>`;return}
   if(c.status==='geri_cekildi'){$('consent').innerHTML=`<div class="consent"><b>Koçi onayı geri çekildi</b> (${esc(c.withdrawnAt)}); kayıt açılamaz.</div>`;return}
   $('consent').innerHTML=`<div class="consent"><b>${pf?'Yeni kayıt için koçi onayı':'Kaydı açmadan önce'}: koçi onayı ve saklama süresi</b><p class="mute" style="margin:4px 0 10px">Kayıt koçinin sesini içerir; onay yalnızca bu kayıt için geçerlidir.</p><details class="mute fine" style="margin:-4px 0 10px"><summary>Ayrıntı</summary><p>Kayıt görüşme arkadaşının sesini ya da görüntüsünü içerir. Onay, açılan kayda bağlanır; içeriği farklı başka bir kayıt için yeniden alınır. Onay ve saklama süresi form taslağında da görünür. Bu deneyde onayı kaydı açan kişi işaretler; Academy'de onay koçiden önceden alınır.</p></details>${pf?`<div class="warn" style="margin-bottom:10px">Seçtiğiniz dosya (${esc(pf.f.name)}) önceki onayın verildiği kayıttan farklı. Bu kayıt için onayı kaydettiğinizde dosya açılır. Vazgeçerseniz mevcut kayıt, onay ve değerlendirme değişmeden kalır.</div>`:''}<label class="chk"><input type="checkbox" id="cOk" style="margin-top:4px"> Koçi, bu kaydın mentor değerlendirmesinde kullanılmasına izin verdi.</label><label for="cRet">Kayıt ne zaman silinecek?</label><select id="cRet"><option value="">Seçin</option>${Object.entries(RET).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select><button type="button" class="btn" style="margin-top:10px" data-act="consent">Onayı kaydet</button>${pf?' <button type="button" class="btn2" style="margin-top:10px" data-act="consentCancel">Vazgeç</button>':''}<div id="consentMsg"></div></div>`}
 const h32=str=>{let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(16).padStart(8,'0')};
@@ -1207,7 +1209,7 @@ function trRender(){const c=$('trCard');if(!c)return;const s=isSession()?cur():n
   const key=[S.tab,recIdOf(s),ok?s.tr.at:'-',job?job.id+job.phase:'-',other?1:0,note?note.text:''].join('|');if(c.dataset.key===key&&!job)return;c.dataset.key=key;
   let h=`<div class="trhead"><h3>Transkript</h3><span class="chip trloc">Yerel · ses bu bilgisayardan çıkmaz</span></div>`+(note?`<div class="${note.cls}" style="margin-top:8px">${esc(note.text)}</div>`:'');
   if(job){h+=`<p class="mute" id="trSt" style="margin:8px 0 0">${esc(job.msg)}</p><div class="trbar" aria-hidden="true"><i id="trBar" style="width:${(job.frac||0)*100}%"></i></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="btn2" data-tr="stop">Durdur</button><span class="mute" style="align-self:center;font-size:14px">${esc(TR_MODELS[job.model])} · ${job.dev==='webgpu'?'ekran kartı (WebGPU)':'işlemci'}. Bu sırada başka işlerle uğraşabilirsiniz; bitince model bellekten çıkarılır.</span></div><div class="trlist" id="trList">${job.segs.map((x,i)=>trRow(x,i,false)).join('')}</div>`}
-  else if(ok){const t=s.tr;h+=`<p class="mute trprov">${esc(TR_MODELS[t.model]||t.model)} · ${t.dev==='webgpu'?'WebGPU':'işlemci'}${t.dtype?' · '+esc(t.dtype):''} · ${esc(t.at)}${t.ms?' · '+fmt(t.dur)+' kayıt '+fmt(t.ms/1000)+' içinde çözüldü':''}. Zamana tıklayınca kayıt o ana gider. Konuşmacıyı Koç ya da Koçi olarak işaretleyebilir, metni yerinde düzeltebilirsiniz; iki kişinin sözü aynı satırdaysa imleci araya koyup Enter ile satırı bölebilirsiniz. Mentor notlarının yanında o anın alıntısı görünür; gözlem formunda "Nottan ekle" alıntıyla birlikte de eklenebilir.</p><div class="trlist" id="trList">${t.segs.map((x,i)=>trRow(x,i,true)).join('')}</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn2" data-tr="copy">Metni kopyala</button><button type="button" class="btn2" data-tr="start"${other?' disabled':''}>Yeniden metne dök</button><button type="button" class="btn2 mdanger" data-tr="del">Transkripti sil</button></div>`}
+  else if(ok){const t=s.tr;h+=`<p class="mute trprov">${esc(TR_MODELS[t.model]||t.model)} · ${t.dev==='webgpu'?'WebGPU':'işlemci'}${t.dtype?' · '+esc(t.dtype):''} · ${esc(t.at)}${t.ms?' · '+fmt(t.dur)+' kayıt '+fmt(t.ms/1000)+' içinde çözüldü':''}</p><details class="mute fine"><summary>Nasıl kullanılır?</summary><p>Zamana tıklayınca kayıt o ana gider. Konuşmacıyı Koç ya da Koçi olarak işaretleyebilir, metni yerinde düzeltebilirsiniz; iki kişinin sözü aynı satırdaysa imleci araya koyup Enter ile satırı bölebilirsiniz. Mentor notlarının yanında o anın alıntısı görünür; gözlem formunda "Nottan ekle" alıntıyla birlikte de eklenebilir.</p></details><div class="trlist" id="trList">${t.segs.map((x,i)=>trRow(x,i,true)).join('')}</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn2" data-tr="copy">Metni kopyala</button><button type="button" class="btn2" data-tr="start"${other?' disabled':''}>Yeniden metne dök</button><button type="button" class="btn2 mdanger" data-tr="del">Transkripti sil</button></div>`}
   else{h+=`<p class="mute" style="margin:8px 0 0">Kaydı bu bilgisayarda metne dökün: ses hiçbir sunucuya gönderilmez. Model ilk kullanımda bir kez indirilir (birkaç yüz MB) ve tarayıcıda saklanır; sonra internetsiz de çalışır. 40 dakikalık bir kayıt, tümleşik ekran kartlı bir dizüstünde yaklaşık yarım saat sürer.</p><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-top:8px"><label style="margin:0">Model<select id="trModel" style="margin-top:4px"><option value="onnx-community/whisper-large-v3-turbo"${trGpu&&!trGpu.webgpu?'':' selected'}>Whisper large-v3-turbo (önerilen, WebGPU)</option><option value="Xenova/whisper-small"${trGpu&&!trGpu.webgpu?' selected':''}>Whisper small (ekran kartı desteği yoksa)</option></select></label><button type="button" class="btn" data-tr="start"${other?' disabled':''}>Metne dök</button></div>${other?'<p class="mute" style="margin:8px 0 0">Diğer görüşmenin kaydı şu anda metne dökülüyor; bitince burada başlatabilirsiniz.</p>':''}${trGpu&&!trGpu.webgpu?'<div class="warn">Bu tarayıcıda ekran kartı desteği (WebGPU) yok; işlemciyle çalışma çok yavaş olur. Chrome ya da Edge\'in güncel sürümünü deneyin.</div>':''}<p class="mute" style="margin:8px 0 0;font-size:14px">Bilgisayarın çok ağırlaşmaması için çözümleme sırasında başka bir sekmede model açık tutmayın. Transkript bu kayda bağlıdır; kayıt silinince ya da koçi onayını geri çekince transkript de silinir. Yapay zekâ değerlendirme yapmaz; yalnızca konuşmayı metne döker.</p>`}
   c.innerHTML=h;trHilite(true)}
 let trCur=-1;
@@ -1817,6 +1819,254 @@ body.pocketOn{overflow:hidden}
 .trnq{margin-top:6px;font-size:14px;padding:6px 8px;border-left:3px solid var(--soft);background:var(--bg);border-radius:0 8px 8px 0}
 .trq{font-size:14px;padding:8px 10px;border-left:3px solid var(--soft);background:var(--bg);border-radius:0 8px 8px 0}
 @media(max-width:700px){#trCard,.trnq,#cTr{display:none!important}}
+</style>
+<style>
+/* v0.10.0 tasarım katmanı "Sakin masa": işlev değişmez, yalnızca görünüm.
+   Yazı: arayüzde Manrope, başlık ve büyük rakamlarda Newsreader (ikisi de uygulamayla birlikte gelir, çevrimdışı çalışır, Türkçe harflerin tamamı vardır).
+   Düğmeler: tek ana eylem dolu eflatun, ikincil eylemler beyaz ve ince çizgili, küçük eylemler sade; hepsi aynı yükseklik ve köşe ölçüsünde.
+   Sayfalar: daha az kutu, daha çok boşluk; yardımcı yazılar küçüldü ya da telefonda gizlendi. */
+@font-face{font-family:'Manrope';font-style:normal;font-display:swap;font-weight:200 800;src:url(font-manrope-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Manrope';font-style:normal;font-display:swap;font-weight:200 800;src:url(font-manrope-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Newsreader';font-style:normal;font-display:swap;font-weight:200 800;src:url(font-newsreader-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Newsreader';font-style:normal;font-display:swap;font-weight:200 800;src:url(font-newsreader-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+
+:root{
+  --sans:'Manrope',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --serif:'Newsreader','Iowan Old Style','Palatino Linotype',Georgia,serif;
+  --bg:light-dark(#F5F4F7,#141318);--panel:light-dark(#FFFFFF,#1C1A22);--ink:light-dark(#211E29,#EEECF3);--mute:light-dark(#686474,#A9A4B6);
+  --line:light-dark(#E7E4EC,#2E2B36);--teal:light-dark(#5F4693,#C2B1EA);--tealbg:light-dark(#F1EDF8,#2A2438);--tealink:light-dark(#4B3577,#D6CAF3);
+  --gold:#C99A3E;--soft:light-dark(#B9AADA,#6E5C93);
+  --r-s:10px;--r-m:12px;--r-l:18px;
+  --sh-1:0 1px 2px light-dark(rgba(33,24,56,.06),rgba(0,0,0,.35));
+  --sh-2:0 1px 2px light-dark(rgba(33,24,56,.04),rgba(0,0,0,.3)),0 10px 28px -14px light-dark(rgba(33,24,56,.16),rgba(0,0,0,.6));
+  --sh-btn:0 1px 1px light-dark(rgba(40,22,80,.18),rgba(0,0,0,.4)),0 6px 16px -8px light-dark(rgba(95,70,147,.55),rgba(0,0,0,.6));
+}
+body{font-family:var(--sans);font-size:15px;line-height:1.55;letter-spacing:-.003em;font-feature-settings:"cv11","ss01";-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;background:var(--bg)}
+button,input,select,textarea{font-family:var(--sans)}
+h1,h2{font-family:var(--serif);font-weight:500;letter-spacing:-.012em}
+h3{font-weight:650}
+.mute{color:var(--mute)}
+::selection{background:light-dark(#E4DBF5,#3B3252)}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+
+/* Düğmeler: üç düzey */
+.btn,.btn2{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:8px 18px;border-radius:var(--r-m);font-size:14.5px;font-weight:650;letter-spacing:-.005em;line-height:1.2;transition:background-color .15s,border-color .15s,box-shadow .15s,transform .08s,color .15s;-webkit-tap-highlight-color:transparent}
+.btn{background:var(--teal);border:1px solid transparent;color:light-dark(#fff,#1A1426);box-shadow:var(--sh-btn)}
+.btn:hover:not(:disabled){background:var(--tealink)}
+.btn2{background:var(--panel);border:1px solid var(--line);color:var(--ink);box-shadow:var(--sh-1)}
+.btn2:hover:not(:disabled){border-color:light-dark(#CFC7DE,#4A4358);background:light-dark(#FBFAFD,#221F2A)}
+.btn:active:not(:disabled),.btn2:active:not(:disabled){transform:translateY(1px)}
+.btn:disabled,.btn2:disabled{opacity:.45;filter:none;box-shadow:none}
+.btn2.mdanger{color:var(--danger)}
+.msm{min-height:34px;padding:5px 12px;font-size:13.5px}
+
+/* Alanlar */
+input[type=text],input[type=date],input[type=number],select,textarea{border-radius:var(--r-s);border:1px solid var(--line);background:var(--panel);transition:border-color .15s,box-shadow .15s}
+input[type=text]:focus,input[type=date]:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px light-dark(rgba(95,70,147,.14),rgba(194,177,234,.18))}
+label{font-size:12.5px;font-weight:600;color:var(--mute);letter-spacing:.01em}
+::placeholder{color:light-dark(#A19CAD,#6E6979)}
+
+/* Kartlar */
+.card{border-radius:var(--r-l);border:1px solid var(--line);box-shadow:var(--sh-1);padding:18px 20px}
+.card h3,.notehead h2,.notehead h3,#desk .notehead h2,#desk .notehead h3{font-family:var(--sans);font-size:11.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--mute)}
+.chip{font-size:11.5px;font-weight:650;padding:2px 9px;letter-spacing:.01em}
+.st{font-weight:600;font-size:12px;padding:3px 10px}
+.warn{border-radius:var(--r-s);border:1px solid light-dark(#F0DFB8,#4A3D22)}
+.stamp{border-radius:var(--r-s)}
+
+/* Üst bant: ince ve sakin */
+.top{padding:12px max(3vw,16px);background:var(--panel);border-bottom:1px solid var(--line)}
+.brand{gap:10px}
+.brand svg{width:32px;height:32px}
+.brand b{font-family:var(--serif);font-weight:500;font-size:23px;letter-spacing:-.02em;line-height:1}
+.brand small.sub{font-size:11.5px;font-weight:500;color:var(--mute);margin-top:3px;letter-spacing:.01em}
+.seg{padding:3px;border-radius:999px;background:light-dark(#EEECF2,#26232E);border:1px solid var(--line)}
+.seg button{min-height:32px;padding:4px 14px;border-radius:999px;font-weight:600;font-size:13.5px;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--panel);color:var(--ink);box-shadow:var(--sh-1)}
+.privacy{padding:6px max(3vw,16px);font-size:12.5px;background:transparent;border-bottom:1px solid var(--line);color:var(--mute)}
+.privacy summary{display:inline-flex;align-items:center;gap:6px;list-style:none}
+.privacy summary::-webkit-details-marker{display:none}
+.privacy summary::before{content:"";width:14px;height:14px;flex:none;background:currentColor;color:var(--teal);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z'/%3E%3C/svg%3E") center/contain no-repeat}
+.privacy b{font-weight:600;color:var(--ink)}
+.privacy summary .mute{text-decoration:underline;text-underline-offset:2px;text-decoration-color:var(--line)}
+.appbar{background:var(--tealbg);border-bottom:1px solid var(--line);font-size:13.5px;padding:7px max(3vw,16px)}
+.appbar .btn2{min-height:32px;padding:4px 12px;font-size:13px}
+
+/* Yan menü */
+.shell{background:linear-gradient(to right,var(--panel) 0 231px,var(--line) 231px 232px,transparent 232px)}
+.side{padding:18px 12px;gap:2px}
+.side .grp{font-size:11px;font-weight:700;letter-spacing:.1em;padding:6px 12px 8px}
+.side button{min-height:40px;padding:8px 12px;border-radius:var(--r-s);font-weight:550;font-size:14px;color:light-dark(#4A4655,#C9C5D3);gap:11px}
+.side button svg{opacity:.75}
+.side button:hover{background:light-dark(#F5F3F8,#24212B)}
+.side button[aria-current=page]{background:var(--tealbg);color:var(--teal);font-weight:650}
+.side button[aria-current=page] svg{opacity:1}
+.side .cnt{background:var(--teal);color:light-dark(#fff,#1A1426);font-size:11px;font-weight:700;padding:1px 7px}
+.side .foot{font-size:11.5px;line-height:1.5}
+
+/* Ana sayfa: kutusuz başlık, yatay sayaçlar, öne çıkan tek kart */
+.home{padding:28px max(3vw,16px) 64px}
+.hero{background:none!important;border:0;padding:4px 2px 2px;border-radius:0}
+.hero p.mute{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;margin:0}
+.hero h1{font-size:clamp(28px,3.2vw,38px);margin:4px 0 0;line-height:1.1}
+.stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:20px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r-l);box-shadow:var(--sh-1);overflow:hidden}
+.stat{border:0!important;border-radius:0;min-height:0;padding:14px 18px;background:transparent;gap:6px;flex-direction:column-reverse;justify-content:flex-end}
+.stat+.stat{border-left:1px solid var(--line)!important}
+button.stat:hover{background:light-dark(#FAF9FC,#211F28)}
+.stat b{font-family:var(--serif);font-size:34px;font-weight:450;line-height:1;font-variant-numeric:lining-nums tabular-nums}
+.stat span{font-size:12px;font-weight:600;color:var(--mute)}
+.resume{border-radius:var(--r-l);box-shadow:var(--sh-2);border:1px solid var(--line);padding:20px 22px;margin:18px 0}
+.resume .k,.next .k{font-size:11px;font-weight:700;letter-spacing:.1em;color:var(--teal)}
+.resume .rtop b{font-family:var(--serif);font-weight:500;font-size:24px;letter-spacing:-.01em}
+.resume .rbar{height:4px;background:light-dark(#ECE8F3,#2E2A38)}
+.resume .rmeta{font-size:12.5px}
+.resume .racts .btn,.resume .racts .btn2{min-height:50px;border-radius:14px;font-size:15.5px}
+.next{border-radius:var(--r-l);border:1px solid var(--line);border-left:1px solid var(--line);box-shadow:var(--sh-1);padding:16px 20px}
+.next .btn{min-height:46px;border-radius:14px;font-size:15px}
+.lhead{margin:34px 0 6px}
+.lhead h2{font-size:24px}
+.fchips button,.nf button{min-height:32px;padding:3px 13px;border-radius:999px;font-weight:600;font-size:13px;border:1px solid var(--line);background:var(--panel);color:var(--mute)}
+.fchips button[aria-pressed=true],.nf button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--panel)}
+.clist{gap:0;background:var(--panel);border:1px solid var(--line);border-radius:var(--r-l);box-shadow:var(--sh-1);overflow:hidden;margin-top:12px}
+.crow{border:0;border-radius:0;padding:14px 18px;background:transparent}
+.crow+.crow{border-top:1px solid var(--line)}
+.crow.live{background:light-dark(#FCFBFE,#201D27);box-shadow:inset 3px 0 0 var(--teal)}
+.crow.sample{opacity:.62}
+.crow .go .btn{min-height:40px;min-width:84px;font-size:14.5px;border-radius:var(--r-m)}
+.av{font-weight:700;letter-spacing:.02em;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.scard{border-radius:var(--r-l);box-shadow:var(--sh-1)}
+.scard h3{font-family:var(--serif);font-size:21px}
+
+/* Çalışma ekranı */
+.crumb{padding:18px max(3vw,16px) 0}
+.crumb .back{min-height:34px;padding:4px 12px 4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-weight:600;font-size:13.5px;box-shadow:var(--sh-1)}
+.crumb .who b,.crumb .who strong{font-family:var(--serif);font-weight:500;font-size:20px}
+.tabs{gap:2px;padding:16px max(3vw,16px) 0;border-bottom:0}
+.tabs button{min-height:38px;padding:6px 14px;border:0;border-radius:999px;background:transparent;font-weight:600;font-size:14px;color:var(--mute)}
+.tabs button[aria-selected=true]{background:var(--panel);color:var(--ink);box-shadow:var(--sh-1),inset 0 0 0 1px var(--line)}
+.wrap{padding:12px max(3vw,16px) 48px}
+.desk,.trace{border-radius:var(--r-l);box-shadow:var(--sh-1);padding:20px 22px;margin-top:0}
+.meta{gap:12px}
+.cok{display:inline-flex;align-items:center;gap:7px;margin:0 0 12px;padding:4px 11px 4px 9px;border-radius:999px;background:light-dark(#EEF6F1,#1B2B22);color:light-dark(#2E6A47,#9BD3B1);font-size:12.5px;font-weight:600}
+.cok::before{content:"✓";font-weight:800}
+.drop{border-radius:var(--r-m);border:1.5px dashed light-dark(#D8D2E3,#3A3546);background:light-dark(#FBFAFD,#1F1C25)}
+.drop.empty{min-height:190px;gap:12px}
+.drop.empty #dropText b{font-family:var(--serif);font-weight:500;font-size:21px}
+.drop label.btn{border-radius:999px}
+.drop:not(.empty){border:0;background:none;padding:0 2px;justify-content:space-between;min-height:0;font-size:13px;color:var(--mute)}
+.drop:not(.empty) label.btn{min-height:30px;padding:3px 12px;font-size:13px;background:transparent;border:1px solid var(--line);color:var(--ink);box-shadow:none}
+.drop:not(.empty) #dropText b{font-weight:600;color:var(--mute);font-size:13px}
+.stage{margin-top:10px;border-radius:var(--r-l);background:light-dark(linear-gradient(180deg,#F6F3FB,#EFEBF7),#1D1A25)!important;border:1px solid light-dark(#E6E0F0,#302B3B)!important}
+.stage .audioface{height:54px;font-size:13px;font-weight:600;letter-spacing:.01em}
+.drop:not(.empty)~.stage .audioface{height:22px;opacity:0;pointer-events:none}
+.ctrl{gap:18px;padding:8px 12px 4px}
+.ctrl .clock{font-family:var(--serif);font-size:22px;font-weight:450;letter-spacing:-.01em;font-variant-numeric:lining-nums tabular-nums;color:var(--ink)!important}
+.ctrl button.playb,.pkCtl button.playb{background:var(--teal);color:light-dark(#fff,#1A1426);box-shadow:var(--sh-btn)}
+.ctrl button.skip,.pkCtl button.skip{background:var(--panel);border:1px solid var(--line);color:var(--ink);box-shadow:var(--sh-1)}
+.ctrl .ratel{font-size:12.5px;font-weight:600}
+.ctrl #rate{min-height:32px;border-radius:999px;font-size:13px;font-weight:600;padding:2px 10px;box-shadow:var(--sh-1)}
+.tl .rail svg rect{fill:light-dark(#DCD5E9,#3A3448)}.tl .done svg rect{fill:var(--teal)}
+.mk::before{width:9px;height:9px;left:6.5px;background:var(--gold);box-shadow:0 0 0 2.5px light-dark(#F3F0F9,#1D1A25)}
+.tlx{font-size:11.5px;font-weight:600}
+.tlg{font-size:11.5px;font-weight:600}
+.add{gap:10px;margin-top:14px}
+.add .btn,.add .btn2{min-height:54px;border-radius:16px;font-size:15.5px}
+.kbd{font-size:12px;letter-spacing:.01em}
+.composer{border-radius:var(--r-l);border:1px solid var(--line);box-shadow:var(--sh-2);padding:18px}
+.composer .time button{border-radius:999px;min-height:36px;font-weight:700;box-shadow:var(--sh-1)}
+.composer .time span{font-family:var(--serif);font-size:22px;font-weight:450;font-variant-numeric:lining-nums tabular-nums}
+.kinds label,.levels label{border-radius:999px;min-height:38px;padding:6px 14px;font-weight:600;font-size:13.5px;color:var(--ink);background:var(--panel)}
+.kinds label:has(input:checked),.levels label:has(input:checked){border-color:var(--teal);background:var(--tealbg);color:var(--teal)}
+.consent{border-radius:var(--r-m);background:light-dark(#FAF9FC,#1F1C25)}
+.focusbar{border-radius:var(--r-m);border-left-width:3px}
+
+/* Notlar */
+.notehead{margin-bottom:10px}
+.notehead .mute{font-size:12px}
+.nl{gap:8px}
+.nl li{border:1px solid var(--line);border-left:1px solid var(--line);border-radius:var(--r-m);padding:12px;gap:12px;background:var(--panel);box-shadow:var(--sh-1);position:relative}
+.nl li::before{content:"";position:absolute;left:-1px;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0;background:var(--c)}
+.nl .ts{min-height:30px;min-width:50px;border-radius:999px;border:0;background:var(--tealbg);color:var(--teal);font-weight:700;font-size:13px;font-variant-numeric:tabular-nums}
+.nl .del,.nl .edit{min-height:30px;min-width:30px;border-radius:8px;font-size:15px;color:light-dark(#9A95A6,#7D7889)}
+.nl .del:hover,.nl .edit:hover{background:light-dark(#F3F1F6,#2A2731);color:var(--ink)}
+.cm{background:var(--tealbg);color:var(--teal)}
+.trq,.trnq{border-left-color:var(--soft);border-radius:0 var(--r-s) var(--r-s) 0;font-size:13px}
+
+/* Alt kartlar ve transkript */
+.below{gap:14px;margin-top:14px}
+.trcard{border-radius:var(--r-l);box-shadow:var(--sh-1);padding:18px 20px}
+.trrow .ts,.trspk{border-radius:999px;min-height:28px;font-size:12.5px}
+.trprov{font-size:12.5px}
+.rounds details{border-radius:var(--r-m)}
+.step{border-radius:var(--r-m);background:light-dark(#FAF9FC,#1F1C25)}
+.big{font-family:var(--serif);font-weight:500;font-size:24px}
+table.cmp,.formtbl{font-variant-numeric:tabular-nums}
+.toast{border-radius:14px;background:light-dark(#241F2E,#2C2838);box-shadow:0 12px 32px -8px rgba(20,12,40,.45);font-size:14px;font-weight:550;padding:10px 12px 10px 16px}
+.toast button{border-radius:10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18)}
+
+/* Dinleme modu: tek büyük eylem */
+.pocket{background:light-dark(radial-gradient(120% 60% at 50% 0%,#F3EEFB 0%,var(--bg) 60%),radial-gradient(120% 60% at 50% 0%,#231D31 0%,var(--bg) 60%));gap:16px}
+.pkTop b{font-family:var(--serif);font-weight:500;font-size:19px}
+.pkTop .mute{font-size:12.5px}
+.pkTop .btn2{min-height:36px;border-radius:999px;padding:4px 14px}
+.pkTime{font-family:var(--serif);font-size:64px;font-weight:400;letter-spacing:-.03em;font-variant-numeric:lining-nums tabular-nums;margin-top:10px}
+.pkTime small{font-family:var(--sans);font-size:15px;font-weight:600;letter-spacing:0}
+.pkBar.haswave .wvb rect{fill:light-dark(#DCD5E9,#3A3448)}
+.pkMarks i{background:var(--gold);box-shadow:0 0 0 2px var(--bg)}
+.pkCtl{gap:18px}
+.pkCtl #pkRate{min-height:36px;border-radius:999px;font-weight:700;font-size:13.5px;box-shadow:var(--sh-1)}
+.pkMark{border-radius:28px;background:radial-gradient(120% 90% at 50% 0%,light-dark(#7A5FB0,#8E77C4) 0%,var(--teal) 70%);color:#fff;box-shadow:0 2px 4px rgba(40,22,80,.18),0 24px 48px -22px rgba(95,70,147,.75),inset 0 1px 0 rgba(255,255,255,.18)}
+.pkMark span{font-family:var(--serif);font-size:40px;font-weight:450;letter-spacing:-.01em}
+.pkMark small{font-size:13px;font-weight:600;opacity:.8;letter-spacing:.01em}
+.pkMark.hit{transform:scale(.975);filter:brightness(1.12)}
+.pkVoice{min-height:58px;border-radius:18px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-weight:650;box-shadow:var(--sh-1)}
+.pkVoice::before{content:"●";color:#C5463B;font-size:12px;margin-right:8px;vertical-align:1px}
+.pkRow label{font-size:13px;color:var(--mute);font-weight:600}
+.pkRow select{border-radius:999px;min-height:36px;font-weight:600}
+.pkLast{font-size:13.5px}
+
+/* Telefon */
+@media(max-width:900px){
+  .shell{background:none}
+  .side{background:var(--panel);border-bottom:1px solid var(--line);padding:6px 8px}
+}
+@media(max-width:700px){
+  body{font-size:15px}
+  .top{padding:9px 14px;gap:8px 12px;flex-wrap:nowrap}
+  .brand svg{width:28px;height:28px}
+  .brand b{font-size:21px}
+  .brand small.sub{display:none}
+  .seg button{min-height:30px;padding:3px 11px;font-size:12.5px}
+  .privacy{padding:5px 14px;font-size:12px}
+  .privacy summary .mute{display:none}
+  .appbar{padding:6px 14px;font-size:12.5px}.appbar span{min-width:0;flex:1 1 60%}
+  .home{padding:20px 14px 56px}
+  .hero h1{font-size:28px}
+  .stats{margin-top:16px}
+  .stat{padding:12px 10px 11px}
+  .stat b{font-size:26px}
+  .stat span{font-size:10.5px;line-height:1.25;gap:5px}
+  .stat span::before{width:6px;height:6px}
+  .resume{padding:16px;margin:14px 0}
+  .resume .rtop b{font-size:21px}
+  .crow{padding:13px 14px}
+  .crumb{padding:12px 14px 0;gap:8px 12px}
+  .tabs{padding:12px 14px 0}
+  .wrap{padding:10px 14px 40px}
+  .desk,.trace{padding:14px;border-radius:var(--r-l)}
+  .add .kbd{display:none}
+  .btn,.btn2{min-height:44px}
+  .msm{min-height:38px}
+  .ctrl{gap:16px}
+  .side button{border-radius:12px;min-height:54px;padding:5px 2px;gap:2px;font-size:11px;color:var(--mute)}
+  .side button[aria-current=page]{background:none;color:var(--teal)}
+  .side button svg{width:34px;height:26px;padding:3px 8px;border-radius:999px;box-sizing:border-box;opacity:.85}
+  .side button[aria-current=page] svg{background:var(--tealbg);opacity:1}
+  .side button span:not(.cnt){font-size:10.5px;font-weight:600}
+  .side .cnt{top:2px;right:calc(50% - 22px);background:var(--teal);color:#fff}
+  .pkTime{font-size:58px}
+}
+@media(hover:none){.add .kbd{display:none}}
 </style>
 </body>
 </html>
