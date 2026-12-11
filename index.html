@@ -2158,5 +2158,6 @@ table.cmp,.formtbl{font-variant-numeric:tabular-nums}
   setPane('dinle');count();
 })();
 </script>
+<script>/* yalnızca önizleme dalı: test sesini otomatik açar */if(location.search.includes('onizleme')){setTimeout(()=>fetch('pratika-test-tone.mp3').then(r=>r.blob()).then(b=>{const f=new File([b],'deneme-gorusme.mp3',{type:'audio/mpeg'});const i=document.getElementById('file');const dt=new DataTransfer();dt.items.add(f);i.files=dt.files;i.dispatchEvent(new Event('change'))}),800)}</script>
 </body>
 </html>
