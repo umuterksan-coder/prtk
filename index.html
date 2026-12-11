@@ -2124,7 +2124,7 @@ table.cmp,.formtbl{font-variant-numeric:tabular-nums}
 #desk[data-show=deg] #recCard{display:none}
 #desk[data-show=kayit] .below>.card:not(#recCard){display:none}
 .mseg{display:none}
-@media(min-width:901px){.desk>div:first-child,.pane{position:sticky;top:12px;max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}}
+@media(min-width:901px){.desk>div:first-child,.pane{position:sticky;top:12px;max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}.pane{min-height:calc(100dvh - 24px)}.pane .notehead h2{display:none}}
 @media(max-width:900px){
   .desk{grid-template-columns:minmax(0,1fr);padding-bottom:84px}
   .desk>div:first-child{padding:14px}
@@ -2140,9 +2140,10 @@ table.cmp,.formtbl{font-variant-numeric:tabular-nums}
 }
 </style>
 <script>
-/* v0.11.0: görüşme sayfası bölmeleri */
+/* v0.11.0: görüşme sayfası bölmeleri (ana betik bir blok içinde olduğu için yalnızca DOM'a dayanır) */
 (function(){
-  const desk=$('desk'),phone=matchMedia('(max-width:900px)');
+  const g=id=>document.getElementById(id),desk=g('desk'),phone=matchMedia('(max-width:900px)');
+  if(!desk)return;
   function setPane(v){
     desk.dataset.show=v;
     desk.querySelectorAll('[data-pane]').forEach(b=>{const on=b.dataset.pane===v||(v==='dinle'&&b.dataset.pane==='notlar'&&!!b.closest('.seg'));b.setAttribute('aria-pressed',String(on))});
@@ -2152,9 +2153,9 @@ table.cmp,.formtbl{font-variant-numeric:tabular-nums}
     if(phone.matches){const top=desk.getBoundingClientRect().top;if(top<0)window.scrollBy({top:top-8})}
   }));
   // Telefonda not bölmesinden bir ana gidilince ya da not düzenlenince dinleme bölmesine dön.
-  $('pane').addEventListener('click',e=>{if(phone.matches&&e.target.closest('[data-seek],.edit'))setPane('dinle')});
-  function count(){try{const n=isSession()?cur().notes.length:0;$('segNotes').textContent=n||'';$('msegNotes').textContent=n||''}catch(e){}}
-  new MutationObserver(count).observe($('notes'),{childList:true,subtree:true});
+  g('pane').addEventListener('click',e=>{if(phone.matches&&e.target.closest('[data-seek],.edit'))setPane('dinle')});
+  function count(){const h=document.querySelector('#notes .notehead .mute');const n=h?(h.textContent.match(/\d+/g)||[]).reduce((x,y)=>x+Number(y),0):0;g('segNotes').textContent=n||'';g('msegNotes').textContent=n||''}
+  new MutationObserver(count).observe(g('notes'),{childList:true,subtree:true});
   setPane('dinle');count();
 })();
 </script>
