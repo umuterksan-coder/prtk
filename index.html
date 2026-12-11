@@ -111,7 +111,7 @@ button.stat:hover{border-color:var(--teal)}
 <header class="top">
   <div class="brand">
     <svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#E9E3F4"/><path d="M7 22 C 10 22, 11 15, 14 15 S 18 27, 21 27 S 25 13, 28 13 S 32 22, 34 22" fill="none" stroke="#72589F" stroke-width="2.4" stroke-linecap="round"/><circle cx="28" cy="13" r="3.2" fill="#E3BE74" stroke="#E9E3F4" stroke-width="1.2"/></svg>
-    <div><b>Pratika</b><small class="sub">Dinle. Yakala. Geliştir. <span class="ver">· Sandbox v0.10.1</span></small></div>
+    <div><b>Pratika</b><small class="sub">Dinle. Yakala. Geliştir. <span class="ver">· Sandbox v0.10.2</span></small></div>
   </div>
   <div class="seg" role="group" aria-label="Görünüm">
     <button type="button" data-view="mentor" aria-pressed="true">Mentor görünümü</button>
@@ -363,7 +363,7 @@ const COMPS=['Etik uygulamaları gösterir','Koçluk zihniyetini somutlaştırı
 const METHODS={kayit:'Kayıttan gözlem (kayıt burada incelendi)',canli:'Canlı gözlem (mentor görüşmeye katıldı)',onceden:'Önceden yapılmış gözlem (kayıt daha önce dinlendi)'};
 const TYPES={egitim:'Eğitim içi uygulama',gozlem:'Gözlemlenen koçluk görüşmesi',mentor:'Resmî mentor koçluğu'};
 const LEVELS=['Belirgin ilerleme','Kısmi ilerleme','Değişim görülmedi','Yeterli gözlem oluşmadı'];
-const NOOBS='Yeterli gözlem oluşmadı',VER='Sandbox v0.10.1 · 11.12.2026';
+const NOOBS='Yeterli gözlem oluşmadı',VER='Sandbox v0.10.2 · 11.12.2026';
 const RET={tamam:'Değerlendirme tamamlanınca silinecek',gun30:'En geç 30 gün içinde silinecek',egitim:'Eğitim programı süresince saklanacak'};
 const KEY='pratika-teknik-deney-v1';
 const blank=()=>({type:'egitim',coach:'',coachee:'',date:'',fileName:'',fileSig:'',fileHash:'',fileHashKind:'',dur:0,pos:0,notes:[],decision:'',general:'',obsMethod:'kayit',decisionDigest:'',focus:{comp:'',goal:'',version:1,history:[],evidence:null,evidenceGen:'',evidenceAt:''},focusObs:{level:'',text:'',comp:'',ver:0,goal:''},selfFocus:{level:'',text:'',comp:'',ver:0,goal:''},approval:null,approvalLog:[],consent:{status:'bekleniyor',ok:false,at:'',retention:'',by:'',hash:'',withdrawnAt:''},consentLog:[],corrections:[],rounds:[],recDeleted:null,active:0,time:{play:0,write:0,other:0,idle:0,aday:0,bg:0}});
@@ -2078,6 +2078,19 @@ table.cmp,.formtbl{font-variant-numeric:tabular-nums}
 .pkMark small{font-size:12.5px}
 .pkVoice{min-height:48px;font-size:15px}
 #typeHint{font-size:13px}
+
+/* v0.10.2: görüşme bilgileri kartı */
+.meta{padding:14px 16px 16px;margin:0 0 10px;border-radius:var(--r-m);background:light-dark(#F7F4FC,#221E2C);border:1px solid light-dark(#E8E1F4,#342D44);box-shadow:inset 0 1px 0 light-dark(rgba(255,255,255,.9),rgba(255,255,255,.03))}
+.meta label{font-size:10.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:light-dark(#7C6AA6,#B5A6DB);margin:0 0 6px 2px}
+.meta input[type=text],.meta input[type=date],.meta select{min-height:42px;font-size:15px;color:var(--ink);background-color:var(--panel);border:1px solid light-dark(#E2DAF0,#3A3349);border-radius:10px;box-shadow:0 1px 2px light-dark(rgba(40,22,80,.06),rgba(0,0,0,.3))}
+.meta input::placeholder{color:light-dark(#B4AAC8,#6F6884);font-style:italic}
+.meta select{appearance:none;-webkit-appearance:none;padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%238E7BB8' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+.meta input:hover,.meta select:hover{border-color:light-dark(#CFC2E6,#4A4160)}
+.meta input:disabled,.meta select:disabled{background-color:light-dark(#FBFAFD,#1C1924);color:var(--mute);box-shadow:none}
+#typeHint{display:inline-flex;align-items:center;gap:7px;margin:0 0 12px 2px;padding:3px 11px 3px 9px;border-radius:999px;background:light-dark(#FAF4E6,#2C2618);color:light-dark(#7A5E22,#E2C98C);font-size:12.5px}
+#typeHint::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--gold);flex:0 0 auto}
+#typeHint:empty{display:none}
+@media (max-width:700px){#typeHint{display:none}.meta{padding:12px 12px 14px}}
 </style>
 </body>
 </html>
