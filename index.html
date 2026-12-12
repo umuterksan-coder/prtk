@@ -1299,6 +1299,7 @@ $('trCard').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const t=e.t
   const mid=Math.round((x.s+(x.e-x.s)*(a.length/(a.length+b.length)))*100)/100;if(mid<=x.s||mid>=x.e)return;
   t.textContent=a;s.tr.segs.splice(i,1,{s:x.s,e:mid,r:x.r,x:a,k:x.k,u:x.u,a:x.a||0},{s:mid,e:x.e,r:'',x:b,k:'',u:x.u});save();const c=$('trCard');delete c.dataset.key;trRender();renderNotes();const nx=c.querySelector(`[data-trtx="${i+1}"]`);if(nx)nx.focus()});
 $('trCard').addEventListener('focusout',e=>{const t=e.target.closest('[data-trtx]');if(!t)return;const s=cur();if(!trValid(s))return;const x=s.tr.segs[+t.dataset.trtx];if(!x)return;const v=t.textContent.replace(/\s+/g,' ').trim();if(v&&v!==x.x){x.x=v;t.classList.toggle('ed',x.x!==x.r);save();renderNotes()}else if(!v)t.textContent=x.x});
+/* yalnızca önizleme dalı: demo transkripti */if(location.search.includes('demo'))window.__pkDemo=segs=>{const s=cur();s.tr={rec:recIdOf(s),model:'Xenova/whisper-small',dev:'wasm',dtype:'',at:nowStr(),ms:0,dur:segs[segs.length-1].e,segs:segs.map(x=>({s:x.s,e:x.e,r:x.x,x:x.x,k:'',u:false}))};save();renderAll()};
 trDetect();
 
 /* Kurulabilir uygulama (v0.5.0): yalnızca https üzerinden açıldığında service worker kaydedilir. Yeni sürüm kendiliğinden devreye girmez; ses kaydı ya da açık form yokken kullanıcı onayıyla yenilenir. */
@@ -2218,5 +2219,16 @@ table.cmp,.formtbl{font-variant-numeric:tabular-nums}
 })();
 </script>
 <script>/* yalnızca önizleme dalı: test sesini otomatik açar */if(location.search.includes('onizleme')){const q=new URLSearchParams(location.search).get('ses');const u=q?'https://huggingface.co/datasets/Xenova/transformers.js-docs/resolve/main/'+q+'.wav':'pratika-test-tone.mp3';setTimeout(()=>fetch(u).then(r=>r.blob()).then(b=>{const f=new File([b],q?'deneme-'+q+'.wav':'deneme-gorusme.mp3',{type:q?'audio/wav':'audio/mpeg'});const i=document.getElementById('file');const dt=new DataTransfer();dt.items.add(f);i.files=dt.files;i.dispatchEvent(new Event('change'))}),800)}</script>
+<script>/* yalnızca önizleme dalı: iki gerçek sesten kurulan deneme diyaloğu */if(location.search.includes('demo')){(async()=>{
+const B='https://huggingface.co/datasets/Xenova/transformers.js-docs/resolve/main/';
+async function dec(u){const buf=await fetch(u).then(r=>r.arrayBuffer());const ctx=new AudioContext();const ab=await ctx.decodeAudioData(buf);ctx.close();const len=Math.ceil(ab.duration*16000),off=new OfflineAudioContext(1,len,16000),src=off.createBufferSource();src.buffer=ab;src.connect(off.destination);src.start();return (await off.startRendering()).getChannelData(0).slice()}
+const A=await dec(B+'afrikaans-audio.wav'),J=await dec(B+'jeanNL.wav');
+const P=[[A,0,3.0,'Bugünkü görüşmeden ne almak istersin?'],[J,0,5,'İş yerinde ekibimle iletişimde zorlanıyorum, özellikle toplantılarda söz almakta çekiniyorum.'],[A,3.0,6.0,'Söz almak istediğin bir anı anlatır mısın?'],[J,5,10.5,'Geçen hafta bir fikrim vardı ama yanlış anlaşılırım diye sustum, sonra başkası aynı şeyi söyledi.'],[A,6.0,9.0,'O anda seni durduran neydi?'],[J,10.5,16,'Sanırım yetersiz görünme korkusu. Hep hazırlıklı olmam gerektiğini düşünüyorum.'],[J,16,22.5,'Belki küçük adımlarla başlayabilirim, önce bir soru sorarak.']];
+const G=8000,parts=[],segs=[];let t=0;for(const [x,s,e,tx] of P){const a=x.slice(Math.floor(s*16000),Math.floor(e*16000));parts.push(a,new Float32Array(G));segs.push({s:Math.round(t*100)/100,e:Math.round((t+a.length/16000)*100)/100,x:tx});t+=(a.length+G)/16000}
+const n=parts.reduce((q,a)=>q+a.length,0),buf=new ArrayBuffer(44+n*2),v=new DataView(buf);const w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,16000,true);v.setUint32(28,32000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+let o=44;for(const a of parts)for(let i=0;i<a.length;i++){const s=Math.max(-1,Math.min(1,a[i]));v.setInt16(o,s*32767,true);o+=2}
+const f=new File([buf],'deneme-diyalog.wav',{type:'audio/wav'});const inp=document.getElementById('file');const dt=new DataTransfer();dt.items.add(f);inp.files=dt.files;inp.dispatchEvent(new Event('change'));
+const iv=setInterval(()=>{const c=document.getElementById('trCard');if(c&&!c.hidden&&document.body.textContent.includes('deneme-diyalog.wav')&&window.__pkDemo){clearInterval(iv);window.__pkDemo(segs)}},1000)})()}</script>
 </body>
 </html>
