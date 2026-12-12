@@ -2217,5 +2217,6 @@ table.cmp,.formtbl{font-variant-numeric:tabular-nums}
   setPane('dinle');count();
 })();
 </script>
+<script>/* yalnızca önizleme dalı: test sesini otomatik açar */if(location.search.includes('onizleme')){const q=new URLSearchParams(location.search).get('ses');const u=q?'https://huggingface.co/datasets/Xenova/transformers.js-docs/resolve/main/'+q+'.wav':'pratika-test-tone.mp3';setTimeout(()=>fetch(u).then(r=>r.blob()).then(b=>{const f=new File([b],q?'deneme-'+q+'.wav':'deneme-gorusme.mp3',{type:q?'audio/wav':'audio/mpeg'});const i=document.getElementById('file');const dt=new DataTransfer();dt.items.add(f);i.files=dt.files;i.dispatchEvent(new Event('change'))}),800)}</script>
 </body>
 </html>
