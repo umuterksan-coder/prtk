@@ -111,7 +111,7 @@ button.stat:hover{border-color:var(--teal)}
 <header class="top">
   <div class="brand">
     <svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#E9E3F4"/><path d="M7 22 C 10 22, 11 15, 14 15 S 18 27, 21 27 S 25 13, 28 13 S 32 22, 34 22" fill="none" stroke="#72589F" stroke-width="2.4" stroke-linecap="round"/><circle cx="28" cy="13" r="3.2" fill="#E3BE74" stroke="#E9E3F4" stroke-width="1.2"/></svg>
-    <div><b>Pratika</b><small class="sub">Dinle. Yakala. Geliştir. <span class="ver">· Sandbox v0.11.0</span></small></div>
+    <div><b>Pratika</b><small class="sub">Dinle. Yakala. Geliştir. <span class="ver">· Sandbox v0.12.0</span></small></div>
   </div>
   <div class="seg" role="group" aria-label="Görünüm">
     <button type="button" data-view="mentor" aria-pressed="true">Mentor görünümü</button>
@@ -376,7 +376,7 @@ const COMPS=['Etik uygulamaları gösterir','Koçluk zihniyetini somutlaştırı
 const METHODS={kayit:'Kayıttan gözlem (kayıt burada incelendi)',canli:'Canlı gözlem (mentor görüşmeye katıldı)',onceden:'Önceden yapılmış gözlem (kayıt daha önce dinlendi)'};
 const TYPES={egitim:'Eğitim içi uygulama',gozlem:'Gözlemlenen koçluk görüşmesi',mentor:'Resmî mentor koçluğu'};
 const LEVELS=['Belirgin ilerleme','Kısmi ilerleme','Değişim görülmedi','Yeterli gözlem oluşmadı'];
-const NOOBS='Yeterli gözlem oluşmadı',VER='Sandbox v0.11.0 · 11.12.2026';
+const NOOBS='Yeterli gözlem oluşmadı',VER='Sandbox v0.12.0 · 12.12.2026';
 const RET={tamam:'Değerlendirme tamamlanınca silinecek',gun30:'En geç 30 gün içinde silinecek',egitim:'Eğitim programı süresince saklanacak'};
 const KEY='pratika-teknik-deney-v1';
 const blank=()=>({type:'egitim',coach:'',coachee:'',date:'',fileName:'',fileSig:'',fileHash:'',fileHashKind:'',dur:0,pos:0,notes:[],decision:'',general:'',obsMethod:'kayit',decisionDigest:'',focus:{comp:'',goal:'',version:1,history:[],evidence:null,evidenceGen:'',evidenceAt:''},focusObs:{level:'',text:'',comp:'',ver:0,goal:''},selfFocus:{level:'',text:'',comp:'',ver:0,goal:''},approval:null,approvalLog:[],consent:{status:'bekleniyor',ok:false,at:'',retention:'',by:'',hash:'',withdrawnAt:''},consentLog:[],corrections:[],rounds:[],recDeleted:null,active:0,time:{play:0,write:0,other:0,idle:0,aday:0,bg:0}});
@@ -498,8 +498,10 @@ function renderMeta(){
   $('meta').innerHTML=`<div><label for="mType">Görüşme türü</label><select id="mType" data-meta="type"${ro}>${Object.entries(TYPES).map(([k,v])=>`<option value="${k}"${s.type===k?' selected':''}>${v}</option>`).join('')}</select></div>
   <div><label for="mCoach">Koç adayı</label><input type="text" id="mCoach" data-meta="coach"${ro} value="${esc(s.coach)}" placeholder="Ad Soyad"></div>
   <div><label for="mCoachee">Koçi</label><input type="text" id="mCoachee" data-meta="coachee"${ro} value="${esc(s.coachee)}" placeholder="Ad Soyad"></div>
-  <div><label for="mDate">Tarih</label><input type="date" id="mDate" data-meta="date"${ro} value="${esc(s.date)}"></div>`;
+  <div><label for="mDate">Tarih</label><input type="date" id="mDate" data-meta="date"${ro} value="${esc(s.date)}"></div>`;  metaMark();
 }
+/* v0.12.0: görüşme bilgisi alanları boşken kırmızı, doluyken yeşil çerçevelenir (salt okunur alanlar renklenmez). */
+function metaMark(){document.querySelectorAll('#meta [data-meta]').forEach(f=>{const w=f.parentElement;w.dataset.st=f.disabled?'':(String(f.value||'').trim()?'ok':'bos')})}
 function loadMedia(){
   const k=S.tab,v=$('vid'),a=$('aud');v.pause();a.pause();
   if(!isSession())return;
@@ -849,7 +851,8 @@ function holdVoice(n,k0){if(!(n.voice&&!n.voice.deleted))return;vget(n.id).then(
 function showToast(msg,canUndo){$('toastText').textContent=msg;$('toastBtn').hidden=!canUndo;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{$('toast').hidden=true;undo=null},6000)}
 $('toastBtn').addEventListener('click',()=>{const undo_id=undo&&undo.n&&undo.n.id;if(undo&&S.sessions[undo.k].recDeleted)undo=null;if(undo){const wasQ=undo.queue,un=undo.n;S.sessions[undo.k].notes.push(un);if(undo.blob)vput(un.id,undo.blob).then(ok=>voiceSaved(undo_id,ok));if(wasQ&&cqRun&&cqRun.key===undo.k&&cqRun.done>0)cqRun.done--;undo=null;save();if(isSession()){renderTimeline();renderNotes();renderBelow();if(wasQ&&S.tab===cqRun?.key&&urls[S.tab])openComposer(un)}}$('toast').hidden=true});
 
-$('meta').addEventListener('input',e=>{const k=e.target.dataset.meta;if(!k)return;const s=cur();if(s.recDeleted){renderMeta();return}s[k]=e.target.value;if(k==='coach')S.sessions.g1.coach=S.sessions.g2.coach=e.target.value;if(k==='type')renderBelow();else{sync();refreshLive()}save()});
+$('meta').addEventListener('change',metaMark);
+$('meta').addEventListener('input',e=>{metaMark();const k=e.target.dataset.meta;if(!k)return;const s=cur();if(s.recDeleted){renderMeta();return}s[k]=e.target.value;if(k==='coach')S.sessions.g1.coach=S.sessions.g2.coach=e.target.value;if(k==='type')renderBelow();else{sync();refreshLive()}save()});
 function setField(e){const p=e.target.dataset.field;if(!p)return;
   if(p.startsWith('focus.')){if(focusLocked()){renderBelow();return}setPath(S.sessions.g1,p,e.target.value);if(p==='focus.comp'&&S.sessions.g1.focus.comp)captureEvidence()}
   else{const s=cur();if(s.recDeleted){renderBelow();return}setPath(s,p,e.target.value);const o=p.split('.')[0];if(o==='focusObs'||o==='selfFocus')pinFocus(s,o)}
@@ -1215,16 +1218,56 @@ async function trStart(){const k=S.tab,s=cur();if(trJob||trStarting||!urls[k]||!
   }catch(e){if(trJob!==job)return;trKill();trJob=null;const m=String(e&&e.message||e);trNote={k,cls:'warn',text:'Transkript oluşturulamadı: '+m.slice(0,240)+(/fetch|network|Failed|import/i.test(m)?' İlk kullanımda model ve kütüphane internetten indirilir; bağlantıyı ve kurumsal ağ engellerini kontrol edin.':'')};trRender()}}
 function trProgress(f){const j=trJob;if(!j)return;j.frac=f;if(S.tab!==j.k)return;const b=$('trBar'),t=$('trSt');if(b)b.style.width=Math.max(0,Math.min(1,f))*100+'%';if(t)t.textContent=j.msg}
 const trSpk=k=>k==='k'?'Koç':k==='d'?'Koçi':'—';
-const trRow=(x,i,ed)=>`<div class="trrow" data-i="${i}"><button type="button" class="ts" data-trseek="${x.s}" aria-label="${fmt(x.s)} konumuna git">${fmt(x.s)}</button><button type="button" class="trspk${x.k?' '+x.k:''}" data-trspk="${i}"${ed?'':' disabled'} aria-label="Konuşmacı: ${trSpk(x.k)}">${trSpk(x.k)}</button><div class="trtx${x.x!==x.r?' ed':''}${x.u?' sus':''}"${ed?' contenteditable="plaintext-only"':''} spellcheck="false" data-trtx="${i}">${esc(x.x)}</div></div>`;
+const trRow=(x,i,ed)=>`<div class="trrow" data-i="${i}"><button type="button" class="ts" data-trseek="${x.s}" aria-label="${fmt(x.s)} konumuna git">${fmt(x.s)}</button><button type="button" class="trspk${x.k?' '+x.k:''}${x.k&&x.a?' auto':''}" data-trspk="${i}"${ed?'':' disabled'} aria-label="Konuşmacı: ${trSpk(x.k)}">${trSpk(x.k)}</button><div class="trtx${x.x!==x.r?' ed':''}${x.u?' sus':''}"${ed?' contenteditable="plaintext-only"':''} spellcheck="false" data-trtx="${i}">${esc(x.x)}</div></div>`;
 function trList(j){if(S.tab!==j.k)return;const l=$('trList');if(!l)return;l.innerHTML=j.segs.map((x,i)=>trRow(x,i,false)).join('');l.scrollTop=l.scrollHeight}
 function trRender(){const c=$('trCard');if(!c)return;const s=isSession()?cur():null,show=!!s&&S.view==='mentor'&&!s.recDeleted&&cValid(s)&&!!urls[S.tab]&&trDesk();c.hidden=!show;if(!show)return;
   const job=trJob&&trJob.k===S.tab?trJob:null,other=trJob&&trJob.k!==S.tab,ok=trValid(s),note=trNote&&trNote.k===S.tab?trNote:null;
   const key=[S.tab,recIdOf(s),ok?s.tr.at:'-',job?job.id+job.phase:'-',other?1:0,note?note.text:''].join('|');if(c.dataset.key===key&&!job)return;c.dataset.key=key;
   let h=`<div class="trhead"><h3>Transkript</h3><span class="chip trloc">Yerel · ses bu bilgisayardan çıkmaz</span></div>`+(note?`<div class="${note.cls}" style="margin-top:8px">${esc(note.text)}</div>`:'');
   if(job){h+=`<p class="mute" id="trSt" style="margin:8px 0 0">${esc(job.msg)}</p><div class="trbar" aria-hidden="true"><i id="trBar" style="width:${(job.frac||0)*100}%"></i></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="btn2" data-tr="stop">Durdur</button><span class="mute" style="align-self:center;font-size:14px">${esc(TR_MODELS[job.model])} · ${job.dev==='webgpu'?'ekran kartı (WebGPU)':'işlemci'}. Bu sırada başka işlerle uğraşabilirsiniz; bitince model bellekten çıkarılır.</span></div><div class="trlist" id="trList">${job.segs.map((x,i)=>trRow(x,i,false)).join('')}</div>`}
-  else if(ok){const t=s.tr;h+=`<p class="mute trprov">${esc(TR_MODELS[t.model]||t.model)} · ${t.dev==='webgpu'?'WebGPU':'işlemci'}${t.dtype?' · '+esc(t.dtype):''} · ${esc(t.at)}${t.ms?' · '+fmt(t.dur)+' kayıt '+fmt(t.ms/1000)+' içinde çözüldü':''}</p><details class="mute fine"><summary>Nasıl kullanılır?</summary><p>Zamana tıklayınca kayıt o ana gider. Konuşmacıyı Koç ya da Koçi olarak işaretleyebilir, metni yerinde düzeltebilirsiniz; iki kişinin sözü aynı satırdaysa imleci araya koyup Enter ile satırı bölebilirsiniz. Mentor notlarının yanında o anın alıntısı görünür; gözlem formunda "Nottan ekle" alıntıyla birlikte de eklenebilir.</p></details><div class="trlist" id="trList">${t.segs.map((x,i)=>trRow(x,i,true)).join('')}</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn2" data-tr="copy">Metni kopyala</button><button type="button" class="btn2" data-tr="start"${other?' disabled':''}>Yeniden metne dök</button><button type="button" class="btn2 mdanger" data-tr="del">Transkripti sil</button></div>`}
+  else if(ok){const t=s.tr;h+=`${trShare(t)}<p class="mute trprov">${esc(TR_MODELS[t.model]||t.model)} · ${t.dev==='webgpu'?'WebGPU':'işlemci'}${t.dtype?' · '+esc(t.dtype):''} · ${esc(t.at)}${t.ms?' · '+fmt(t.dur)+' kayıt '+fmt(t.ms/1000)+' içinde çözüldü':''}</p><details class="mute fine"><summary>Nasıl kullanılır?</summary><p>Zamana tıklayınca kayıt o ana gider. "Konuşmacıları ata" satırları sesin perdesine göre Koç ve Koçi olarak etiketler; kesik çizgili etiket otomatiktir, tıklayarak düzeltilir. Konuşmacıyı elle de işaretleyebilir, metni yerinde düzeltebilirsiniz; iki kişinin sözü aynı satırdaysa imleci araya koyup Enter ile satırı bölebilirsiniz. Mentor notlarının yanında o anın alıntısı görünür; gözlem formunda "Nottan ekle" alıntıyla birlikte de eklenebilir.</p></details><div class="trlist" id="trList">${t.segs.map((x,i)=>trRow(x,i,true)).join('')}</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn2" data-tr="auto" id="trAutoBtn">Konuşmacıları ata</button><button type="button" class="btn2" data-tr="copy">Metni kopyala</button><button type="button" class="btn2" data-tr="start"${other?' disabled':''}>Yeniden metne dök</button><button type="button" class="btn2 mdanger" data-tr="del">Transkripti sil</button></div>`}
   else{h+=`<p class="mute" style="margin:8px 0 0">Kaydı bu bilgisayarda metne dökün; ses dışarı çıkmaz.</p><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-top:8px"><label style="margin:0">Model<select id="trModel" style="margin-top:4px"><option value="onnx-community/whisper-large-v3-turbo"${trGpu&&!trGpu.webgpu?'':' selected'}>Whisper large-v3-turbo (önerilen, WebGPU)</option><option value="Xenova/whisper-small"${trGpu&&!trGpu.webgpu?' selected':''}>Whisper small (ekran kartı desteği yoksa)</option></select></label><button type="button" class="btn" data-tr="start"${other?' disabled':''}>Metne dök</button></div>${other?'<p class="mute" style="margin:8px 0 0">Diğer görüşmenin kaydı şu anda metne dökülüyor; bitince burada başlatabilirsiniz.</p>':''}${trGpu&&!trGpu.webgpu?'<div class="warn">Bu tarayıcıda çok yavaş çalışır; Chrome ya da Edge deneyin.</div>':''}<details class="mute fine" style="margin:8px 0 0"><summary>Nasıl çalışır?</summary><p>Model ilk kullanımda bir kez indirilir (birkaç yüz MB) ve tarayıcıda saklanır; sonra internetsiz de çalışır. 40 dakikalık bir kayıt, tümleşik ekran kartlı bir dizüstünde yaklaşık yarım saat sürer. Çözümleme sırasında başka bir sekmede model açık tutmayın. Transkript bu kayda bağlıdır; kayıt silinince ya da koçi onayını geri çekince transkript de silinir. Yapay zekâ değerlendirme yapmaz; yalnızca konuşmayı metne döker.</p></details><p hidden></p>`}
   c.innerHTML=h;trHilite(true)}
+/* v0.12.0: konuşmacıların otomatik atanması. Ses yalnızca bu bilgisayarda incelenir: her satır için ses perdesi (otokorelasyonla temel frekans),
+   ses yüksekliği ve sıfır geçiş oranı çıkarılır; satırlar iki kümeye ayrılır. Kümelerden hangisinin koç olduğu önce elle işaretlenmiş satırlardan,
+   yoksa soru cümlelerinin payından, o da eşitse daha az konuşan taraftan çıkarılır. Elle işaretlenmiş satırlara dokunulmaz. */
+function trShare(t){let a=0,b=0;for(const x of t.segs){const d=Math.max(0,x.e-x.s);if(x.k==='k')a+=d;else if(x.k==='d')b+=d}if(a+b<1)return'<p class="mute trshare" id="trShare" hidden></p>';const p=Math.round(100*a/(a+b));
+  return`<div class="trshare" id="trShare" aria-label="Konuşma payı"><span class="k">Koç %${p}</span><i style="--p:${p}%"></i><span class="d">Koçi %${100-p}</span></div>`}
+function trFeat(pcm,s,e){const SR=16000,i0=Math.max(0,Math.floor(s*SR)),i1=Math.min(pcm.length,Math.floor(e*SR));if(i1-i0<SR*0.4)return null;
+  const W=640,H=640,f0=[],zc=[],en=[];let fr=0;const maxF=250,step=Math.max(1,Math.floor((i1-i0-W)/H/maxF));
+  for(let j=i0;j+W<=i1;j+=H*step){let q=0,z=0;for(let n=j;n<j+W;n++){q+=pcm[n]*pcm[n];if(n>j&&(pcm[n]>=0)!==(pcm[n-1]>=0))z++}const r=Math.sqrt(q/W);if(r<0.008)continue;fr++;
+    /* 8 kHz'e seyreltilmiş pencerede 70–400 Hz arası otokorelasyon */
+    const D=new Float32Array(W/2);for(let n=0;n<W/2;n++)D[n]=(pcm[j+2*n]+pcm[j+2*n+1])/2;let e0=0;for(let n=0;n<D.length;n++)e0+=D[n]*D[n];
+    const V=new Float32Array(116);let best=0,bl=0;for(let L=20;L<=115;L++){let c=0,e1=0,e2=0;for(let n=0;n+L<D.length;n++){c+=D[n]*D[n+L];e1+=D[n]*D[n];e2+=D[n+L]*D[n+L]}V[L]=c/Math.sqrt(e1*e2+1e-12);if(V[L]>best)best=V[L]}
+    /* oktav hatasına karşı: en yükseğe yakın ilk tepe seçilir */
+    for(let L=21;L<115;L++)if(V[L]>=0.88*best&&V[L]>=V[L-1]&&V[L]>=V[L+1]){bl=L;break}
+    if(best>0.55&&bl>20&&bl<114){f0.push(Math.log(8000/bl));zc.push(z/W);en.push(Math.log(r))}}
+  if(f0.length<4)return null;const med=a=>{const b=a.slice().sort((x,y)=>x-y);return b[b.length>>1]};
+  return[med(f0),med(zc),med(en)]}
+async function trAuto(){const k=S.tab,s=cur();if(!trValid(s)||!urls[k]||trJob)return;const btn=$('trAutoBtn');if(btn){btn.disabled=true;btn.textContent='Sesler inceleniyor…'}
+  try{const pcm=await trDecode(urls[k]);const g=s.tr.segs,F=[];
+    for(let i=0;i<g.length;i++){if(g[i].u){F.push(null);continue}F.push(trFeat(pcm,g[i].s,g[i].e));if(i%20===19)await new Promise(r=>setTimeout(r,0))}
+    const idx=F.map((f,i)=>f?i:-1).filter(i=>i>=0);if(idx.length<4)throw new Error('az');
+    const W=[1,0.5,0.6],mu=[0,1,2].map(d=>idx.reduce((a,i)=>a+F[i][d],0)/idx.length),sd=[0,1,2].map(d=>Math.sqrt(idx.reduce((a,i)=>a+(F[i][d]-mu[d])**2,0)/idx.length)||1);
+    const Z=i=>F[i].map((v,d)=>W[d]*(v-mu[d])/sd[d]);const P=idx.map(Z);
+    /* k-ortalamalar (k=2): ses perdesi en düşük ve en yüksek satırlardan başlar */
+    let lo=0,hi=0;P.forEach((p,j)=>{if(p[0]<P[lo][0])lo=j;if(p[0]>P[hi][0])hi=j});let C=[P[lo].slice(),P[hi].slice()],lab=P.map(()=>0);
+    const d2=(a,b)=>a.reduce((x,v,i)=>x+(v-b[i])**2,0);
+    for(let it=0;it<25;it++){lab=P.map(p=>d2(p,C[0])<=d2(p,C[1])?0:1);for(const c of[0,1]){const m=P.filter((p,j)=>lab[j]===c);if(m.length)C[c]=[0,1,2].map(d=>m.reduce((a,p)=>a+p[d],0)/m.length)}}
+    const n0=lab.filter(x=>x===0).length,n1=lab.length-n0;
+    /* ayrışma ölçüsü: kümeler arası uzaklık / küme içi yayılım */
+    const sp=c=>{const m=P.filter((p,j)=>lab[j]===c);return m.length?Math.sqrt(m.reduce((a,p)=>a+d2(p,C[c]),0)/m.length):0};
+    const sep=Math.sqrt(d2(C[0],C[1]))/((sp(0)+sp(1))/2||1);
+    if(Math.min(n0,n1)<2||sep<1.1){showToast('İki ses birbirine çok yakın çıktı; otomatik atama güvenilir olmaz. Satırları elle işaretleyin.',false);return}
+    /* hangi küme koç? */
+    let vote=0;idx.forEach((i,j)=>{if(g[i].k==='k')vote+=lab[j]===0?1:-1;else if(g[i].k==='d')vote+=lab[j]===0?-1:1});
+    if(!vote){const q=c=>{const m=idx.filter((i,j)=>lab[j]===c);return m.length?m.filter(i=>/\?["”'»)]?\s*$/.test(g[i].x)).length/m.length:0};const dq=q(0)-q(1);
+      if(Math.abs(dq)>0.05)vote=dq>0?1:-1;else{const tm=c=>idx.filter((i,j)=>lab[j]===c).reduce((a,i)=>a+g[i].e-g[i].s,0);vote=tm(0)<=tm(1)?1:-1}}
+    const koc=vote>0?0:1;let n=0;idx.forEach((i,j)=>{if(g[i].k)return;g[i].k=lab[j]===koc?'k':'d';g[i].a=1;n++});
+    save();const c=$('trCard');delete c.dataset.key;trRender();renderNotes();
+    showToast(n?n+' satıra konuşmacı atandı. Kesik çizgili etiketler otomatiktir; yanlış olanı tıklayıp düzeltin.':'Atanacak boş satır kalmadı; elle işaretlenenlere dokunulmadı.',false)
+  }catch(e){showToast(String(e&&e.message)==='az'?'Konuşmacıları ayırmak için yeterli konuşma bulunamadı.':'Ses incelenemedi: '+String(e&&e.message||e).slice(0,120),false)}
+  finally{const b=$('trAutoBtn');if(b){b.disabled=false;b.textContent='Konuşmacıları ata'}}}
 let trCur=-1;
 function trHilite(force){const s=isSession()?cur():null;if(!s||!trValid(s)||trJob&&trJob.k===S.tab)return;const t=media().currentTime||0,g=s.tr.segs;let k=-1;for(let i=0;i<g.length;i++)if(g[i].s<=t+0.05&&t<g[i].e){k=i;break}if(k===trCur&&!force)return;trCur=k;const c=$('trCard');if(!c)return;c.querySelectorAll('.trrow.cur').forEach(x=>x.classList.remove('cur'));if(k>=0){const r=c.querySelector(`.trrow[data-i="${k}"]`);if(r){r.classList.add('cur');if(!media().paused&&!r.contains(document.activeElement)){const l=$('trList');if(l)l.scrollTop=r.offsetTop-l.offsetTop-l.clientHeight/3}}}}
 ['vid','aud'].forEach(id=>$(id).addEventListener('timeupdate',()=>trHilite(false)));
@@ -1242,10 +1285,11 @@ function trComposer(){const el=$('cTr');if(!el)return;const s=isSession()?cur():
 $('composer').addEventListener('click',e=>{if(!e.target.closest('#cTrAdd'))return;const s=cur(),q=trQuote(s,compT);if(!q)return;const ta=$('cText'),add='“'+q.text+'”';if(!ta.value.includes(add)){ta.value=ta.value.trim()?ta.value.trim()+' '+add:add}ta.focus()});
 $('tMinus').addEventListener('click',trComposer);$('tPlus').addEventListener('click',trComposer);
 $('trCard').addEventListener('click',e=>{const sk=e.target.closest('[data-trseek]');if(sk){seek(Number(sk.dataset.trseek));const el=media();if(urls[S.tab])el.play().catch(()=>{});return}
-  const sp=e.target.closest('[data-trspk]');if(sp){const s=cur();if(!trValid(s))return;const x=s.tr.segs[+sp.dataset.trspk];if(!x)return;x.k=x.k===''?'k':x.k==='k'?'d':'';sp.className='trspk'+(x.k?' '+x.k:'');sp.textContent=trSpk(x.k);sp.setAttribute('aria-label','Konuşmacı: '+trSpk(x.k));save();renderNotes();return}
+  const sp=e.target.closest('[data-trspk]');if(sp){const s=cur();if(!trValid(s))return;const x=s.tr.segs[+sp.dataset.trspk];if(!x)return;x.k=x.k===''?'k':x.k==='k'?'d':'';x.a=0;sp.className='trspk'+(x.k?' '+x.k:'');const sh=$('trShare');if(sh)sh.outerHTML=trShare(s.tr);sp.textContent=trSpk(x.k);sp.setAttribute('aria-label','Konuşmacı: '+trSpk(x.k));save();renderNotes();return}
   const b=e.target.closest('[data-tr]');if(!b)return;const a=b.dataset.tr,s=cur();
   if(a==='start'){trStart();return}
   if(a==='stop'){trCancel();trNote={k:S.tab,cls:'warn',text:'Çözümleme durduruldu; model bellekten çıkarıldı. Yarım kalan transkript kaydedilmedi.'};trRender();return}
+  if(a==='auto'&&trValid(s)){trAuto();return}
   if(a==='copy'&&trValid(s)){const t=s.tr.segs.map(x=>'['+fmt(x.s)+'] '+(x.k?trSpk(x.k)+': ':'')+x.x).join('\n');try{navigator.clipboard.writeText(t).then(()=>showToast('Transkript panoya kopyalandı.',false),()=>showToast('Kopyalanamadı.',false))}catch(e2){showToast('Kopyalanamadı.',false)}return}
   if(a==='del'&&trValid(s)){if(!confirm('Bu kaydın transkripti ve üzerindeki düzeltmeler silinsin mi? Bu işlem geri alınamaz.'))return;s.tr=null;trNote={k:S.tab,cls:'stamp',text:'Transkript silindi.'};save();renderAll()}});
 /* v0.9.1: Enter, satırı imlecin olduğu yerden ikiye böler (koçla koçinin cümleleri aynı satıra düştüğünde). Süre, metin uzunluğuyla orantılı paylaştırılır. */
@@ -1253,7 +1297,7 @@ $('trCard').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const t=e.t
   let off=0;try{const sel=window.getSelection(),r=sel.getRangeAt(0).cloneRange(),p=document.createRange();p.selectNodeContents(t);p.setEnd(r.startContainer,r.startOffset);off=p.toString().length}catch(e2){return}
   const full=t.textContent,a=full.slice(0,off).replace(/\s+/g,' ').trim(),b=full.slice(off).replace(/\s+/g,' ').trim();if(!a||!b)return;
   const mid=Math.round((x.s+(x.e-x.s)*(a.length/(a.length+b.length)))*100)/100;if(mid<=x.s||mid>=x.e)return;
-  t.textContent=a;s.tr.segs.splice(i,1,{s:x.s,e:mid,r:x.r,x:a,k:x.k,u:x.u},{s:mid,e:x.e,r:'',x:b,k:'',u:x.u});save();const c=$('trCard');delete c.dataset.key;trRender();renderNotes();const nx=c.querySelector(`[data-trtx="${i+1}"]`);if(nx)nx.focus()});
+  t.textContent=a;s.tr.segs.splice(i,1,{s:x.s,e:mid,r:x.r,x:a,k:x.k,u:x.u,a:x.a||0},{s:mid,e:x.e,r:'',x:b,k:'',u:x.u});save();const c=$('trCard');delete c.dataset.key;trRender();renderNotes();const nx=c.querySelector(`[data-trtx="${i+1}"]`);if(nx)nx.focus()});
 $('trCard').addEventListener('focusout',e=>{const t=e.target.closest('[data-trtx]');if(!t)return;const s=cur();if(!trValid(s))return;const x=s.tr.segs[+t.dataset.trtx];if(!x)return;const v=t.textContent.replace(/\s+/g,' ').trim();if(v&&v!==x.x){x.x=v;t.classList.toggle('ed',x.x!==x.r);save();renderNotes()}else if(!v)t.textContent=x.x});
 trDetect();
 
@@ -2138,6 +2182,20 @@ table.cmp,.formtbl{font-variant-numeric:tabular-nums}
   #desk[data-show=dinle] .pane{display:none}
   .toast{bottom:88px}
 }
+
+/* v0.12.0: görüşme bilgisi alanlarının durumu ve otomatik konuşmacı */
+.meta>div[data-st=bos] label{color:light-dark(#C0392B,#F08A7E)}
+.meta>div[data-st=ok] label{color:light-dark(#2E7D4F,#7FD3A0)}
+.meta>div[data-st] label::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px;background:currentColor}
+.meta>div[data-st=bos] :is(input,select){border-color:light-dark(#E8A39B,#8E4A43);background-color:light-dark(#FFF6F5,#2A1E1D)}
+.meta>div[data-st=ok] :is(input,select){border-color:light-dark(#9FD2B1,#3F7656);background-color:light-dark(#F5FBF7,#1A2620)}
+.meta>div[data-st] :is(input,select):focus{outline:2px solid currentColor;outline-offset:1px}
+.meta>div[data-st=bos] :is(input,select):focus{outline-color:light-dark(#E8A39B,#8E4A43)}
+.meta>div[data-st=ok] :is(input,select):focus{outline-color:light-dark(#9FD2B1,#3F7656)}
+.trspk.auto{border:1px dashed currentColor}
+.trshare{display:flex;align-items:center;gap:10px;margin:10px 0 2px;font-size:13px;font-weight:700}
+.trshare .k{color:var(--teal)}.trshare .d{color:var(--amber)}
+.trshare i{flex:1;height:8px;border-radius:999px;background:linear-gradient(90deg,var(--teal) var(--p),var(--amber) var(--p));opacity:.85}
 </style>
 <script>
 /* v0.11.0: görüşme sayfası bölmeleri (ana betik bir blok içinde olduğu için yalnızca DOM'a dayanır) */
