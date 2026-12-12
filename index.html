@@ -561,6 +561,7 @@ function notesWordHtml(body){const css='body{font-family:"Times New Roman",Times
   return `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>${esc(notesFile())}</title><style>${css}</style></head><body>${body}</body></html>`}
 /* ÖNİZLEME: ?belge=doc ya da ?belge=pdf, çıktıyı ekranda gösterir */
 window.__belge=k=>{const b=notesDocBody();if(k==='pdf'){const p=$('mcsPrint');p.innerHTML=b;p.hidden=false;document.body.classList.add('mprint','mprintscreen')}else{document.open();document.write(notesWordHtml(b));document.close()}};
+{const m=location.search.match(/belge=(doc|pdf)/);if(m){let n=0;const t=setInterval(()=>{n++;try{if(isSession()&&shownNotes(cur()).length&&(cur().tr||n>40)){clearInterval(t);setTimeout(()=>window.__belge(m[1]),1500)}}catch(e){}if(n>80)clearInterval(t)},250)}}
 function notesExport(kind){if(!isSession())return;const body=notesDocBody();
   if(kind==='pdf'){const p=$('mcsPrint');p.innerHTML=body;p.hidden=false;document.body.classList.add('mprint');const t0=document.title;document.title=notesFile();
     const done=()=>{document.body.classList.remove('mprint');p.hidden=true;document.title=t0;window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);
