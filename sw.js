@@ -1,11 +1,11 @@
-/* Pratika service worker (Sandbox v0.12.2)
+/* Pratika service worker (Sandbox v0.12.3)
    Yalnızca uygulamanın kendi statik dosyalarını önbelleğe alır: arayüz çevrimdışı açılabilsin diye.
    Görüşme kayıtları ve sesli notlar ağdan gelmez (cihazdaki dosyadan ve IndexedDB'den okunur);
    service worker bunlara hiç dokunmaz ve hiçbir medyayı önbelleğe almaz.
    v0.6.0: Uygulama dosyaları önce bu sürümün önbelleğinden verilir; böylece sayfa, simgeler ve manifest
    her zaman aynı sürümden gelir. Yeni sürüm kurulurken dosyalar tarayıcı önbelleği atlanarak ağdan alınır
    ve kendiliğinden devreye girmez: sayfa "skip" mesajını kullanıcı onayıyla gönderir. */
-const VERSION = 'pratika-v0.12.2';
+const VERSION = 'pratika-v0.12.3';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png',
   './font-manrope-latin.woff2', './font-manrope-latin-ext.woff2', './font-newsreader-latin.woff2', './font-newsreader-latin-ext.woff2'];
 
