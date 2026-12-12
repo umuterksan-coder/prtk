@@ -1,0 +1,17 @@
+<!doctype html><meta charset="utf-8"><title>ses testi</title><pre id="o">çalışıyor…</pre><script>
+function trFeat(pcm,s,e){const SR=16000,i0=Math.max(0,Math.floor(s*SR)),i1=Math.min(pcm.length,Math.floor(e*SR));if(i1-i0<SR*0.4)return null;
+  const W=640,H=640,f0=[],zc=[],en=[];let fr=0;const maxF=250,step=Math.max(1,Math.floor((i1-i0-W)/H/maxF));
+  for(let j=i0;j+W<=i1;j+=H*step){let q=0,z=0;for(let n=j;n<j+W;n++){q+=pcm[n]*pcm[n];if(n>j&&(pcm[n]>=0)!==(pcm[n-1]>=0))z++}const r=Math.sqrt(q/W);if(r<0.008)continue;fr++;
+    /* 8 kHz'e seyreltilmiş pencerede 70–400 Hz arası otokorelasyon */
+    const D=new Float32Array(W/2);for(let n=0;n<W/2;n++)D[n]=(pcm[j+2*n]+pcm[j+2*n+1])/2;let e0=0;for(let n=0;n<D.length;n++)e0+=D[n]*D[n];
+    const V=new Float32Array(116);let best=0,bl=0;for(let L=20;L<=115;L++){let c=0,e1=0,e2=0;for(let n=0;n+L<D.length;n++){c+=D[n]*D[n+L];e1+=D[n]*D[n];e2+=D[n+L]*D[n+L]}V[L]=c/Math.sqrt(e1*e2+1e-12);if(V[L]>best)best=V[L]}
+    /* oktav hatasına karşı: en yükseğe yakın ilk tepe seçilir */
+    for(let L=21;L<115;L++)if(V[L]>=0.88*best&&V[L]>=V[L-1]&&V[L]>=V[L+1]){bl=L;break}
+    if(best>0.55&&bl>20&&bl<114){f0.push(Math.log(8000/bl));zc.push(z/W);en.push(Math.log(r))}}
+  if(f0.length<4)return null;const med=a=>{const b=a.slice().sort((x,y)=>x-y);return b[b.length>>1]};
+  return[med(f0),med(zc),med(en)]}
+const B='https://huggingface.co/datasets/Xenova/transformers.js-docs/resolve/main/';
+const L=['sv_speaker-1_1','sv_speaker-1_2','sv_speaker-2_1','sv_speaker-2_2','jfk','mlk','librispeech_asr_demo_validation_0','french-audio','japanese-audio','russian-audio','afrikaans-audio','bengali-audio','cohere_asr-en','cohere_asr-fr','jeanNL','courtroom','dialogue'];
+async function dec(u){const buf=await fetch(u).then(r=>r.arrayBuffer());const ctx=new AudioContext();const ab=await ctx.decodeAudioData(buf);ctx.close();const len=Math.ceil(ab.duration*16000),off=new OfflineAudioContext(1,len,16000),src=off.createBufferSource();src.buffer=ab;src.connect(off.destination);src.start();return (await off.startRendering()).getChannelData(0).slice()}
+(async()=>{let out='';for(const n of L){try{const p=await dec(B+n+'.wav');const d=p.length/16000;const rows=[];for(let s=0;s+2<=d&&rows.length<8;s+=Math.max(2,d/8)){const f=trFeat(p,s,s+2);rows.push(f?Math.round(Math.exp(f[0]))+'Hz/'+f[1].toFixed(3)+'/'+f[2].toFixed(1):'-')}out+=n+' '+d.toFixed(1)+'s: '+rows.join('  ')+'\n'}catch(e){out+=n+' HATA '+e.message+'\n'}document.getElementById('o').textContent=out}out+='BİTTİ';document.getElementById('o').textContent=out})();
+</script>
