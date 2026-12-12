@@ -1308,6 +1308,7 @@ $('trCard').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const t=e.t
   const mid=Math.round((x.s+(x.e-x.s)*(a.length/(a.length+b.length)))*100)/100;if(mid<=x.s||mid>=x.e)return;
   t.textContent=a;s.tr.segs.splice(i,1,{s:x.s,e:mid,r:x.r,x:a,k:x.k,u:x.u,a:x.a||0},{s:mid,e:x.e,r:'',x:b,k:'',u:x.u});save();const c=$('trCard');delete c.dataset.key;trRender();renderNotes();const nx=c.querySelector(`[data-trtx="${i+1}"]`);if(nx)nx.focus()});
 $('trCard').addEventListener('focusout',e=>{const t=e.target.closest('[data-trtx]');if(!t)return;const s=cur();if(!trValid(s))return;const x=s.tr.segs[+t.dataset.trtx];if(!x)return;const v=t.textContent.replace(/\s+/g,' ').trim();if(v&&v!==x.x){x.x=v;t.classList.toggle('ed',x.x!==x.r);save();renderNotes()}else if(!v)t.textContent=x.x});
+/* yalnızca önizleme dalı: kaydırma denemesi için kısa liste */if(location.search.includes('kisa')){const st=document.createElement('style');st.textContent='.trlist{max-height:150px!important}';document.head.appendChild(st)}
 /* yalnızca önizleme dalı: demo transkripti */if(location.search.includes('demo'))window.__pkDemo=segs=>{const s=cur();s.tr={rec:recIdOf(s),model:'Xenova/whisper-small',dev:'wasm',dtype:'',at:nowStr(),ms:0,dur:segs[segs.length-1].e,segs:segs.map(x=>({s:x.s,e:x.e,r:x.x,x:x.x,k:'',u:false}))};save();renderAll()};
 trDetect();
 
