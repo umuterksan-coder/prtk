@@ -2229,6 +2229,6 @@ const n=parts.reduce((q,a)=>q+a.length,0),buf=new ArrayBuffer(44+n*2),v=new Data
 w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,16000,true);v.setUint32(28,32000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
 let o=44;for(const a of parts)for(let i=0;i<a.length;i++){const s=Math.max(-1,Math.min(1,a[i]));v.setInt16(o,s*32767,true);o+=2}
 const f=new File([buf],'deneme-diyalog.wav',{type:'audio/wav'});const inp=document.getElementById('file');const dt=new DataTransfer();dt.items.add(f);inp.files=dt.files;inp.dispatchEvent(new Event('change'));
-const iv=setInterval(()=>{const c=document.getElementById('trCard');if(c&&!c.hidden&&document.body.textContent.includes('deneme-diyalog.wav')&&window.__pkDemo){clearInterval(iv);window.__pkDemo(segs)}},1000)})()}</script>
+const iv=setInterval(()=>{const c=document.getElementById('trCard');const fn=document.getElementById('fname');if(c&&!c.hidden&&fn&&fn.textContent.trim()==='deneme-diyalog.wav'&&window.__pkDemo){clearInterval(iv);window.__pkDemo(segs)}},1000)})()}</script>
 </body>
 </html>
