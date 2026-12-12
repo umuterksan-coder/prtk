@@ -1,6 +1,6 @@
 # Pratika Sandbox (kurulabilir web uygulaması)
 
-Bu klasör, Pratika teknik deneyinin telefona kurulabilen sürümüdür (Sandbox v0.12.1). Bir DecisionFit Analytics ürün deneyidir; güvenli ticari ürün (Pratika Academy) değildir.
+Bu klasör, Pratika teknik deneyinin telefona kurulabilen sürümüdür (Sandbox v0.12.2). Bir DecisionFit Analytics ürün deneyidir; güvenli ticari ürün (Pratika Academy) değildir.
 
 ## Ne içerir
 

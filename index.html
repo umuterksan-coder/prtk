@@ -111,7 +111,7 @@ button.stat:hover{border-color:var(--teal)}
 <header class="top">
   <div class="brand">
     <svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#E9E3F4"/><path d="M7 22 C 10 22, 11 15, 14 15 S 18 27, 21 27 S 25 13, 28 13 S 32 22, 34 22" fill="none" stroke="#72589F" stroke-width="2.4" stroke-linecap="round"/><circle cx="28" cy="13" r="3.2" fill="#E3BE74" stroke="#E9E3F4" stroke-width="1.2"/></svg>
-    <div><b>Pratika</b><small class="sub">Dinle. Yakala. Geliştir. <span class="ver">· Sandbox v0.12.1</span></small></div>
+    <div><b>Pratika</b><small class="sub">Dinle. Yakala. Geliştir. <span class="ver">· Sandbox v0.12.2</span></small></div>
   </div>
   <div class="seg" role="group" aria-label="Görünüm">
     <button type="button" data-view="mentor" aria-pressed="true">Mentor görünümü</button>
@@ -376,7 +376,7 @@ const COMPS=['Etik uygulamaları gösterir','Koçluk zihniyetini somutlaştırı
 const METHODS={kayit:'Kayıttan gözlem (kayıt burada incelendi)',canli:'Canlı gözlem (mentor görüşmeye katıldı)',onceden:'Önceden yapılmış gözlem (kayıt daha önce dinlendi)'};
 const TYPES={egitim:'Eğitim içi uygulama',gozlem:'Gözlemlenen koçluk görüşmesi',mentor:'Resmî mentor koçluğu'};
 const LEVELS=['Belirgin ilerleme','Kısmi ilerleme','Değişim görülmedi','Yeterli gözlem oluşmadı'];
-const NOOBS='Yeterli gözlem oluşmadı',VER='Sandbox v0.12.1 · 12.12.2026';
+const NOOBS='Yeterli gözlem oluşmadı',VER='Sandbox v0.12.2 · 12.12.2026';
 const RET={tamam:'Değerlendirme tamamlanınca silinecek',gun30:'En geç 30 gün içinde silinecek',egitim:'Eğitim programı süresince saklanacak'};
 const KEY='pratika-teknik-deney-v1';
 const blank=()=>({type:'egitim',coach:'',coachee:'',date:'',fileName:'',fileSig:'',fileHash:'',fileHashKind:'',dur:0,pos:0,notes:[],decision:'',general:'',obsMethod:'kayit',decisionDigest:'',focus:{comp:'',goal:'',version:1,history:[],evidence:null,evidenceGen:'',evidenceAt:''},focusObs:{level:'',text:'',comp:'',ver:0,goal:''},selfFocus:{level:'',text:'',comp:'',ver:0,goal:''},approval:null,approvalLog:[],consent:{status:'bekleniyor',ok:false,at:'',retention:'',by:'',hash:'',withdrawnAt:''},consentLog:[],corrections:[],rounds:[],recDeleted:null,active:0,time:{play:0,write:0,other:0,idle:0,aday:0,bg:0}});
@@ -540,11 +540,31 @@ function renderNotes(){
   const list=[...vis].sort((a,b)=>a.t-b.t).filter(n=>noteFilter==='all'||(noteFilter==='odak'?isF(n):n.who===noteFilter));
   const mc=vis.filter(n=>n.who==='mentor').length,ac=vis.length-mc;
   const fb=(k,l)=>`<button type="button" data-nf="${k}" aria-pressed="${noteFilter===k}">${l}</button>`;
-  $('notes').innerHTML=`<div class="notehead"><h2>Notlar</h2><span class="mute">${hid?ac+' aday':mc+' mentor · '+ac+' aday'}</span></div>${hid?'<p class="mute" style="margin:0 0 8px">Mentorun notları, değerlendirme tamamlanınca burada görünür.</p>':''}${(()=>{const q=s.notes.filter(n=>n.who===me&&n.mark).length;if(!q&&!(undo&&undo.queue))cqRun=null;return q&&!s.recDeleted?`<button type="button" class="btn qstart" data-queue="1">${q} işareti sınıflandır</button>`:''})()}
+  $('notes').innerHTML=`<div class="notehead"><h2>Notlar</h2><span class="mute">${hid?ac+' aday':mc+' mentor · '+ac+' aday'}</span></div>${vis.length?`<div class="nexp" role="group" aria-label="Notları indir"><span class="mute">İndir</span><button type="button" data-nexp="doc">Word</button><button type="button" data-nexp="pdf">PDF</button></div>`:''}${hid?'<p class="mute" style="margin:0 0 8px">Mentorun notları, değerlendirme tamamlanınca burada görünür.</p>':''}${(()=>{const q=s.notes.filter(n=>n.who===me&&n.mark).length;if(!q&&!(undo&&undo.queue))cqRun=null;return q&&!s.recDeleted?`<button type="button" class="btn qstart" data-queue="1">${q} işareti sınıflandır</button>`:''})()}
   ${vis.length?`<div class="nf" role="group" aria-label="Not süzgeci">${fb('all','Tümü')}${fb('mentor','Mentor')}${fb('aday','Aday')}${S.tab==='g2'&&f?fb('odak','Odak'):''}</div>`:''}
   ${list.length?`<ul class="nl">${list.map(n=>`<li class="${isF(n)?'isfocus':''}" style="--c:${n.who==='mentor'?'var(--teal)':'var(--amber)'}"><button type="button" class="ts" data-seek="${n.t}" aria-label="${fmt(n.t)} konumuna git">${fmt(n.t)}</button><div><div class="tags"><span class="chip ${n.who==='mentor'?'cm':'ca'}">${n.who==='mentor'?'Mentor':'Aday'}</span>${n.mark?'<span class="chip cmark">İşaret · sınıflandırılacak</span>':`<span class="chip" style="background:var(--bg)">${esc(n.comp)}</span><span class="chip" style="background:var(--bg)">${esc(kindLabel(n))}</span>`}${n.edited?'<span class="chip" style="background:var(--bg)">düzenlendi</span>':''}</div><div>${n.text?esc(n.text):(n.mark?'<span class="mute">Telefonda bırakılan işaret; not yazılmadı.</span>':'')}</div>${trNoteQ(s,n)}${n.voice?(n.voice.deleted?'<div class="mute">Sesli not kayıtla birlikte silindi.</div>':n.voice.away?'<div class="mute">Sesli not bu cihazda yok (başka cihazda kaydedilmiş ya da kalıcı kaydedilememiş).</div>':`<button type="button" class="vplay" data-voice="${esc(n.id)}">▶ Sesli not${n.voice.dur?' · '+n.voice.dur+' sn':''}${n.voice.temp?' · kalıcı kaydedilemedi':''}</button>`):''}</div>${n.who===me?`<div class="acts"><button type="button" class="edit" data-edit="${esc(n.id)}" aria-label="${n.mark?'İşareti sınıflandır':'Notu düzenle'}">${n.mark?'Sınıflandır':'✎'}</button><button type="button" class="del" data-del="${esc(n.id)}" aria-label="Notu sil">×</button></div>`:'<span></span>'}</li>`).join('')}</ul>`:`<p class="mute">${vis.length?'Bu süzgeçte not yok.':S.view==='mentor'?'Henüz not yok. Önemli anda “Not ekle”ye basın.':'Henüz not yok. Önemli anları işaretleyin.'}</p>`}`;
 }
 function kindLabel(n){return n.kind==='guclu'?(n.who==='mentor'?'Güçlü an':'İyi giden an'):(n.who==='mentor'?'Gelişim alanı':'Farklı yapabileceğim an')}
+/* v0.12.2: görüşmenin notları Word (.doc) ya da PDF (yazdır → PDF olarak kaydet) belgesine dönüştürülür. Yalnızca ekranda görülebilen notlar girer;
+   belge bu cihazda oluşur, hiçbir yere gönderilmez. */
+function notesDocBody(){const s=cur(),k=S.tab==='g2'?'g2':'g1',no=k==='g2'?2:1,vis=[...shownNotes(s)].sort((a,b)=>a.t-b.t),mc=vis.filter(n=>n.who==='mentor'&&!n.mark);
+  const gu=mc.filter(n=>n.kind==='guclu').length,comps=[...new Set(mc.map(n=>n.comp))];const show=S.view==='mentor';
+  const row=(a,b)=>`<tr><th style="width:30%">${a}</th><td>${b?esc(b):'—'}</td></tr>`;
+  const q=n=>{if(!show)return'';const x=trQuote(s,n.t);return x?`<div class="pq">Transkript ${fmt(x.s)}–${fmt(x.e)}: “${esc(x.text)}”</div>`:''};
+  let d=`<h1>Mentor notları · Görüşme ${no}</h1><table class="pt">${row('Koç adayı',s.coach)}${row('Koçi',s.coachee)}${row('Tarih',s.date?new Date(s.date+'T12:00').toLocaleDateString('tr-TR'):'')}${row('Görüşme türü',TYPES[s.type])}${row('Kayıt',s.fileName)}</table>`;
+  d+=`<p>${mc.length} mentor notu: ${gu} güçlü an, ${mc.length-gu} gelişim alanı${comps.length?'; '+comps.length+' yetkinlik ('+esc(comps.join(', '))+')':''}.${vis.length-mc.length?' Ayrıca '+(vis.length-mc.length)+' aday notu ya da işaret.':''}</p>`;
+  d+=`<h2>Notlar</h2><table class="pt"><tr><th style="width:9%">Zaman</th><th style="width:11%">Yazan</th><th style="width:24%">Yetkinlik ve tür</th><th>Not</th></tr>${vis.map(n=>`<tr><td>${fmt(n.t)}</td><td>${n.who==='mentor'?'Mentor':'Aday'}</td><td>${n.mark?'İşaret (sınıflandırılmadı)':esc(n.comp)+'<br><i>'+esc(kindLabel(n))+'</i>'}</td><td>${n.text?esc(n.text):'—'}${q(n)}</td></tr>`).join('')}</table>`;
+  const g=(s.general||'').trim();if(g&&S.view==='mentor')d+=`<h2>Genel geri bildirim</h2><p>${esc(g).replace(/\n/g,'<br>')}</p>`;
+  d+=`<p class="pn">Pratika · ${esc(VER)} · ${esc(nowStr())} tarihinde oluşturuldu. Teknik deney çıktısıdır; resmî ICF kanıtı değildir. Notlar koçinin onayı ve saklama süresi kapsamındadır; işiniz bitince silin.</p>`;return d}
+function notesFile(){const s=cur(),n=(s.coach||'aday').trim().toLocaleLowerCase('tr-TR').replace(/ç/g,'c').replace(/ğ/g,'g').replace(/ı/g,'i').replace(/ö/g,'o').replace(/ş/g,'s').replace(/ü/g,'u').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'aday';return `pratika-notlar-${n}-gorusme-${S.tab==='g2'?2:1}`}
+function notesExport(kind){if(!isSession())return;const body=notesDocBody();
+  if(kind==='pdf'){const p=$('mcsPrint');p.innerHTML=body;p.hidden=false;document.body.classList.add('mprint');const t0=document.title;document.title=notesFile();
+    const done=()=>{document.body.classList.remove('mprint');p.hidden=true;document.title=t0;window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);
+    showToast('Yazdırma penceresinde hedef olarak "PDF olarak kaydet"i seçin.',false);setTimeout(()=>{try{window.print()}catch(e){done()}},60);return}
+  const css='body{font-family:"Times New Roman",Times,serif;font-size:11pt}h1{font-size:15pt;margin:0 0 8pt}h2{font-size:12.5pt;margin:12pt 0 4pt}p{text-align:justify;margin:4pt 0}table{border-collapse:collapse;width:100%;margin:4pt 0}th,td{border:0.5pt solid #777;padding:3pt 5pt;text-align:left;vertical-align:top;font-size:10.5pt}th{background:#f2f2f2}.pq{margin-top:3pt;color:#444;font-size:9.5pt}.pn{font-size:9pt;color:#555;margin-top:12pt}';
+  const html=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>${esc(notesFile())}</title><style>${css}</style></head><body>${body}</body></html>`;
+  try{const u=URL.createObjectURL(new Blob(['\ufeff'+html],{type:'application/msword'})),a=document.createElement('a');a.href=u;a.download=notesFile()+'.doc';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+    showToast('Word belgesi indirildi. Not metinlerini içerir; işiniz bitince silin.',false)}catch(e){showToast('Belge indirilemedi: '+String(e&&e.message||e).slice(0,100),false)}}
 
 function renderBelow(){
   if(!isSession())return;
@@ -839,6 +859,7 @@ $('cqVoice').addEventListener('click',()=>{if(editId)playVoice(editId)});
 $('cqDrop').addEventListener('click',()=>{const s=cur(),i=s.notes.findIndex(n=>n.id===editId&&n.mark);if(i<0)return;const [n]=s.notes.splice(i,1);undo={k:S.tab,n,queue:true};holdVoice(n,S.tab);if(cqRun&&cqRun.key===S.tab)cqRun.done++;closeComposer();save();renderTimeline();renderNotes();renderBelow();const nx=nextMark(n.t);if(nx)openComposer(nx);showToast('İşaret atıldı.',true)});
 
 $('notes').addEventListener('click',e=>{
+  const nx=e.target.closest('[data-nexp]');if(nx){notesExport(nx.dataset.nexp);return}
   const nf=e.target.closest('[data-nf]');if(nf){noteFilter=nf.dataset.nf;renderNotes();return}
   const vp=e.target.closest('[data-voice]');if(vp){playVoice(vp.dataset.voice);return}
   if(e.target.closest('[data-queue]')){if(!urls[S.tab]){showToast('İşaretleri sınıflandırmak için önce kaydı açın.',false);return}const q=myMarks();if(q.length)openComposer(q[0]);return}
@@ -2205,6 +2226,10 @@ table.cmp,.formtbl{font-variant-numeric:tabular-nums}
 .trshare{display:flex;align-items:center;gap:10px;margin:10px 0 2px;font-size:13px;font-weight:700}
 .trshare .k{color:var(--teal)}.trshare .d{color:var(--amber)}
 .trshare i{flex:1;height:8px;border-radius:999px;background:linear-gradient(90deg,var(--teal) var(--p),var(--amber) var(--p));opacity:.85}
+.nexp{display:flex;align-items:center;gap:6px;margin:0 0 10px;font-size:13px}
+.nexp button{font:inherit;font-weight:600;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:inherit;cursor:pointer}
+.nexp button:hover{border-color:var(--teal);color:var(--teal)}
+#mcsPrint h1{font-size:15pt;margin:0 0 8pt}#mcsPrint .pq{margin-top:3pt;color:#444;font-size:9.5pt}
 </style>
 <script>
 /* v0.11.0: görüşme sayfası bölmeleri (ana betik bir blok içinde olduğu için yalnızca DOM'a dayanır) */
