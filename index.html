@@ -111,7 +111,7 @@ button.stat:hover{border-color:var(--teal)}
 <header class="top">
   <div class="brand">
     <svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#E9E3F4"/><path d="M7 22 C 10 22, 11 15, 14 15 S 18 27, 21 27 S 25 13, 28 13 S 32 22, 34 22" fill="none" stroke="#72589F" stroke-width="2.4" stroke-linecap="round"/><circle cx="28" cy="13" r="3.2" fill="#E3BE74" stroke="#E9E3F4" stroke-width="1.2"/></svg>
-    <div><b>Pratika</b><small class="sub">Dinle. Yakala. Geliştir. <span class="ver">· Sandbox v0.14.1</span></small></div>
+    <div><b>Pratika</b><small class="sub">Dinle. Yakala. Geliştir. <span class="ver">· Sandbox v0.14.2</span></small></div>
   </div>
   <div class="seg" role="group" aria-label="Görünüm">
     <button type="button" data-view="mentor" aria-pressed="true">Mentor görünümü</button>
@@ -376,7 +376,7 @@ const COMPS=['Etik uygulamaları gösterir','Koçluk zihniyetini somutlaştırı
 const METHODS={kayit:'Kayıttan gözlem (kayıt burada incelendi)',canli:'Canlı gözlem (mentor görüşmeye katıldı)',onceden:'Önceden yapılmış gözlem (kayıt daha önce dinlendi)'};
 const TYPES={egitim:'Eğitim içi uygulama',gozlem:'Gözlemlenen koçluk görüşmesi',mentor:'Resmî mentor koçluğu'};
 const LEVELS=['Belirgin ilerleme','Kısmi ilerleme','Değişim görülmedi','Yeterli gözlem oluşmadı'];
-const NOOBS='Yeterli gözlem oluşmadı',VER='Sandbox v0.14.1 · 20.12.2026';
+const NOOBS='Yeterli gözlem oluşmadı',VER='Sandbox v0.14.2 · 20.12.2026';
 try{document.querySelectorAll('.ver').forEach(e=>{e.textContent='· '+VER.split(' · ')[0]})}catch(e){}
 const RET={tamam:'Değerlendirme tamamlanınca silinecek',gun30:'En geç 30 gün içinde silinecek',egitim:'Eğitim programı süresince saklanacak'};
 const KEY='pratika-teknik-deney-v1';
@@ -405,6 +405,11 @@ function decideIssues(s){const r=[],cs=(s.consent||{}).status;if(cs!=='gecerli'&
 function approveIssues(s){if(s.type==='egitim')return['eğitim içi uygulamada form onaylanmaz'];const r=decideIssues(s);if(!s.decision)r.push('önce değerlendirme kararı verilmeli');return r}
 const decLabel=s=>s.decision==='tamam'?'Tamamlandı':s.decision==='yeniden'?'Yeniden çalışma istendi':'Karar verilmedi';
 const nowStr=()=>new Date().toLocaleString('tr-TR');
+/* v0.14.2: düzenleme zamanı sayıyla da tutulur (em); eski notlarda Türkçe tarih metni çözülür. Metin karşılaştırması "9.12" ile "20.12"yi yanlış sıralıyordu. */
+const edTime=n=>{if(!n)return 0;if(Number.isFinite(n.em)&&n.em>0)return n.em;const m=/^(\d{1,2})\.(\d{1,2})\.(\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/.exec(String(n.edited||''));return m?new Date(+m[3],+m[2]-1,+m[1],+(m[4]||0),+(m[5]||0),+(m[6]||0)).getTime():0};
+const tomb=(s,id)=>{s.gone=[...(s.gone||[]).filter(x=>String(x).split('|')[0]!==id),id+'|'+Date.now()].slice(-500)};
+const goneMap=a=>{const m={};(a||[]).forEach(x=>{const p=String(x).split('|');m[p[0]]=+p[1]||0});return m};
+const newVid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 /* Geri bildirim metnindeki 4:25 ya da 1:04:25 biçimli zamanlar kayıtta o ana giden düğmelere dönüşür. */
 const recIdOf=s=>s.fileHash||s.fileSig||'';
 const cValid=s=>s.consent.status==='gecerli';
@@ -951,7 +956,7 @@ $('composer').addEventListener('submit',e=>{e.preventDefault();
   const s=cur(),who=S.view==='mentor'?'mentor':'aday',comp=$('cComp').value;lastComp=comp;
   const d=media().duration||s.dur||0,t=Math.max(0,Math.min(Math.floor(compT),d?Math.floor(d):Infinity)),kind=(document.querySelector('input[name=kind]:checked')||{}).value||'gelisim';
   const ex=editId&&s.notes.find(n=>n.id===editId&&n.who===who);
-  let advance=null;if(ex){const wasMark=!!ex.mark;Object.assign(ex,{t,comp,kind,text});if(wasMark){delete ex.mark;advance=t;if(cqRun&&cqRun.key===S.tab)cqRun.done++}else ex.edited=nowStr()}
+  let advance=null;if(ex){const wasMark=!!ex.mark;Object.assign(ex,{t,comp,kind,text});if(wasMark){delete ex.mark;advance=t;if(cqRun&&cqRun.key===S.tab)cqRun.done++}else{ex.edited=nowStr();ex.em=Date.now()}}
   else{
     /* İkinci görüşmeye eklenen ilk not, gözlemi ya da öz değerlendirmeyi o anki odak sürümüne bağlar. */
     if(S.tab==='g2')pinFocus(s,who==='mentor'?'focusObs':'selfFocus');
@@ -963,7 +968,7 @@ $('composer').addEventListener('submit',e=>{e.preventDefault();
 });
 $('cqPlay').addEventListener('click',()=>{const el=media();try{el.currentTime=compT}catch(e){}el.play().catch(()=>{})});
 $('cqVoice').addEventListener('click',()=>{if(editId)playVoice(editId)});
-$('cqDrop').addEventListener('click',()=>{const s=cur(),i=s.notes.findIndex(n=>n.id===editId&&n.mark);if(i<0)return;const [n]=s.notes.splice(i,1);undo={k:S.tab,n,queue:true};holdVoice(n,S.tab);if(cqRun&&cqRun.key===S.tab)cqRun.done++;closeComposer();save();renderTimeline();renderNotes();renderBelow();const nx=nextMark(n.t);if(nx)openComposer(nx);showToast('İşaret atıldı.',true)});
+$('cqDrop').addEventListener('click',()=>{const s=cur(),i=s.notes.findIndex(n=>n.id===editId&&n.mark);if(i<0)return;const [n]=s.notes.splice(i,1);tomb(s,n.id);undo={k:S.tab,n,queue:true};holdVoice(n,S.tab);if(cqRun&&cqRun.key===S.tab)cqRun.done++;closeComposer();save();renderTimeline();renderNotes();renderBelow();const nx=nextMark(n.t);if(nx)openComposer(nx);showToast('İşaret atıldı.',true)});
 
 $('notes').addEventListener('click',e=>{
   if(e.target.closest('[data-vtstop]')){vtStop=true;vtMsg('Durduruluyor…');return}
@@ -975,11 +980,11 @@ $('notes').addEventListener('click',e=>{
   const sk=e.target.closest('[data-seek]');if(sk){seek(Number(sk.dataset.seek));const el=media();if(urls[S.tab])el.play().catch(()=>{});return}
   const me=S.view==='mentor'?'mentor':'aday';
   const ed=e.target.closest('[data-edit]');if(ed){const n=cur().notes.find(x=>x.id===ed.dataset.edit);if(!n||n.who!==me)return;if(cur().recDeleted){showToast('Kayıt silindiği için notlar değiştirilemez.',false);return}if(!urls[S.tab]){showToast('Notu düzenlemek için önce kaydı açın.',false);return}openComposer(n);return}
-  const d=e.target.closest('[data-del]');if(d&&cur().recDeleted){showToast('Kayıt silindiği için notlar değiştirilemez.',false);return}if(d){const s=cur(),i=s.notes.findIndex(n=>n.id===d.dataset.del);if(i<0||s.notes[i].who!==me)return;const [n]=s.notes.splice(i,1);s.gone=[...(s.gone||[]),n.id].slice(-500);undo={k:S.tab,n};holdVoice(n,S.tab);const dropped=sync();save();renderTimeline();renderNotes();renderBelow();showToast(dropped?'Not silindi; karar ya da form onayı düştü.':'Not silindi.',true)}
+  const d=e.target.closest('[data-del]');if(d&&cur().recDeleted){showToast('Kayıt silindiği için notlar değiştirilemez.',false);return}if(d){const s=cur(),i=s.notes.findIndex(n=>n.id===d.dataset.del);if(i<0||s.notes[i].who!==me)return;const [n]=s.notes.splice(i,1);tomb(s,n.id);undo={k:S.tab,n};holdVoice(n,S.tab);const dropped=sync();save();renderTimeline();renderNotes();renderBelow();showToast(dropped?'Not silindi; karar ya da form onayı düştü.':'Not silindi.',true)}
 });
 function holdVoice(n,k0){if(!(n.voice&&!n.voice.deleted))return;vget(n.id).then(b=>{if(S.sessions[k0].notes.some(x=>x.id===n.id))return;if(undo&&undo.n===n)undo.blob=b;vdel(n.id)})}
 function showToast(msg,canUndo){$('toastText').textContent=msg;$('toastBtn').hidden=!canUndo;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{$('toast').hidden=true;undo=null},6000)}
-$('toastBtn').addEventListener('click',()=>{const undo_id=undo&&undo.n&&undo.n.id;if(undo&&S.sessions[undo.k].recDeleted)undo=null;if(undo){const wasQ=undo.queue,un=undo.n;S.sessions[undo.k].notes.push(un);{const sg=S.sessions[undo.k];if(sg.gone)sg.gone=sg.gone.filter(x=>x!==un.id)}if(undo.blob)vput(un.id,undo.blob).then(ok=>voiceSaved(undo_id,ok));if(wasQ&&cqRun&&cqRun.key===undo.k&&cqRun.done>0)cqRun.done--;undo=null;save();if(isSession()){renderTimeline();renderNotes();renderBelow();if(wasQ&&S.tab===cqRun?.key&&urls[S.tab])openComposer(un)}}$('toast').hidden=true});
+$('toastBtn').addEventListener('click',()=>{const undo_id=undo&&undo.n&&undo.n.id;if(undo&&S.sessions[undo.k].recDeleted)undo=null;if(undo){const wasQ=undo.queue,un=undo.n;S.sessions[undo.k].notes.push(un);{const sg=S.sessions[undo.k];if(sg.gone)sg.gone=sg.gone.filter(x=>String(x).split('|')[0]!==un.id)}if(undo.blob)vput(un.id,undo.blob).then(ok=>voiceSaved(undo_id,ok));if(wasQ&&cqRun&&cqRun.key===undo.k&&cqRun.done>0)cqRun.done--;undo=null;save();if(isSession()){renderTimeline();renderNotes();renderBelow();if(wasQ&&S.tab===cqRun?.key&&urls[S.tab])openComposer(un)}}$('toast').hidden=true});
 
 $('meta').addEventListener('change',metaMark);
 $('meta').addEventListener('input',e=>{metaMark();const k=e.target.dataset.meta;if(!k)return;const s=cur();if(s.recDeleted){renderMeta();return}s[k]=e.target.value;if(k==='coach')S.sessions.g1.coach=S.sessions.g2.coach=e.target.value;if(k==='type')renderBelow();else{sync();refreshLive()}save()});
@@ -1021,9 +1026,9 @@ function parseBackup(t){
   const out={};
   const one=(o,k)=>{if(!o||typeof o!=='object'||!Array.isArray(o.notes))throw new Error('görüşme');
     const b=blank();b.type=TYPES[o.type]?o.type:'egitim';b.coach=str(o.coach,200);b.coachee=str(o.coachee,200);b.date=/^\d{4}-\d{2}-\d{2}$/.test(o.date)?o.date:'';
-    b.fileName=str(o.fileName,400);b.fileSig=str(o.fileSig,600);b.fileHash=/^[0-9a-f]{64}$/.test(o.fileHash)?o.fileHash:'';b.fileHashKind=str(o.fileHashKind,60);b.dur=num(o.dur);b.pos=num(o.pos);b.gone=Array.isArray(o.gone)?o.gone.filter(x=>typeof x==='string'&&x&&x.length<=60).slice(-500):[];
+    b.fileName=str(o.fileName,400);b.fileSig=str(o.fileSig,600);b.fileHash=/^[0-9a-f]{64}$/.test(o.fileHash)?o.fileHash:'';b.fileHashKind=str(o.fileHashKind,60);b.dur=num(o.dur);b.pos=num(o.pos);b.gone=Array.isArray(o.gone)?o.gone.filter(x=>typeof x==='string'&&x&&x.length<=80).slice(-500):[];
     b.general=str(o.general);b.obsMethod=METHODS[o.obsMethod]?o.obsMethod:'kayit';b.decision=o.decision==='tamam'||o.decision==='yeniden'?o.decision:'';
-    const ids=new Set();b.notes=o.notes.map(n=>{const mk=n&&n.mark===true;if(!n||typeof n!=='object'||(!mk&&(!cmp(n.comp)||!str(n.text).trim()))||(n.who!=='mentor'&&n.who!=='aday'))throw new Error('not');let id=str(n.id,40)||Math.random().toString(36).slice(2);while(ids.has(id))id+='x';ids.add(id);const o2={id,t:Math.round(num(n.t)),who:n.who,comp:cmp(n.comp),kind:n.kind==='guclu'?'guclu':'gelisim',text:str(n.text),focusAt:cmp(n.focusAt),focusVer:num(n.focusVer),edited:str(n.edited,60)||undefined};if(mk)o2.mark=true;if(n.voice&&typeof n.voice==='object'){o2.voice={dur:num(n.voice.dur)};if(n.voice.deleted)o2.voice.deleted=true;else if(typeof n.voice.tx==='string'&&n.voice.tx.trim())o2.voice.tx=n.voice.tx.trim().slice(0,2000)}if(Number.isFinite(n.tap))o2.tap=num(n.tap);if(Number.isFinite(n.back))o2.back=num(n.back);return o2});
+    const ids=new Set();b.notes=o.notes.map(n=>{const mk=n&&n.mark===true;if(!n||typeof n!=='object'||(!mk&&(!cmp(n.comp)||!str(n.text).trim()))||(n.who!=='mentor'&&n.who!=='aday'))throw new Error('not');let id=str(n.id,40)||Math.random().toString(36).slice(2);while(ids.has(id))id+='x';ids.add(id);const o2={id,t:Math.round(num(n.t)),who:n.who,comp:cmp(n.comp),kind:n.kind==='guclu'?'guclu':'gelisim',text:str(n.text),focusAt:cmp(n.focusAt),focusVer:num(n.focusVer),edited:str(n.edited,60)||undefined};if(Number.isFinite(n.em)&&n.em>0)o2.em=n.em;if(mk)o2.mark=true;if(n.voice&&typeof n.voice==='object'){o2.voice={dur:num(n.voice.dur)};if(n.voice.deleted)o2.voice.deleted=true;else{if(typeof n.voice.tx==='string'&&n.voice.tx.trim())o2.voice.tx=n.voice.tx.trim().slice(0,2000);if(typeof n.voice.vid==='string'&&n.voice.vid)o2.voice.vid=n.voice.vid.slice(0,40)}}if(Number.isFinite(n.tap))o2.tap=num(n.tap);if(Number.isFinite(n.back))o2.back=num(n.back);return o2});
     b.focusObs=fo(o.focusObs);b.selfFocus=fo(o.selfFocus);
     const co=o.consent&&typeof o.consent==='object'?o.consent:{};let cst=['bekleniyor','gecerli','geri_cekildi'].includes(co.status)?co.status:(co.ok===true?'gecerli':'bekleniyor');if(cst!=='bekleniyor'&&!RET[co.retention])cst='bekleniyor';b.consent={status:cst,ok:cst==='gecerli',at:str(co.at,60),retention:RET[co.retention]?co.retention:'',by:co.by==='mentor'||co.by==='aday'?co.by:'',hash:str(co.hash,600),withdrawnAt:str(co.withdrawnAt,60)};
     b.consentLog=(Array.isArray(o.consentLog)?o.consentLog:[]).filter(x=>x&&typeof x==='object').map(x=>({at:str(x.at,60),retention:RET[x.retention]?x.retention:'',hash:str(x.hash,600),endedAt:str(x.endedAt,60),why:str(x.why,300)}));
@@ -1050,30 +1055,47 @@ function parseBackup(t){
 $('trace').addEventListener('change',e=>{if(e.target.id!=='importFile')return;const f=e.target.files[0];e.target.value='';if(!f)return;
   f.text().then(t=>importRun(t,'')).catch(()=>importBad())});
 let impPend=null;
-function importMerge(t,next,same,rv){sync();const C=JSON.parse(JSON.stringify(S.sessions)),rep=[],ed=n=>String(n.edited||'');let skip='';
+function importMerge(t,next,same,rv){sync();const C=JSON.parse(JSON.stringify(S.sessions)),rep=[],take=new Set(),rvs=new Set(rv||[]);let skip='',jump=null;
+  const sameVoice=(a,b)=>!!a&&!!b&&!a.deleted&&!b.deleted&&(a.vid||b.vid?a.vid===b.vid:(a.dur||0)===(b.dur||0));
   for(const k of['g1','g2']){const L=C[k],I=next[k],nm=k==='g1'?'Görüşme 1':'Görüşme 2';
     if(same.includes(k)){const a=(L.coach||'').trim().toLocaleLowerCase('tr'),b=(I.coach||'').trim().toLocaleLowerCase('tr');
       if(a&&b&&a!==b){skip+=' '+nm+' birleştirilmedi: dosyadaki koç adayı farklı (“'+I.coach+'”).';continue}
+      /* öteki cihazda koçi onayı geri çekilmiş ya da kayıt silinmişse birleştirilmez; bu cihazda da geri çekilmesi gerektiği söylenir */
+      if(rvs.has(recIdOf(L))||rvs.has(L.consent.hash)){skip+=' '+nm+' birleştirilmedi: bu kaydın koçi onayı öteki cihazda geri çekilmiş ya da kayıt orada silinmiş. Bu cihazda da Kayıt bölümünden onayı geri çekip kaydı silin.';continue}
       if(!cValid(L)||I.consent.status!=='gecerli'){skip+=' '+nm+' birleştirilmedi: koçi onayı iki tarafta da geçerli olmalı.';continue}
-      const goneL=new Set(L.gone||[]),goneI=new Set(I.gone||[]);let del=0,back=0,cf=0;
-      /* öteki cihazda silinen not burada da silinir (burada sonradan düzenlenmediyse); burada silinen not dosyadan geri gelmez */
-      L.notes=L.notes.filter(n=>{if(goneI.has(n.id)&&!I.notes.some(x=>x.id===n.id)){del++;return false}return true});L.gone=[...new Set([...(L.gone||[]),...(I.gone||[])])].slice(-500);
-      const by={};L.notes.forEach(n=>{by[n.id]=n});let add=0,upd=0,vo=0;
-      for(const n of I.notes){const o=by[n.id];if(!o){if(goneL.has(n.id)){back++;continue}L.notes.push(n);by[n.id]=n;add++;if(n.voice&&!n.voice.deleted)vo++;continue}
-        if(!o.mark&&!n.mark&&(o.text!==n.text||o.comp!==n.comp||o.kind!==n.kind)&&ed(o)&&ed(n)&&ed(o)!==ed(n))cf++;
+      /* v0.14.2: yalnızca tam içerik özetiyle tanınmış kayıtlar birleştirilir */
+      if(/baş ve son/.test(L.fileHashKind||'')||/baş ve son/.test(I.fileHashKind||'')||!L.fileHash||!I.fileHash){skip+=' '+nm+' birleştirilmedi: kayıt iki cihazdan birinde dosyanın tamamına bakılarak tanınmamış (eski sürümden kalma). Kaydı iki cihazda da yeniden seçip tekrar deneyin.';continue}
+      const gL=goneMap(L.gone),gI=goneMap(I.gone);let del=0,back=0,cf=0,kept=0,add=0,upd=0,vo=0;
+      /* öteki cihazda silinen not burada da silinir; burada silmeden sonra düzenlendiyse korunur ve bildirilir */
+      L.notes=L.notes.filter(n=>{if(!(n.id in gI)||I.notes.some(x=>x.id===n.id))return true;if(edTime(n)>gI[n.id]){kept++;return true}del++;return false});
+      const mg=Object.assign({},gI,gL);Object.keys(gI).forEach(id=>{if(id in gL)mg[id]=Math.max(gI[id],gL[id])});L.notes.forEach(n=>{delete mg[n.id]});
+      const by={};L.notes.forEach(n=>{by[n.id]=n});
+      for(const n of I.notes){const o=by[n.id];
+        if(!o){if(n.id in gL){if(edTime(n)>gL[n.id]){kept++;delete mg[n.id]}else{back++;continue}}L.notes.push(n);by[n.id]=n;add++;if(n.voice&&!n.voice.deleted){vo++;take.add(n.id)}continue}
+        const differ=o.text!==n.text||o.comp!==n.comp||o.kind!==n.kind||!!o.mark!==!!n.mark,eo=edTime(o),en=edTime(n);
+        if(differ&&eo&&en&&eo!==en)cf++;
         /* aynı not iki cihazda da varsa: sonradan düzenlenen, o da eşitse sınıflandırılmış olan kalır; bu cihazdaki varsayılandır */
-        const newer=ed(n)>ed(o)||(ed(n)===ed(o)&&o.mark&&!n.mark);if(newer){const v=o.voice;Object.keys(o).forEach(x=>delete o[x]);Object.assign(o,n);if(v&&!v.deleted&&(!o.voice||!o.voice.tx)&&v.tx){o.voice=o.voice||{dur:v.dur||0};o.voice.tx=v.tx}upd++}
-        else if(o.voice&&!o.voice.deleted&&!o.voice.tx&&n.voice&&n.voice.tx)o.voice.tx=n.voice.tx}
-      L.notes.sort((x,y)=>x.t-y.t);if(!(L.general||'').trim()&&(I.general||'').trim())L.general=I.general;if(!trValid(L)&&I.tr)L.tr=I.tr;if(Number.isFinite(I.pos)&&I.pos>(L.pos||0))L.pos=I.pos;
-      rep.push(nm+': '+add+' not eklendi'+(vo?' ('+vo+' sesli)':'')+(upd?', '+upd+' not güncellendi':'')+(del?', öteki cihazda silinen '+del+' not burada da silindi':'')+(back?', burada silinmiş '+back+' not geri alınmadı':'')+(cf?'; '+cf+' not iki cihazda da düzenlenmişti, sonradan düzenlenen tutuldu':''))}
+        const newer=en>eo||(en===eo&&o.mark&&!n.mark);
+        if(newer&&differ){const ov=o.voice;Object.keys(o).forEach(x=>delete o[x]);Object.assign(o,n);
+          /* ses sürümü aynıysa bu cihazdaki ses ve metni korunur; farklıysa gelen notun sesi alınır */
+          if(sameVoice(ov,n.voice)){o.voice=Object.assign({},n.voice,ov.tx?{tx:ov.tx}:{});if(ov.away)take.add(o.id)}else if(n.voice&&!n.voice.deleted)take.add(o.id);upd++}
+        else if(sameVoice(o.voice,n.voice)){if(!o.voice.tx&&n.voice.tx)o.voice.tx=n.voice.tx;if(o.voice.away)take.add(o.id)}}
+      L.notes.sort((x,y)=>x.t-y.t);L.gone=Object.keys(mg).map(id=>id+'|'+mg[id]).slice(-500);
+      if(!(L.general||'').trim()&&(I.general||'').trim())L.general=I.general;if(!trValid(L)&&I.tr)L.tr=I.tr;
+      if(Number.isFinite(I.pos)&&I.pos>(L.pos||0)+5){L.pos=I.pos;jump={k,pos:I.pos}}
+      rep.push(nm+': '+add+' not eklendi'+(vo?' ('+vo+' sesli)':'')+(upd?', '+upd+' not güncellendi':'')+(del?', öteki cihazda silinen '+del+' not burada da silindi':'')+(back?', burada silinmiş '+back+' not geri alınmadı':'')+(kept?', bir cihazda silinip ötekinde sonradan düzenlenen '+kept+' not korundu (gerekmiyorsa yeniden silin)':'')+(cf?'; '+cf+' not iki cihazda da düzenlenmişti, sonradan düzenlenen tutuldu':''))}
     else if(!L.fileName&&!sessWork(L)&&(I.fileName||sessWork(I))){const o=C[k==='g1'?'g2':'g1'],a=(o.coach||'').trim().toLocaleLowerCase('tr'),b=(I.coach||'').trim().toLocaleLowerCase('tr');
-      if(a&&b&&a!==b){skip+=' '+nm+' alınmadı: dosyadaki koç adayı farklı.';continue}C[k]=I;rep.push(nm+': dosyadan alındı ('+I.notes.length+' not); kaydını yeniden seçin')}}
-  if(!rep.length){$('traceMsg').innerHTML='<div class="warn" role="alert">Birleştirilecek bir şey bulunamadı; mevcut çalışmanız değiştirilmedi.'+esc(skip)+'</div>';return}
+      if(a&&b&&a!==b){skip+=' '+nm+' alınmadı: dosyadaki koç adayı farklı.';continue}if(rvs.has(recIdOf(I))||rvs.has(I.consent.hash)||revHas(recIdOf(I))||revHas(I.consent.hash)){skip+=' '+nm+' alınmadı: koçi onayı geri çekilmiş.';continue}
+      C[k]=I;I.notes.forEach(n=>{if(n.voice&&!n.voice.deleted)take.add(n.id)});rep.push(nm+': dosyadan alındı ('+I.notes.length+' not); kaydını yeniden seçin')}}
+  if(!rep.length){rv.forEach(revAdd);save();$('traceMsg').innerHTML='<div class="warn" role="alert">Birleştirilecek bir şey bulunamadı; mevcut çalışmanız değiştirilmedi.'+esc(skip)+'</div>';return}
   const mrv=[...new Set([...(S.revoked||[]),...rv])].slice(-500);let okw=true;try{localStorage.setItem(KEY,JSON.stringify(Object.assign({},S,{sessions:C,revoked:mrv})))}catch(e){okw=false}
   if(!okw){$('traceMsg').innerHTML='<div class="warn" role="alert">Birleştirilemedi: bu cihazın depolama alanına yazılamıyor (dolu olabilir). Mevcut çalışmanız değiştirilmedi.</div>';return}
-  rv.forEach(revAdd);['g1','g2'].forEach(k=>{const keep=S.sessions[k];Object.keys(keep).forEach(x=>delete keep[x]);Object.assign(keep,C[k])});undo=null;cqRun=null;save();renderAll();
-  $('traceMsg').innerHTML='<div class="stamp">Notlar birleştirildi. '+esc(rep.join(' · '))+'.'+esc(skip)+' Bu cihazdaki notlar, karar ve açık kayıt değişmedi; dosyadaki raf kayıtları ve gözlem formları alınmadı.</div>';
-  importVoices(t).then(r=>{vsweep();if(isSession())renderNotes();const m=$('traceMsg').querySelector('.stamp');if(m)m.insertAdjacentHTML('beforeend',impVoiceMsg(r))})}
+  const hadDec=['g1','g2'].map(k=>!!S.sessions[k].decision||!!S.sessions[k].approval);
+  rv.forEach(revAdd);['g1','g2'].forEach(k=>{const keep=S.sessions[k];Object.keys(keep).forEach(x=>delete keep[x]);Object.assign(keep,C[k])});undo=null;cqRun=null;const dropped=sync();save();renderAll();
+  const lostDec=['g1','g2'].some((k,ix)=>hadDec[ix]&&!(S.sessions[k].decision||S.sessions[k].approval));
+  $('traceMsg').innerHTML='<div class="stamp">Notlar birleştirildi. '+esc(rep.join(' · '))+'.'+esc(skip)+' Bu cihazdaki notlar, transkript, gözlem formları ve açık kayıt korundu; dosyadaki raf kayıtları ve gözlem formları alınmadı.'+(dropped||lostDec?' <b>Notlar değiştiği için önceki karar ya da form onayı düştü; değerlendirmeyi gözden geçirip yeniden karar verin.</b>':'')+(jump?' <span>Öteki cihazda '+fmt(jump.pos)+' anında kalmıştınız.</span> <button type="button" class="btn2 msm" data-goto="'+jump.k+'|'+Math.floor(jump.pos)+'">Oradan devam et</button>':'')+'</div>';
+  importVoices(t,take).then(r=>{vsweep();if(isSession())renderNotes();const m=$('traceMsg').querySelector('.stamp');if(m)m.insertAdjacentHTML('beforeend',impVoiceMsg(r))})}
+$('trace').addEventListener('click',e=>{const g=e.target.closest('[data-goto]');if(!g)return;const [k,p]=g.dataset.goto.split('|');openWork(k);whenReady(k,()=>seek(+p))});
 $('trace').addEventListener('click',e=>{const b=e.target.closest('[data-imp]');if(!b)return;const t=impPend;impPend=null;if(!t||b.dataset.imp==='cancel'){$('traceMsg').innerHTML='<div class="warn">Dosya yüklenmedi; mevcut çalışmanız değiştirilmedi.</div>';return}importRun(t,b.dataset.imp)});
 const importBad=()=>{$('traceMsg').innerHTML='<div class="warn">Bu dosya geçerli bir Pratika teknik deney yedeği değil ya da içeriği bozuk; mevcut çalışmanız değiştirilmedi.</div>'};
 function importRun(t,mode){try{const next=parseBackup(t),nm=mcsFromBackup(t),sh=next.shelf,ss=next.shelfStat,rv=next.revoked;delete next.shelf;delete next.shelfStat;delete next.revoked;
@@ -1083,7 +1105,9 @@ function importRun(t,mode){try{const next=parseBackup(t),nm=mcsFromBackup(t),sh=
     if(live.length){$('traceMsg').innerHTML='<div class="warn" role="alert">Bu yedek, bu cihazda koçi onayı geri çekilmiş ya da silinmiş bir kaydı geçerli gösteriyor ('+live.map(k=>k==='g1'?'Görüşme 1':'Görüşme 2').join(', ')+'). Geri çekilmiş onay yedekle geri getirilemez; yedek yüklenmedi ve mevcut çalışmanız değiştirilmedi.</div>';return}
     /* v0.14.1: dosyadaki görüşme bu cihazda açık olan aynı kayda aitse (içerik özeti aynı) notlar birleştirilebilir; çalışma silinmez, kayıt açık kalır. */
     {const same=['g1','g2'].filter(k=>{const L=S.sessions[k],I=next[k],r=recIdOf(L);return !!L.fileName&&!!r&&r===recIdOf(I)&&!L.recDeleted&&!I.recDeleted});
-      if(same.length&&!mode){impPend=t;const cnt=same.map(k=>{const L=S.sessions[k],ids=new Set(L.notes.map(n=>n.id));return(k==='g1'?'Görüşme 1':'Görüşme 2')+': bu cihazda '+L.notes.length+' not, dosyada '+next[k].notes.filter(n=>!ids.has(n.id)).length+' yeni not'}).join(' · ');
+      {const cross=['g1','g2'].filter(k=>{const o=k==='g1'?'g2':'g1',r=recIdOf(S.sessions[k]);return !!r&&!same.includes(k)&&r===recIdOf(next[o])});
+        if(cross.length&&!mode&&!same.length){$('traceMsg').innerHTML='<div class="warn" role="alert">Bu dosyadaki kayıt bu cihazda öteki görüşme alanında açık (birinde Görüşme 1, ötekinde Görüşme 2). Notlar yanlış görüşmeye karışmasın diye birleştirilmedi ve hiçbir şey değiştirilmedi. Kaydı iki cihazda da aynı görüşme alanında açıp yeniden deneyin.</div>';return}}
+      if(same.length&&!mode){impPend=t;const cnt=same.map(k=>{const L=S.sessions[k],ids=new Set(L.notes.map(n=>n.id)),gl=goneMap(L.gone);return(k==='g1'?'Görüşme 1':'Görüşme 2')+': bu cihazda '+L.notes.length+' not, dosyada '+next[k].notes.filter(n=>!ids.has(n.id)&&!(n.id in gl&&edTime(n)<=gl[n.id])).length+' yeni not'}).join(' · ');
         $('traceMsg').innerHTML='<div class="warn"><b>Bu dosya, bu cihazda açık olan aynı kayda ait.</b> '+esc(cnt)+'.<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="btn" data-imp="merge">Notları birleştir</button><button type="button" class="btn2" data-imp="replace">Bu cihazdakinin yerine koy</button><button type="button" class="btn2" data-imp="cancel">Vazgeç</button></div><p class="mute" style="margin:8px 0 0">Birleştirince iki cihazda girilen notlar tek listede toplanır; bu cihazdaki notlar, karar, transkript ve açık kayıt olduğu gibi kalır. Yerine koyarsanız bu cihazdaki çalışma silinir ve dosyadaki gelir.</p></div>';return}
       if(same.length&&mode==='merge'){importMerge(t,next,same,rv);return}}
     let nrev=0;['g1','g2'].forEach(k=>{sh[k]=sh[k].filter(e=>{if(revHas(e.rec)||revHas(e.snap.consent.hash)){nrev++;return false}return true})});
@@ -1194,8 +1218,8 @@ function micWhy(e){const n=(e&&e.name)||'';if(n==='NotAllowedError'||n==='Securi
 function finishVoice(r,blob,dur){
   const live=S.sessions[r.key]===r.sess&&!r.sess.recDeleted&&recIdOf(r.sess)===r.rec;
   if(!live){showToast('Ses kaydı bitmeden görüşmenin kaydı değişti ya da silindi; sesli not eklenmedi.',false);return false}
-  if(r.attach){const n=r.sess.notes.find(x=>x.id===r.attach);if(!n)return false;n.voice={dur};save();if(isSession()&&S.tab===r.key){renderNotes();renderPocket()}putVoice(n.id,blob);return true}
-  const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);if(!addMark(r.t,{dur},id,r))return false;putVoice(id,blob);return true}
+  if(r.attach){const n=r.sess.notes.find(x=>x.id===r.attach);if(!n)return false;n.voice={dur,vid:newVid()};save();if(isSession()&&S.tab===r.key){renderNotes();renderPocket()}putVoice(n.id,blob);return true}
+  const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);if(!addMark(r.t,{dur,vid:newVid()},id,r))return false;putVoice(id,blob);return true}
 function pinNow(){const s=cur();return{key:S.tab,sess:s,rec:recIdOf(s),who:S.view==='mentor'?'mentor':'aday'}}
 /* Her ses kaydı kendi bağlam nesnesini (r) taşır; izin, veri, durdurma ve zaman aşımı olayları yalnızca ona dokunur. Geç dönen eski bir istek yeni kaydı etkilemez. */
 async function startVoice(attach){
@@ -1254,7 +1278,7 @@ $('pkVoice').addEventListener('click',()=>{if(micMode()==='native')nativeVoice()
 $('pkMic').addEventListener('click',e=>{if(e.target.closest('#pkAlt'))nativeVoice()});
 ['pointerup','pointercancel'].forEach(ev=>$('pkVoice').addEventListener(ev,()=>{if(pkRec&&Date.now()-pkDownAt>500)stopVoice()}));
 $('pkVoice').addEventListener('contextmenu',e=>e.preventDefault());
-$('pkLast').addEventListener('click',e=>{if(e.target.closest('#pkAttach')){if(pkLastId&&!pkRec){pkDownAt=0;startVoice(pkLastId)}return}if(!e.target.closest('#pkUndo'))return;const s=cur(),i=s.notes.findIndex(n=>n.id===pkLastId&&n.mark);if(i<0)return;const [n]=s.notes.splice(i,1);if(n.voice)vdel(n.id);pkLastId=null;save();renderTimeline();renderNotes();renderBelow();renderPocket()});
+$('pkLast').addEventListener('click',e=>{if(e.target.closest('#pkAttach')){if(pkLastId&&!pkRec){pkDownAt=0;startVoice(pkLastId)}return}if(!e.target.closest('#pkUndo'))return;const s=cur(),i=s.notes.findIndex(n=>n.id===pkLastId&&n.mark);if(i<0)return;const [n]=s.notes.splice(i,1);tomb(s,n.id);if(n.voice)vdel(n.id);pkLastId=null;save();renderTimeline();renderNotes();renderBelow();renderPocket()});
 
 document.addEventListener('keydown',e=>{
   lastAct=lastKey=Date.now();if(S.screen==='home')return;if(!$('pocket').hidden){if(e.key==='Escape')closePocket();return}
@@ -1495,9 +1519,9 @@ async function exportVoices(target){sync();const ids=[];['g1','g2'].forEach(k=>{
   const info=nv+' sesli notun sesi dosyaya eklendi'+(miss?'; '+miss+' sesli not eklenemedi (bu cihazda yok ya da çok büyük)':'')+'. Dosya notlarınızı, transkriptleri ve kendi sesinizi içerir: yalnızca kendi bilgisayarınıza aktarın, e-posta ya da mesajla başkasına göndermeyin ve yükledikten sonra silin.';
   try{const f=new File([t],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})&&matchMedia('(hover: none)').matches){await navigator.share({files:[f],title:'Pratika aktarım dosyası'});target.innerHTML='<div class="stamp">Aktarım dosyası paylaşıldı. '+esc(info)+'</div>';return}}catch(e){if(e&&e.name==='AbortError'){target.innerHTML='<div class="warn">Paylaşım iptal edildi; dosya oluşturulmadı.</div>';return}}
   try{const u=URL.createObjectURL(new Blob([t],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);target.innerHTML='<div class="stamp">Aktarım dosyası indirildi ('+esc(name)+'). '+esc(info)+' Bilgisayarda “Yedek yükle” ile açın.</div>'}catch(e){target.innerHTML='<div class="warn">Aktarım dosyası oluşturulamadı.</div>'}}
-async function importVoices(txt){let o;try{o=JSON.parse(txt)}catch(e){return{ok:0,fail:0}}const v=o&&o.voices;if(!v||typeof v!=='object')return{ok:0,fail:0};const cnt={};const see=n=>{if(n.voice&&!n.voice.deleted)cnt[n.id]=(cnt[n.id]||0)+1};['g1','g2'].forEach(k=>{S.sessions[k].notes.forEach(see);shelfOf(k).forEach(e=>e.snap.notes.forEach(see))});
+async function importVoices(txt,allow){let o;try{o=JSON.parse(txt)}catch(e){return{ok:0,fail:0}}const v=o&&o.voices;if(!v||typeof v!=='object')return{ok:0,fail:0};const cnt={};const see=n=>{if(n.voice&&!n.voice.deleted)cnt[n.id]=(cnt[n.id]||0)+1};['g1','g2'].forEach(k=>{S.sessions[k].notes.forEach(see);shelfOf(k).forEach(e=>e.snap.notes.forEach(see))});
   /* aynı kimlik birden çok notta geçiyorsa ses hangi nota ait bilinemez: alınmaz */
-  let ok=0,fail=0,tot=0;for(const id of Object.keys(v).slice(0,2000)){const d=v[id];if(!cnt[id])continue;if(cnt[id]>1||typeof d!=='string'||!/^data:(audio|video)\/[a-z0-9.+-]+(;[a-z0-9=.+-]+)*;base64,/i.test(d)||d.length>12*1048576){fail++;continue}tot+=d.length;if(tot>90*1048576){fail++;continue}
+  let ok=0,fail=0,tot=0;for(const id of Object.keys(v).slice(0,2000)){const d=v[id];if(!cnt[id]||(allow&&!allow.has(id)))continue;if(cnt[id]>1||typeof d!=='string'||!/^data:(audio|video)\/[a-z0-9.+-]+(;[a-z0-9=.+-]+)*;base64,/i.test(d)||d.length>12*1048576){fail++;continue}tot+=d.length;if(tot>90*1048576){fail++;continue}
     try{const b=await (await fetch(d)).blob();if(await vput(id,b))ok++;else{fail++;const n=voiceNote(id);if(n){n.voice.temp=true}}}catch(e){fail++}}
   if(fail)save();return{ok,fail}}
 const impVoiceMsg=r=>r.ok||r.fail?' <b>Sesli notlar: '+r.ok+' / '+(r.ok+r.fail)+' ses dosyası bu cihaza kaydedildi.</b>'+(r.fail?' '+r.fail+' ses dosyası alınamadı ya da kalıcı kaydedilemedi: <b>telefondaki aktarım dosyasını henüz silmeyin</b>, yeniden yüklemeyi deneyin.':' Notlar bölümünden yazıya dökebilirsiniz; her şey yerindeyse aktarım dosyasını silebilirsiniz.'):'';

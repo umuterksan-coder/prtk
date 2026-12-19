@@ -1,6 +1,6 @@
 # Pratika Sandbox (kurulabilir web uygulaması)
 
-Bu klasör, Pratika teknik deneyinin telefona kurulabilen sürümüdür (Sandbox v0.14.1). Bir DecisionFit Analytics ürün deneyidir; güvenli ticari ürün (Pratika Academy) değildir.
+Bu klasör, Pratika teknik deneyinin telefona kurulabilen sürümüdür (Sandbox v0.14.2). Bir DecisionFit Analytics ürün deneyidir; güvenli ticari ürün (Pratika Academy) değildir.
 
 ## Ne içerir
 
@@ -23,9 +23,15 @@ Yazılı notlar ve gözlem formları "Yedeği indir" ve "Yedeği yükle" ile ba�
 
 Mentor görünümünde, kayıt açıkken "Kaydı çıkar" düğmesi kaydı o görüşmeden kaldırır. Görüşmenin o kayda bağlı bütün çalışması (notlar, işaretler, sesli notlar, transkript, koçi onayı, karar ve turlar) kaydın içerik özetiyle birlikte bu cihazda "rafta" saklanır ve görüşme boşalır. Kayıt dosyasının kendisi rafta tutulmaz; bu cihazdaki kopyası silinir. Aynı dosya yeniden seçildiğinde (raftaki "Geri getir" düğmesiyle ya da doğrudan "Dosya seç" ile) çalışma olduğu gibi geri gelir; o sırada başka bir kayıt açıksa o da kendiliğinden rafa kalkar. Dosya, adına değil içeriğine göre tanınır. Her görüşmenin rafı ayrıdır ve en çok 20 kayıt tutar. İkinci görüşme başladıysa birinci görüşmenin kaydı çıkarılamaz, çünkü gelişim odağı o kayda dayanır. Raf, "Yedek al" ile alınan yedeğe girer ve yedek yüklenirken doğrulanır; "Tüm notları sıfırla" rafı da boşaltır. "Notlarıyla sil" bir raf kaydını kalıcı olarak siler. Gözlem formlarına daha önce aktarılmış kanıtlar formda kalır ve hangi kayıttan geldikleri gösterilir.
 
+### v0.14.2 (20.12.2026): birleştirme güvenilirliği
+
+Üçüncü bağımsız incelemenin bulguları giderildi. Düzenleme zamanı artık sayıyla tutulur ve karşılaştırılır; eski notlardaki Türkçe tarih metni çözülerek sıralanır (metin karşılaştırması 9 Aralık'ı 20 Aralık'tan sonra sayıyordu). Silinen notlar zamanıyla kaydedilir ve bütün silme yolları (not silme, işareti atma, son işareti geri alma) aynı kaydı tutar; bir cihazda silinip ötekinde sonradan düzenlenen not silinmez, korunur ve bildirilir. Her sesli kaydın bir sürüm kimliği vardır: hangi not sürümü tutulduysa onun sesi ve metni birlikte kalır, eski bir aktarım dosyası güncel sesin üzerine yazamaz. Ses dosyaları yalnızca birleştirilmesi kabul edilen notlar için alınır. Öteki cihazda koçi onayı geri çekilmiş ya da kaydı silinmiş bir görüşme birleştirilmez ve bu cihazda da onayın geri çekilmesi gerektiği söylenir. Yalnızca tam içerik özetiyle tanınmış kayıtlar birleştirilir; kayıt iki cihazda farklı görüşme alanında açıksa birleştirilmez. Öteki cihazdaki dinleme konumu gösterilir ve "Oradan devam et" ile o ana gidilir.
+
+Kalan sınırlar: aynı not iki cihazda farklı düzenlendiyse iki metin yan yana gösterilip seçtirilmez, sonradan düzenlenen tutulur ve sayısı bildirilir. Öteki cihazdaki onay geri çekme bilgisi bu cihazda kendiliğinden uygulanmaz; kullanıcı uyarılır ve işlemi kendisi yapar. Aktarım dosyası şifresizdir. Gerçek telefonla sınanmamıştır.
+
 ### v0.14.1 (20.12.2026): iki cihazın notlarını birleştirme
 
-Bir görüşmeye bilgisayarda başlanıp telefonda devam edilebilir. Telefondan gelen aktarım dosyası bilgisayarda açık olan aynı kayda aitse (dosya içerik özeti aynıysa) uygulama üç seçenek sunar: notları birleştir, bu cihazdakinin yerine koy, vazgeç. Birleştirmede iki cihazın notları zamana göre tek listede toplanır; bu cihazdaki notlar, karar, transkript, gözlem formları ve açık kayıt değişmez. Aynı dosya ikinci kez yüklenirse not çoğalmaz. Bir cihazda silinen not ötekinden geri gelmez. Aynı not iki cihazda da düzenlendiyse sonradan düzenlenen tutulur ve bu sayıyla bildirilir. Koç adayı farklıysa ya da onay geçerli değilse birleştirilmez. Yazılamazsa hiçbir şey değişmez.
+Bir görüşmeye bilgisayarda başlanıp telefonda devam edilebilir. Telefondan gelen aktarım dosyası bilgisayarda açık olan aynı kayda aitse (dosya içerik özeti aynıysa) uygulama üç seçenek sunar: notları birleştir, bu cihazdakinin yerine koy, vazgeç. Birleştirmede iki cihazın notları zamana göre tek listede toplanır; bu cihazdaki notlar, transkript, gözlem formları ve açık kayıt korunur. Yeni notlar değerlendirmenin içeriğini değiştirdiği için önceki karar ve form onayı düşebilir; bu durumda uygulama yeniden karar verilmesini ister. Aynı dosya ikinci kez yüklenirse not çoğalmaz. Bir cihazda silinen not ötekinden geri gelmez. Aynı not iki cihazda da düzenlendiyse sonradan düzenlenen tutulur ve bu sayıyla bildirilir. Koç adayı farklıysa ya da onay geçerli değilse birleştirilmez. Yazılamazsa hiçbir şey değişmez.
 
 İkinci incelemenin sesli notlarla ilgili bulguları da giderildi: metin cihaza kaydedilemezse başarı sayılmaz; işlem sürerken yeniden kaydedilen sesli nota eski metin yazılmaz; ses dosyalarının kaçının kalıcı kaydedildiği gösterilir ve eksik varsa aktarım dosyasını silmemeniz söylenir; aynı kimlik birden çok notta geçiyorsa ses alınmaz; yazıya dökme "Durdur" ile kesilebilir.
 
