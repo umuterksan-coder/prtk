@@ -111,7 +111,7 @@ button.stat:hover{border-color:var(--teal)}
 <header class="top">
   <div class="brand">
     <svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#E9E3F4"/><path d="M7 22 C 10 22, 11 15, 14 15 S 18 27, 21 27 S 25 13, 28 13 S 32 22, 34 22" fill="none" stroke="#72589F" stroke-width="2.4" stroke-linecap="round"/><circle cx="28" cy="13" r="3.2" fill="#E3BE74" stroke="#E9E3F4" stroke-width="1.2"/></svg>
-    <div><b>Pratika</b><small class="sub">Dinle. Yakala. Geliştir. <span class="ver">· Sandbox v0.13.1</span></small></div>
+    <div><b>Pratika</b><small class="sub">Dinle. Yakala. Geliştir. <span class="ver">· Sandbox v0.13.5</span></small></div>
   </div>
   <div class="seg" role="group" aria-label="Görünüm">
     <button type="button" data-view="mentor" aria-pressed="true">Mentor görünümü</button>
@@ -376,7 +376,8 @@ const COMPS=['Etik uygulamaları gösterir','Koçluk zihniyetini somutlaştırı
 const METHODS={kayit:'Kayıttan gözlem (kayıt burada incelendi)',canli:'Canlı gözlem (mentor görüşmeye katıldı)',onceden:'Önceden yapılmış gözlem (kayıt daha önce dinlendi)'};
 const TYPES={egitim:'Eğitim içi uygulama',gozlem:'Gözlemlenen koçluk görüşmesi',mentor:'Resmî mentor koçluğu'};
 const LEVELS=['Belirgin ilerleme','Kısmi ilerleme','Değişim görülmedi','Yeterli gözlem oluşmadı'];
-const NOOBS='Yeterli gözlem oluşmadı',VER='Sandbox v0.13.3 · 19.12.2026';
+const NOOBS='Yeterli gözlem oluşmadı',VER='Sandbox v0.13.5 · 20.12.2026';
+try{document.querySelectorAll('.ver').forEach(e=>{e.textContent='· '+VER.split(' · ')[0]})}catch(e){}
 const RET={tamam:'Değerlendirme tamamlanınca silinecek',gun30:'En geç 30 gün içinde silinecek',egitim:'Eğitim programı süresince saklanacak'};
 const KEY='pratika-teknik-deney-v1';
 const blank=()=>({type:'egitim',coach:'',coachee:'',date:'',fileName:'',fileSig:'',fileHash:'',fileHashKind:'',dur:0,pos:0,notes:[],decision:'',general:'',obsMethod:'kayit',decisionDigest:'',focus:{comp:'',goal:'',version:1,history:[],evidence:null,evidenceGen:'',evidenceAt:''},focusObs:{level:'',text:'',comp:'',ver:0,goal:''},selfFocus:{level:'',text:'',comp:'',ver:0,goal:''},approval:null,approvalLog:[],consent:{status:'bekleniyor',ok:false,at:'',retention:'',by:'',hash:'',withdrawnAt:''},consentLog:[],corrections:[],rounds:[],recDeleted:null,active:0,time:{play:0,write:0,other:0,idle:0,aday:0,bg:0}});
@@ -498,7 +499,7 @@ async function unshelve(k,e,f,fh){const why=unshelveBlock(k,e);if(why){shelfMsg=
   showToast('“'+(snap.fileName||f.name)+'” geri getirildi: '+n+' not'+(snap.tr?', transkript':'')+(snap.decision?', değerlendirme':'')+'.'+(cur0?' Açık olan “'+(cur0.snap.fileName||'kayıt')+'” rafa kaldırıldı.':'')+(d===true?'':COPY_WARN),false);
   return true}
 function shelfDrop(k,rec){const e=shelfOf(k).find(x=>x.rec===rec);if(!e)return;e.snap.notes.forEach(n=>{if(n.voice&&!n.voice.deleted)vdel(n.id)});S.shelf[k]=shelfOf(k).filter(x=>x!==e);save();renderShelf()}
-function doShelve(){if(!isSession())return;const k0=S.tab,s=cur(),nm=s.fileName,n0=s.notes.length;shelveRec(k0).then(ok=>{if(!ok)return;renderAll();showToast('“'+nm+'” çıkarıldı; '+n0+' notu rafta saklanıyor. Aynı dosyayı yeniden seçince geri gelir.'+(ok==='kopya'?COPY_WARN:''),false)})}
+function doShelve(){if(!isSession())return;const k0=S.tab,s=cur(),nm=s.fileName,n0=s.notes.length,tr0=!!s.tr;shelveRec(k0).then(ok=>{if(!ok)return;renderAll();showToast('“'+nm+'” çıkarıldı; '+n0+' notu'+(tr0?' ve transkripti':'')+' rafta saklanıyor. Aynı dosyayı yeniden seçince geri gelir.'+(ok==='kopya'?COPY_WARN:''),false)})}
 let shelfPick=null,shelfMsg='';
 function renderShelf(){let el=$('shelf');
   if(!el){const c=$('consent');if(!c)return;el=document.createElement('div');el.id='shelf';c.insertAdjacentElement('afterend',el);
@@ -512,7 +513,7 @@ function renderShelf(){let el=$('shelf');
       if(b.dataset.sh==='back'){const e0=shelfOf(k).find(x=>x.rec===rec),w0=e0?unshelveBlock(k,e0):'';if(w0){shelfMsg=w0;renderShelf();return}shelfPick={k,rec};shelfMsg='';$('shelfFile').click();return}
       if(b.dataset.sh==='drop'){const e=shelfOf(k).find(x=>x.rec===rec);if(!e)return;if(confirm('“'+(e.snap.fileName||'kayıt')+'” için saklanan '+e.snap.notes.length+' not, transkript ve değerlendirme kalıcı olarak silinsin mi? Bu işlem geri alınamaz.')){shelfMsg='';shelfDrop(k,rec)}}})}
   const list=isSession()&&S.view==='mentor'?shelfOf(S.tab):[];el.hidden=!list.length;if(!list.length){el.innerHTML='';return}
-  el.innerHTML=`<div class="consent shelfc"><b>Çıkarılan kayıtlar (${list.length})</b><p class="mute" style="margin:4px 0 8px">Bu kayıtların notları ve değerlendirmesi bu cihazda saklanıyor; kayıt dosyaları saklanmıyor. Geri getirmek için aynı dosyayı yeniden seçin.</p>${shelfMsg?`<div class="warn" role="alert" style="margin-bottom:8px">${esc(shelfMsg)}</div>`:''}${list.map(e=>{const sn=e.snap,n=sn.notes.length;return`<div class="shrow"><div class="shinfo"><b>${esc(sn.fileName||'kayıt')}</b><span class="mute">${n} not${sn.tr?' · transkript':''}${sn.decision?' · '+esc(decLabel(sn)):''}${sn.coachee?' · koçi: '+esc(sn.coachee):''} · çıkarıldı: ${esc(e.at)}</span></div><div class="shbtn"><button type="button" class="btn2" data-sh="back" data-rec="${esc(e.rec)}">Geri getir</button><button type="button" class="btn2 mdanger" data-sh="drop" data-rec="${esc(e.rec)}">Notlarıyla sil</button></div></div>`}).join('')}</div>`}
+  el.innerHTML=`<div class="consent shelfc"><b>Çıkarılan kayıtlar (${list.length})</b><p class="mute" style="margin:4px 0 8px">Bu kayıtların notları, transkripti ve değerlendirmesi bu cihazda saklanıyor; kayıt dosyaları saklanmıyor. Geri getirmek için aynı dosyayı yeniden seçin.</p>${shelfMsg?`<div class="warn" role="alert" style="margin-bottom:8px">${esc(shelfMsg)}</div>`:''}${list.map(e=>{const sn=e.snap,n=sn.notes.length;return`<div class="shrow"><div class="shinfo"><b>${esc(sn.fileName||'kayıt')}</b><span class="mute">${n} not${sn.tr?' · transkript':''}${sn.decision?' · '+esc(decLabel(sn)):''}${sn.coachee?' · koçi: '+esc(sn.coachee):''} · çıkarıldı: ${esc(e.at)}</span></div><div class="shbtn"><button type="button" class="btn2" data-sh="back" data-rec="${esc(e.rec)}" style="border:1.5px solid light-dark(#256b2b,#8fd69a);color:light-dark(#256b2b,#8fd69a);font-weight:700"><span aria-hidden="true">↩ </span>Geri getir</button><button type="button" class="btn2 mdanger" data-sh="drop" data-rec="${esc(e.rec)}">Notlarıyla sil</button></div></div>`}).join('')}</div>`}
 function renderConsent(){const s=cur(),c=s.consent;
   if(s.recDeleted){$('consent').innerHTML=`<div class="consent"><b>Bu görüşmenin kaydı silindi</b> (${esc(s.recDeleted.at)}, ${esc(s.recDeleted.why)}).<br><span class="mute">${esc(s.recDeleted.name||'')}${s.recDeleted.hash?' · dosya özeti '+esc(s.recDeleted.hash.slice(0,12)):''} · ${s.decision?'değerlendirme salt okunur olarak korunuyor':'görüşme eksik olarak kapandı'}.</span>${s.recDeleted.copy==='silindi'?'<br><span class="mute">Bu cihazdaki kopya da silindi.</span>':s.recDeleted.copy?`<div class="warn" role="alert" style="margin-top:8px">Kaydın bu cihazdaki kopyası ${s.recDeleted.copy==='silinemedi'?'silinemedi':'için silme doğrulanamadı'}. Uygulama her açılışta yeniden dener. <button type="button" class="btn2" data-act="redelcopy" style="margin-left:6px">Şimdi yeniden dene</button></div>`:''}</div>`;return}
   const pf=pendingConsent&&pendingConsent.k===S.tab?pendingConsent:null;
@@ -556,7 +557,8 @@ async function hashFile(f,onp){try{if(!(window.crypto&&crypto.subtle))throw 0;co
   for(let o=0;o<f.size;o+=C){h.update(new Uint8Array(await f.slice(o,Math.min(f.size,o+C)).arrayBuffer()));if(onp)onp(Math.min(1,(o+C)/f.size))}
   return{hash:h.hex(),kind:'tam içerik',alt,altKind:'baş ve son 8 MB ile boyut'}}catch(e){return{hash:'',kind:''}}}
 /* Eski (kısmi) özetle kayıtlı bir kayıt yeniden seçildiyse o kimlik korunur; yeni kayıtlar tam özetle tanınır. */
-function fhPick(fh,k){if(!fh||!fh.alt)return fh;const ss=S.sessions[k];if(fh.alt===(ss.fileHash||'')||(ss.consent&&ss.consent.hash===fh.alt)||shelfOf(k).some(e=>e.rec===fh.alt))return{hash:fh.alt,kind:fh.altKind};return{hash:fh.hash,kind:fh.kind}}
+let legacyNote='';
+function fhPick(fh,k){legacyNote='';if(!fh||!fh.alt)return fh;const ss=S.sessions[k];if(fh.alt===(ss.fileHash||'')||(ss.consent&&ss.consent.hash===fh.alt)||shelfOf(k).some(e=>e.rec===fh.alt)){legacyNote=k;return{hash:fh.alt,kind:fh.altKind}}return{hash:fh.hash,kind:fh.kind}}
 const hashProg=p=>{const w=$('fileWarn');if(w)w.innerHTML='<div class="stamp" role="status">Kayıt doğrulanıyor: %'+Math.round(p*100)+' (büyük dosyalarda dosyanın tamamı okunur; ses bu cihazdan çıkmaz)</div>'};
 const urls={g1:null,g2:null},kinds={g1:'',g2:''},ready={g1:false,g2:false},sizes={g1:0,g2:0};
 /* v0.6.0: kayıt değiştiğinde (yeni dosya, silme, sıfırlama, yedek yükleme) artar; geciken geri yükleme eski kaydı yeni çalışmaya bağlayamaz. */
@@ -603,7 +605,7 @@ function loadMedia(){
   $('drop').hidden=false;$('shelveBtn').hidden=!(S.view==='mentor'&&!!s.fileName);
   if(!urls[k]){
     $('stage').hidden=true;$('drop').classList.add('empty');
-    $('dropText').innerHTML=(s.fileName&&mRestoring)?`<b>Kayıt bu cihazdan açılıyor…</b>`:s.fileName?`<b>Bu görüşmenin kaydını yeniden seçin</b><br><span class="mute">Son açılan dosya: ${esc(s.fileName)}. Notlarınız duruyor; bu cihazda saklanmış bir kopyası bulunamadı.</span>`:`<b>Görüşme kaydını seçin</b><br><span class="mute">Ses ya da video · dosya bu cihazda kalır</span>`;
+    $('dropText').innerHTML=(s.fileName&&mRestoring)?`<b>Kayıt bu cihazdan açılıyor…</b>`:s.fileName?`<b>Bu görüşmenin kaydını yeniden seçin</b><br><span class="mute">Son açılan dosya: ${esc(s.fileName)}. ${s.tr?'Transkript ve notlarınız':'Notlarınız'} duruyor, bir şey silinmedi; yalnızca kayıt dosyasının bu cihazda saklanmış kopyası yok. Aynı dosyayı seçince kaldığınız yerden devam edersiniz.</span>`:`<b>Görüşme kaydını seçin</b><br><span class="mute">Ses ya da video · dosya bu cihazda kalır</span>`;
     return;
   }
   $('stage').hidden=false;$('drop').classList.remove('empty');
@@ -869,6 +871,7 @@ function seek(t){if(!urls[S.tab])return;const el=media();el.currentTime=Math.max
 
 function applyFile(f,fh,same){const k=S.tab,s=cur();ready[k]=false;undo=null;mGen++;sizes[k]=f.size||0;if(!s.consent.hash)s.consent.hash=fh.hash||sigOf(f);if(urls[k])URL.revokeObjectURL(urls[k]);urls[k]=URL.createObjectURL(f);kinds[k]=(f.type||'').startsWith('video')?'video':'audio';if(!same)s.pos=0;s.fileName=f.name;s.fileSig=sigOf(f);s.fileHash=fh.hash;s.fileHashKind=fh.kind;keepMedia(k,f,fh.hash||sigOf(f));if(!same){s.peaks=null;s.tr=null;trCancel(k)}
   const o=S.sessions[k==='g1'?'g2':'g1'];$('fileWarn').innerHTML=(fh.hash&&o.fileHash===fh.hash)?`<div class="warn">Bu dosya Görüşme ${k==='g1'?2:1}'deki kayıtla aynı içeriğe sahip. İki görüşme için ayrı kayıt bekleniyor; yanlış dosya seçtiyseniz değiştirin.</div>`:'';
+  if(legacyNote===k){legacyNote='';$('fileWarn').innerHTML+='<div class="warn">Bu kayıt önceki bir sürümde, dosyanın yalnızca başına ve sonuna bakılarak tanınmıştı; şimdi de o kimlikle eşleştirildi. Dosyanın ortası farklı olan başka bir kayıt aynı sayılabilir: doğru dosyayı seçtiğinizden emin olun.</div>'}
   renderConsent();loadMedia();syncAdd();renderTimeline();renderBelow();trRender();save()}
 $('shelveBtn').addEventListener('click',doShelve);
 $('file').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const k=S.tab,s=cur();if(!cValid(s)||s.recDeleted)return;
@@ -1031,7 +1034,7 @@ function parseBackup(t){
     if(o.approval&&typeof o.approval==='object')b.approvalLog.push({by:str(o.approval.by,200),at:str(o.approval.at,60),digest:str(o.approval.digest,20),endedAt:new Date().toLocaleString('tr-TR'),why:'yedekten yüklendi; onay taşınmaz, yeniden onay gerekir'});
     return b};
   for(const k of['g1','g2'])out[k]=one(st.sessions[k],k);
-  out.g2.coach=out.g1.coach=out.g1.coach||out.g2.coach;
+  {const n1=(out.g1.coach||'').trim(),n2=(out.g2.coach||'').trim(),w=x=>!!(x.fileName||x.notes.length||x.tr);if(n1&&n2&&n1.toLocaleLowerCase('tr')!==n2.toLocaleLowerCase('tr')&&w(out.g1)&&w(out.g2))out.nameClash=[n1,n2];else out.g2.coach=out.g1.coach=out.g1.coach||out.g2.coach}
   /* v0.13.0: raftaki kayıtlar da aynı doğrulamadan geçer; bozuk olan atlanır, yedeğin geri kalanı yüklenir. */
   const sh={g1:[],g2:[]},ss={total:0,bad:0,dup:0,noc:0};if(st.shelf&&typeof st.shelf==='object')for(const k of['g1','g2']){const arr=Array.isArray(st.shelf[k])?st.shelf[k]:[];ss.total+=arr.length;
     for(const e of arr.slice(0,20)){let b;try{if(!e||typeof e!=='object')throw 0;b=one(e.snap,k)}catch(err){ss.bad++;continue}const rec=b.fileHash||b.fileSig||'';
@@ -1042,6 +1045,7 @@ function parseBackup(t){
   out.shelf=sh;return out}
 $('trace').addEventListener('change',e=>{if(e.target.id!=='importFile')return;const f=e.target.files[0];e.target.value='';if(!f)return;
   f.text().then(t=>{const next=parseBackup(t),nm=mcsFromBackup(t),sh=next.shelf,ss=next.shelfStat,rv=next.revoked;delete next.shelf;delete next.shelfStat;delete next.revoked;
+    if(next.nameClash){$('traceMsg').innerHTML='<div class="warn" role="alert">Bu yedekte iki görüşme farklı koç adaylarına ait görünüyor ('+esc(next.nameClash[0])+' ve '+esc(next.nameClash[1])+'). Bu uygulamada iki görüşme aynı adaya aittir; adlar sessizce birleştirilmez. Yedek yüklenmedi ve mevcut çalışmanız değiştirilmedi.</div>';return}delete next.nameClash;
     /* v0.13.1: bu cihazda onayı geri çekilmiş ya da silinmiş bir kayıt, eski bir yedekle yeniden geçerli hâle getirilemez. */
     const live=['g1','g2'].filter(k=>{const x=next[k],r=x.fileHash||x.fileSig||'';return !x.recDeleted&&x.consent.status==='gecerli'&&(revHas(r)||revHas(x.consent.hash))});
     if(live.length){$('traceMsg').innerHTML='<div class="warn" role="alert">Bu yedek, bu cihazda koçi onayı geri çekilmiş ya da silinmiş bir kaydı geçerli gösteriyor ('+live.map(k=>k==='g1'?'Görüşme 1':'Görüşme 2').join(', ')+'). Geri çekilmiş onay yedekle geri getirilemez; yedek yüklenmedi ve mevcut çalışmanız değiştirilmedi.</div>';return}
@@ -1050,6 +1054,9 @@ $('trace').addEventListener('change',e=>{if(e.target.id!=='importFile')return;co
     if(lost>0&&!confirm('Yedekteki '+ss.total+' raf kaydından '+kept+' tanesi alınabiliyor. Alınamayan '+lost+' kayıt: '+detail+'. Yine de yüklensin mi? Vazgeçerseniz mevcut çalışmanız değişmez.')){$('traceMsg').innerHTML='<div class="warn">Yedek yüklenmedi; mevcut çalışmanız değiştirilmedi. Alınamayan raf kayıtları: '+esc(detail)+'.</div>';return}
     const nv=['g1','g2'].reduce((a,k)=>a+next[k].notes.filter(n=>n.voice&&!n.voice.deleted).length+sh[k].reduce((c,e)=>c+e.snap.notes.filter(n=>n.voice&&!n.voice.deleted).length,0),0);
     const shelfNote=(ss.total?' Raf: '+ss.total+' kayıttan '+kept+' tanesi yüklendi'+(lost?'; alınamayan '+lost+' kayıt: '+esc(detail):'')+'.':'')+(nv?' '+nv+' sesli notun ses dosyası yedekte yoktur.':'');
+    /* v0.13.5: yeni durum önce depolamaya yazılır; yazılamıyorsa bellekteki çalışma, kayıt bağlantıları ve depodaki eski durum olduğu gibi kalır. */
+    {sync();const mrv=[...new Set([...(S.revoked||[]),...rv])].slice(-500);let okw=true;try{localStorage.setItem(KEY,JSON.stringify(Object.assign({},S,{sessions:next,shelf:sh,mcs:nm,revoked:mrv})))}catch(e3){okw=false}
+      if(!okw){$('traceMsg').innerHTML='<div class="warn" role="alert">Yedek yüklenemedi: bu cihazın depolama alanına yazılamıyor (dolu olabilir). Mevcut çalışmanız değiştirilmedi.</div>';return}}
     rv.forEach(revAdd);clearMedia();S.sessions=next;S.shelf=sh;S.mcs=nm;mcsAfterLoad();['g1','g2'].forEach(k=>{const s=S.sessions[k];if(s.decision)s.decisionDigest=decDigest(k)});focusEdit=false;undo=null;cqRun=null;stopVoicePlay();
     renderAll();vsweep();$('traceMsg').innerHTML='<div class="stamp">Yedek doğrulandı ve yüklendi. Sesli notların ses dosyaları yedekte yoktur; bu cihazda bulunmayanlar notlarda öyle gösterilir. Kayıt dosyaları ve form onayları yedekle taşınmaz; her görüşmenin kaydını yeniden seçin, gerekiyorsa formu yeniden onaylayın. Gözlem formları da doğrulanarak yüklendi; yedekte gözlem formu yoksa bu cihazdaki önceki formlar temizlendi.'+shelfNote+mcsImportNote()+'</div>'}).catch(()=>{$('traceMsg').innerHTML='<div class="warn">Bu dosya geçerli bir Pratika teknik deney yedeği değil ya da içeriği bozuk; mevcut çalışmanız değiştirilmedi.</div>'})});
 $('consent').addEventListener('click',e=>{if(e.target.closest('[data-act=redelcopy]'))mdelCk(S.tab)});
@@ -1409,6 +1416,16 @@ function trFeat(pcm,s,e){const SR=16000,i0=Math.max(0,Math.floor(s*SR)),i1=Math.
     if(bl){let x=bl;if(bl>20&&bl<114){const a=d[bl-1],b=d[bl],c=d[bl+1],den=a-2*b+c;if(den>0)x=bl+0.5*(a-c)/den}f0.push(Math.log(8000/x));zc.push(z/W);en.push(Math.log(r))}}
   if(f0.length<4)return null;const med=a=>{const b=a.slice().sort((x,y)=>x-y);return b[b.length>>1]};
   return[med(f0),med(zc),med(en)]}
+/* v0.13.5: satır içinde konuşmacı değişimi. Satır, kayan pencerelerde ses perdesine bakılarak iki kümeden hangisine yakın olduğuna göre taranır;
+   tek ve belirgin bir değişim noktası varsa ve metinde o noktaya yakın bir cümle sonu bulunuyorsa satır oradan bölünür. */
+function trTurn(pcm,x,m0,m1){const D=x.e-x.s;if(D<5)return null;const WN=1.2,HP=0.4,v=[];
+  for(let t=x.s;t+WN<=x.e+1e-6;t+=HP){const f=trFeat(pcm,t,t+WN);if(!f){v.push(-1);continue}const a=Math.abs(f[0]-m0),b=Math.abs(f[0]-m1),g=Math.abs(m0-m1);v.push(Math.abs(a-b)<0.25*g?-1:(a<b?0:1))}
+  const n=v.length;if(n<6)return null;let best=null;
+  for(let c=2;c<=n-2;c++){for(const L of[0,1]){let okL=0,nL=0,okR=0,nR=0;for(let i=0;i<n;i++){if(v[i]<0)continue;if(i<c){nL++;if(v[i]===L)okL++}else{nR++;if(v[i]===1-L)okR++}}
+    if(nL<2||nR<2)continue;const pL=okL/nL,pR=okR/nR,sc=okL+okR;if(pL<0.8||pR<0.8)continue;if(!best||sc>best.sc)best={sc,c,L,nL,nR}}}
+  if(!best)return null;const t=x.s+best.c*HP+ (WN-HP)/2;if(t-x.s<1.2||x.e-t<1.2)return null;return{t,first:best.L}}
+function trCut(x,t){const s=x.x,D=x.e-x.s,want=(t-x.s)/D*s.length,re=/[.?!…]["”'»)]?\s+(?=\S)/g;let m,bi=-1,bd=1e9;while((m=re.exec(s))){const p=m.index+m[0].length,d=Math.abs(p-want);if(d<bd){bd=d;bi=p}}
+  if(bi<0)return-1;const tol=Math.max(0.2*s.length,(3/D)*s.length);if(bd>tol)return-1;if(bi<4||s.length-bi<4)return-1;return bi}
 let trAutoOn=false;
 async function trAuto(quiet){const k=S.tab,s=cur();if(!trValid(s)||!urls[k]||trJob||trAutoOn)return;trAutoOn=true;s.tr.auto=1;save();const btn=$('trAutoBtn');if(btn){btn.disabled=true;btn.textContent='Sesler inceleniyor…'}
   try{const pcm=await trDecode(urls[k]);const g=s.tr.segs,F=[];
@@ -1433,9 +1450,13 @@ async function trAuto(quiet){const k=S.tab,s=cur();if(!trValid(s)||!urls[k]||trJ
     let vote=0;idx.forEach((i,j)=>{if(g[i].k==='k')vote+=lab[j]===0?1:-1;else if(g[i].k==='d')vote+=lab[j]===0?-1:1});
     if(!vote){const q=c=>{const m=idx.filter((i,j)=>lab[j]===c);return m.length?m.filter(i=>/\?["”'»)]?\s*$/.test(g[i].x)).length/m.length:0};const dq=q(0)-q(1);
       if(Math.abs(dq)>0.05)vote=dq>0?1:-1;else{const tm=c=>idx.filter((i,j)=>lab[j]===c).reduce((a,i)=>a+g[i].e-g[i].s,0);vote=tm(0)<=tm(1)?1:-1}}
-    const koc=vote>0?0:1;let n=0;idx.forEach((i,j)=>{if(g[i].k)return;g[i].k=lab[j]===koc?'k':'d';g[i].a=1;n++});
+    const koc=vote>0?0:1;let n=0;const fresh=[];idx.forEach((i,j)=>{if(g[i].k)return;g[i].k=lab[j]===koc?'k':'d';g[i].a=1;n++;fresh.push(i)});
+    /* v0.13.5: bu turda etiketlenen satırlarda söz değişimi satır ortasına düşmüşse satır cümle sonundan ikiye bölünür (sondan başa, sıra bozulmasın diye). */
+    let nsp=0;for(let q=fresh.length-1;q>=0;q--){const i=fresh[q],x=g[i];if(g.length>=3990)break;const r=trTurn(pcm,x,m0,m1);if(q%10===0)await new Promise(r2=>setTimeout(r2,0));if(!r)continue;const ci=trCut(x,r.t);if(ci<0)continue;
+      const ta=Math.round(r.t*100)/100,A=x.x.slice(0,ci).trim(),B=x.x.slice(ci).trim();if(!A||!B||ta<=x.s+0.3||ta>=x.e-0.3)continue;
+      const kA=r.first===koc?'k':'d',kB=kA==='k'?'d':'k';g.splice(i,1,Object.assign({},x,{e:ta,x:A,k:kA,a:1}),Object.assign({},x,{s:ta,x:B,k:kB,a:1}));nsp++}
     save();const c=$('trCard');delete c.dataset.key;trRender();renderNotes();
-    showToast(n?n+' satıra konuşmacı atandı. Kesik çizgili etiketler tahmindir: yanlış olanı tıklayıp düzeltin, sonra “Etiketleri onayla”ya basın; onaylanmayan etiket alıntılara girmez.':'Atanacak boş satır kalmadı; elle işaretlenenlere dokunulmadı.',false)
+    showToast(n?n+' satıra konuşmacı atandı'+(nsp?'; söz değişimi ortasına düşen '+nsp+' satır ikiye bölündü':'')+'. Kesik çizgili etiketler tahmindir: yanlış olanı tıklayıp düzeltin, sonra “Etiketleri onayla”ya basın; onaylanmayan etiket alıntılara girmez.':'Atanacak boş satır kalmadı; elle işaretlenenlere dokunulmadı.',false)
   }catch(e){if(!quiet)showToast(String(e&&e.message)==='az'?'Konuşmacıları ayırmak için yeterli konuşma bulunamadı.':'Ses incelenemedi: '+String(e&&e.message||e).slice(0,120),false)}
   finally{trAutoOn=false;const b=$('trAutoBtn');if(b){b.disabled=false;b.textContent='Konuşmacıları ata'}}}
 let trCur=-1;
