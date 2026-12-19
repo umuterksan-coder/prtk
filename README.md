@@ -1,6 +1,6 @@
 # Pratika Sandbox (kurulabilir web uygulaması)
 
-Bu klasör, Pratika teknik deneyinin telefona kurulabilen sürümüdür (Sandbox v0.13.5). Bir DecisionFit Analytics ürün deneyidir; güvenli ticari ürün (Pratika Academy) değildir.
+Bu klasör, Pratika teknik deneyinin telefona kurulabilen sürümüdür (Sandbox v0.14.0). Bir DecisionFit Analytics ürün deneyidir; güvenli ticari ürün (Pratika Academy) değildir.
 
 ## Ne içerir
 
@@ -22,6 +22,12 @@ Yazılı notlar ve gözlem formları "Yedeği indir" ve "Yedeği yükle" ile ba�
 ## Kaydı çıkarma ve raf (v0.13.0)
 
 Mentor görünümünde, kayıt açıkken "Kaydı çıkar" düğmesi kaydı o görüşmeden kaldırır. Görüşmenin o kayda bağlı bütün çalışması (notlar, işaretler, sesli notlar, transkript, koçi onayı, karar ve turlar) kaydın içerik özetiyle birlikte bu cihazda "rafta" saklanır ve görüşme boşalır. Kayıt dosyasının kendisi rafta tutulmaz; bu cihazdaki kopyası silinir. Aynı dosya yeniden seçildiğinde (raftaki "Geri getir" düğmesiyle ya da doğrudan "Dosya seç" ile) çalışma olduğu gibi geri gelir; o sırada başka bir kayıt açıksa o da kendiliğinden rafa kalkar. Dosya, adına değil içeriğine göre tanınır. Her görüşmenin rafı ayrıdır ve en çok 20 kayıt tutar. İkinci görüşme başladıysa birinci görüşmenin kaydı çıkarılamaz, çünkü gelişim odağı o kayda dayanır. Raf, "Yedek al" ile alınan yedeğe girer ve yedek yüklenirken doğrulanır; "Tüm notları sıfırla" rafı da boşaltır. "Notlarıyla sil" bir raf kaydını kalıcı olarak siler. Gözlem formlarına daha önce aktarılmış kanıtlar formda kalır ve hangi kayıttan geldikleri gösterilir.
+
+### v0.14.0 (20.12.2026): sesli notların yazıya dökülmesi
+
+Telefonda bırakılan sesli notlar bilgisayarda yazılı nota dönüşür. Telefonda Ölçüm ve yedek ekranındaki "Sesli notlarla aktar" düğmesi, olağan yedeğe sesli notların ses dosyalarını da ekleyen bir aktarım dosyası üretir. Bu dosya bilgisayarda "Yedek yükle" ile açılır; ardından Notlar bölümündeki "N sesli notu yazıya dök" düğmesi, görüşme transkriptinde kullanılan aynı yerel motorla sesli notları sırayla metne çevirir. Model bir kez yüklenir; ses hiçbir sunucuya gönderilmez. Metin notun altında gösterilir ve not sınıflandırılırken yazı alanına hazır gelir; mentor onaylamadan notun yazılı metni değişmez. Özgün ses dosyası silinmez. Çözülemeyen sesli not olduğu gibi kalır.
+
+Sınırlar: iki cihaz arasında kendiliğinden eşitleme yoktur, aktarım dosyası elle taşınır. Aktarım dosyası bilgisayardaki mevcut çalışmanın yerine geçer (olağan yedek gibi). Dosya notları, transkriptleri ve mentorun kendi sesini içerir; yalnızca kendi bilgisayarınıza aktarılmalı ve yüklendikten sonra silinmelidir. Yazıya dökme yalnızca bilgisayarda çalışır. Gerçek modelle ve gerçek telefon kaydıyla henüz sınanmamıştır; otomatik testler yapay modelle yapılmıştır.
 
 ### v0.13.5 (20.12.2026)
 
