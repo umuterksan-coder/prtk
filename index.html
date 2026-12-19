@@ -179,7 +179,7 @@ button.stat:hover{border-color:var(--teal)}
     <div id="consent"></div>
     <div class="drop empty" id="drop">
       <div id="dropText"><b>Görüşme kaydını seçin</b><br><span class="mute">Ses ya da video · dosya bu cihazda kalır</span></div>
-      <span style="display:inline-flex;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" class="btn2" id="shelveBtn" hidden title="Kaydı bu görüşmeden kaldırır; notlar rafta saklanır ve aynı dosya yeniden seçilince geri gelir.">Kaydı çıkar</button><label class="btn" for="file" style="margin:0;display:inline-flex;align-items:center">Dosya seç</label></span>
+      <span style="display:inline-flex;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" class="btn2" id="shelveBtn" hidden style="border:1.5px solid var(--danger);color:var(--danger);font-weight:700" title="Kaydı bu görüşmeden kaldırır; notlar rafta saklanır ve aynı dosya yeniden seçilince geri gelir."><span aria-hidden="true">⏏ </span>Kaydı çıkar</button><label class="btn" for="file" style="margin:0;display:inline-flex;align-items:center">Dosya seç</label></span>
       <input type="file" id="file" accept="audio/*,video/*">
     </div>
     <div id="fileWarn"></div>
@@ -376,7 +376,7 @@ const COMPS=['Etik uygulamaları gösterir','Koçluk zihniyetini somutlaştırı
 const METHODS={kayit:'Kayıttan gözlem (kayıt burada incelendi)',canli:'Canlı gözlem (mentor görüşmeye katıldı)',onceden:'Önceden yapılmış gözlem (kayıt daha önce dinlendi)'};
 const TYPES={egitim:'Eğitim içi uygulama',gozlem:'Gözlemlenen koçluk görüşmesi',mentor:'Resmî mentor koçluğu'};
 const LEVELS=['Belirgin ilerleme','Kısmi ilerleme','Değişim görülmedi','Yeterli gözlem oluşmadı'];
-const NOOBS='Yeterli gözlem oluşmadı',VER='Sandbox v0.13.2 · 19.12.2026';
+const NOOBS='Yeterli gözlem oluşmadı',VER='Sandbox v0.13.3 · 19.12.2026';
 const RET={tamam:'Değerlendirme tamamlanınca silinecek',gun30:'En geç 30 gün içinde silinecek',egitim:'Eğitim programı süresince saklanacak'};
 const KEY='pratika-teknik-deney-v1';
 const blank=()=>({type:'egitim',coach:'',coachee:'',date:'',fileName:'',fileSig:'',fileHash:'',fileHashKind:'',dur:0,pos:0,notes:[],decision:'',general:'',obsMethod:'kayit',decisionDigest:'',focus:{comp:'',goal:'',version:1,history:[],evidence:null,evidenceGen:'',evidenceAt:''},focusObs:{level:'',text:'',comp:'',ver:0,goal:''},selfFocus:{level:'',text:'',comp:'',ver:0,goal:''},approval:null,approvalLog:[],consent:{status:'bekleniyor',ok:false,at:'',retention:'',by:'',hash:'',withdrawnAt:''},consentLog:[],corrections:[],rounds:[],recDeleted:null,active:0,time:{play:0,write:0,other:0,idle:0,aday:0,bg:0}});
