@@ -1,6 +1,6 @@
 # Pratika Sandbox (kurulabilir web uygulaması)
 
-Bu klasör, Pratika teknik deneyinin telefona kurulabilen sürümüdür (Sandbox v0.12.3). Bir DecisionFit Analytics ürün deneyidir; güvenli ticari ürün (Pratika Academy) değildir.
+Bu klasör, Pratika teknik deneyinin telefona kurulabilen sürümüdür (Sandbox v0.12.4). Bir DecisionFit Analytics ürün deneyidir; güvenli ticari ürün (Pratika Academy) değildir.
 
 ## Ne içerir
 
@@ -21,7 +21,7 @@ Yazılı notlar ve gözlem formları "Yedeği indir" ve "Yedeği yükle" ile ba�
 
 ## Yerel transkript (masaüstü)
 
-Mentor görünümünde ve geniş ekranda, açık olan kayıt bu bilgisayarda metne dökülebilir. Ses hiçbir sunucuya gönderilmez. Çalıştırma kütüphanesi ve Whisper modeli ilk kullanımda internetten indirilir (kütüphane jsDelivr'den, model Hugging Face'ten) ve tarayıcı önbelleğinde kalır; bu dosyalar uygulama paketinin içinde değildir, bu yüzden "hiçbir koşulda veri çıkmaz" güvencesi verilmez. İş bitince model bellekten çıkarılır. Transkript, kaydın dosya özetine bağlı olarak tarayıcının yerel depolamasında tutulur ve "Yedeği indir" ile alınan yedeğe girer. Kayıt değişince, silinince ya da koçi onayı geri çekilince transkript silinir; silinmiş ya da onayı geçerli olmayan bir kaydın transkripti yedekten geri alınmaz. Nota ya da gözlem formuna eklenen alıntılar ayrı metinlerdir: transkript silinse de not ve formda kalır; daha önce indirilmiş yedekler ve panoya kopyalanan metinler de uygulamanın denetimi dışındadır. Telefon ile bilgisayar arasında kendiliğinden eşitleme yoktur; işaretler yedek dosyasıyla taşınır ve kayıt bilgisayarda yeniden seçilir.
+Mentor görünümünde ve geniş ekranda, açık olan kayıt bu bilgisayarda metne dökülebilir. Ses hiçbir sunucuya gönderilmez. Çalıştırma kütüphanesi ve motoru v0.12.4'ten itibaren uygulamanın kendi deposundan yüklenir (`tjs-transformers.min.js`, `tjs-ort.asyncify.js` ve iki parça hâlinde motor: `tjs-ort-wasm-1.bin`, `tjs-ort-wasm-2.bin`; kaynakları @huggingface/transformers 4.3.2 ve onnxruntime-web 1.31.0-dev.20260914, içerikleri değiştirilmeden kopyalanmıştır; motor yalnızca GitHub'ın 25 MB'lık yükleme sınırı yüzünden ikiye bölünmüştür ve tarayıcıda birleştirilir; üç dosyanın SHA-256 özeti uygulamada sabittir ve her yüklemede doğrulanır). Bu dosyalar depoda bulunamazsa ya da sayfa bilgisayardaki tek dosyadan açılırsa dış dağıtım ağına (jsDelivr) dönülür; hangisinin kullanıldığı transkriptin bilgi satırında yazar. Whisper modeli ilk kullanımda Hugging Face'ten indirilir ve tarayıcı önbelleğinde kalır; model uygulama paketinin içinde değildir, bu yüzden "hiçbir koşulda veri çıkmaz" güvencesi verilmez. İş bitince model bellekten çıkarılır. Transkript, kaydın dosya özetine bağlı olarak tarayıcının yerel depolamasında tutulur ve "Yedeği indir" ile alınan yedeğe girer. Kayıt değişince, silinince ya da koçi onayı geri çekilince transkript silinir; silinmiş ya da onayı geçerli olmayan bir kaydın transkripti yedekten geri alınmaz. Nota ya da gözlem formuna eklenen alıntılar ayrı metinlerdir: transkript silinse de not ve formda kalır; daha önce indirilmiş yedekler ve panoya kopyalanan metinler de uygulamanın denetimi dışındadır. Telefon ile bilgisayar arasında kendiliğinden eşitleme yoktur; işaretler yedek dosyasıyla taşınır ve kayıt bilgisayarda yeniden seçilir.
 
 Yalnızca kurgusal (sentetik) görüşme kayıtlarıyla kullanılmalıdır.
 

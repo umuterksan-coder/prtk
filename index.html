@@ -111,7 +111,7 @@ button.stat:hover{border-color:var(--teal)}
 <header class="top">
   <div class="brand">
     <svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#E9E3F4"/><path d="M7 22 C 10 22, 11 15, 14 15 S 18 27, 21 27 S 25 13, 28 13 S 32 22, 34 22" fill="none" stroke="#72589F" stroke-width="2.4" stroke-linecap="round"/><circle cx="28" cy="13" r="3.2" fill="#E3BE74" stroke="#E9E3F4" stroke-width="1.2"/></svg>
-    <div><b>Pratika</b><small class="sub">Dinle. Yakala. Geliştir. <span class="ver">· Sandbox v0.12.3</span></small></div>
+    <div><b>Pratika</b><small class="sub">Dinle. Yakala. Geliştir. <span class="ver">· Sandbox v0.12.4</span></small></div>
   </div>
   <div class="seg" role="group" aria-label="Görünüm">
     <button type="button" data-view="mentor" aria-pressed="true">Mentor görünümü</button>
@@ -376,7 +376,7 @@ const COMPS=['Etik uygulamaları gösterir','Koçluk zihniyetini somutlaştırı
 const METHODS={kayit:'Kayıttan gözlem (kayıt burada incelendi)',canli:'Canlı gözlem (mentor görüşmeye katıldı)',onceden:'Önceden yapılmış gözlem (kayıt daha önce dinlendi)'};
 const TYPES={egitim:'Eğitim içi uygulama',gozlem:'Gözlemlenen koçluk görüşmesi',mentor:'Resmî mentor koçluğu'};
 const LEVELS=['Belirgin ilerleme','Kısmi ilerleme','Değişim görülmedi','Yeterli gözlem oluşmadı'];
-const NOOBS='Yeterli gözlem oluşmadı',VER='Sandbox v0.12.3 · 12.12.2026';
+const NOOBS='Yeterli gözlem oluşmadı',VER='Sandbox v0.12.4 · 19.12.2026';
 const RET={tamam:'Değerlendirme tamamlanınca silinecek',gun30:'En geç 30 gün içinde silinecek',egitim:'Eğitim programı süresince saklanacak'};
 const KEY='pratika-teknik-deney-v1';
 const blank=()=>({type:'egitim',coach:'',coachee:'',date:'',fileName:'',fileSig:'',fileHash:'',fileHashKind:'',dur:0,pos:0,notes:[],decision:'',general:'',obsMethod:'kayit',decisionDigest:'',focus:{comp:'',goal:'',version:1,history:[],evidence:null,evidenceGen:'',evidenceAt:''},focusObs:{level:'',text:'',comp:'',ver:0,goal:''},selfFocus:{level:'',text:'',comp:'',ver:0,goal:''},approval:null,approvalLog:[],consent:{status:'bekleniyor',ok:false,at:'',retention:'',by:'',hash:'',withdrawnAt:''},consentLog:[],corrections:[],rounds:[],recDeleted:null,active:0,time:{play:0,write:0,other:0,idle:0,aday:0,bg:0}});
@@ -1171,15 +1171,34 @@ window.addEventListener('pagehide',()=>save());
    İnternete yalnızca model ve çalıştırma kütüphanesini ilk kez indirmek için bağlanılır; sonra önbellekten, internetsiz de çalışır (T0.1–T0.2.1 deneyleri, 10.12.2026).
    Transkript kayda bağlıdır: kayıt değişince, silinince ya da koçi onayını geri çekince transkript de silinir. Karar ve form onayının içeriğine girmez.
    Yalnızca mentor görünümünde ve geniş ekranda gösterilir; telefonda gözlem, bilgisayarda belge kararı korunur. */
-const TR_LIB=window.__PRATIKA_TJS||'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js';
+const TR_CDN='https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js',TR_LIB=window.__PRATIKA_TJS||TR_CDN;
+/* v0.12.4: transkript kütüphanesi ve çalıştırma motoru uygulamanın kendi deposundan yüklenir (tjs-*); böylece kayda dokunan kodun tamamı tek kaynaktan gelir.
+   Motor dosyası GitHub'ın 25 MB'lık yükleme sınırı yüzünden iki parçadır ve çalıştırıcıda birleştirilir. Üç dosyanın SHA-256 özeti aşağıdaki değerlerle
+   karşılaştırılır; tutmazsa ya da dosyalar depoda yoksa (ya da sayfa bilgisayardaki tek dosyadan açıldıysa) eskisi gibi dış dağıtım ağına (jsDelivr) dönülür ve bu,
+   transkriptin bilgi satırında gösterilir. Dosyalar çevrimdışı kullanım için ayrı bir önbellekte tutulur. Model ağırlıkları yine Hugging Face'ten iner. */
+const TR_SHA={lib:'8b5a3171f8876bab2b1820a7d65eb87628e3d30bb5ea85b9dd398e76eb34decb',mjs:'0966b6105cd936744498aa60df7a22cbd47af3374dbc64a9ab561c08a71e3611',wasm:'49871f5a4409519797e127440868a6d1923339d9185907f301a5b2a1d90af082'};
+function trLocal(){if(window.__PRATIKA_TJS||!/^https?:$/.test(location.protocol))return null;const u=f=>new URL(f,location.href).href;
+  /* WebGPU'su olmayan eski Safari kütüphanenin başka bir motor dosyasını ister; orada yalnızca kütüphane depodan alınır. */
+  const old=!navigator.gpu&&/^((?!chrome|chromium|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent);
+  return{lib:u('tjs-transformers.min.js'),mjs:old?'':u('tjs-ort.asyncify.js'),parts:old?[]:[u('tjs-ort-wasm-1.bin'),u('tjs-ort-wasm-2.bin')],sha:TR_SHA}}
 const TR_MODELS={'onnx-community/whisper-large-v3-turbo':'Whisper large-v3-turbo','Xenova/whisper-small':'Whisper small'};
 const TR_SUS0=/altyaz[ıi]|abone ol|izlediğiniz için|teşekkürler izlediğiniz|www\.|\.com\b/i;
 /* v0.9.2: yalnızca noktalama ("...") içeren satırlar da konuşma sayılmaz. */
 const TR_SUS={test:x=>{x=String(x||'');return TR_SUS0.test(x)||!/[\p{L}\p{N}]/u.test(x)}};
 const TR_WORKER=`let asr=null;
 self.onmessage=async e=>{const m=e.data;try{
- if(m.type==='load'){const T=await import(m.lib);T.env.allowLocalModels=false;let last=null;
-  for(const dt of m.dtypes){try{asr=await T.pipeline('automatic-speech-recognition',m.model,{device:m.device,dtype:dt,progress_callback:p=>self.postMessage({type:'progress',p:{status:p.status,file:p.file||'',loaded:p.loaded,total:p.total}})});self.postMessage({type:'loaded',dtype:dt});return}catch(err){last=err}}
+ if(m.type==='load'){let src=m.local?'':(m.stub?'':'cdn'),lib=m.lib,wp=null;
+  if(m.local){try{const L=m.local,C=await caches.open('tjs-motor-4.3.2').catch(()=>null);
+    const get=async u=>{let r=C?await C.match(u):null;if(!r){r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error('yok');if(C)await C.put(u,r.clone()).catch(()=>{})}return new Uint8Array(await r.arrayBuffer())};
+    const hex=async b=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b))).map(x=>x.toString(16).padStart(2,'0')).join('');
+    const bad=async()=>{if(C)for(const u of[L.lib,L.mjs,...L.parts])if(u)await C.delete(u).catch(()=>{});throw new Error('özet tutmuyor')};
+    const lb=await get(L.lib);if(await hex(lb)!==L.sha.lib)await bad();
+    if(L.mjs){const mb=await get(L.mjs);if(await hex(mb)!==L.sha.mjs)await bad();const ps=[];for(const u of L.parts)ps.push(await get(u));
+      let n=0;for(const p of ps)n+=p.length;const wb=new Uint8Array(n);let o=0;for(const p of ps){wb.set(p,o);o+=p.length}if(await hex(wb)!==L.sha.wasm)await bad();
+      wp={mjs:URL.createObjectURL(new Blob([mb],{type:'text/javascript'})),wasm:URL.createObjectURL(new Blob([wb],{type:'application/wasm'}))}}
+    lib=URL.createObjectURL(new Blob([lb],{type:'text/javascript'}));src=wp?'depo':'depo+cdn'}catch(err){lib=m.lib;wp=null;src='cdn'}}
+  const T=await import(lib);T.env.allowLocalModels=false;if(wp){T.env.useWasmCache=false;T.env.backends.onnx.wasm.wasmPaths=wp}let last=null;
+  for(const dt of m.dtypes){try{asr=await T.pipeline('automatic-speech-recognition',m.model,{device:m.device,dtype:dt,progress_callback:p=>self.postMessage({type:'progress',p:{status:p.status,file:p.file||'',loaded:p.loaded,total:p.total}})});self.postMessage({type:'loaded',dtype:dt,src});return}catch(err){last=err}}
   throw last||new Error('Model yüklenemedi')}
  if(m.type==='run'){const out=await asr(m.audio,{language:'turkish',task:'transcribe',return_timestamps:true});self.postMessage({type:'seg',id:m.id,out:{text:out.text||'',chunks:(out.chunks||[]).map(c=>({t:c.timestamp,text:c.text}))}})}
 }catch(err){self.postMessage({type:'error',where:m.type,id:m.id,text:String(err&&err.message||err)})}};`;
@@ -1195,7 +1214,7 @@ function trClean(o,s){try{if(!o||typeof o!=='object'||!Array.isArray(o.segs))ret
   if(o.segs.length>6000)return null;const lim=(Number.isFinite(s.dur)&&s.dur>0?s.dur:Infinity)+2;let prev=-1;
   for(const x of o.segs){if(!x||typeof x!=='object'||!Number.isFinite(x.s)||!Number.isFinite(x.e)||x.s<0||x.e<=x.s||x.e>lim||x.s<prev-0.01)return null;if(typeof x.x==='string'&&x.x.length>2000||typeof x.r==='string'&&x.r.length>2000)return null;prev=x.s}
   const segs=o.segs.map(x=>({s:n(x.s),e:n(x.e),r:st(x.r,2000),x:st(x.x,2000),k:x.k==='k'||x.k==='d'?x.k:'',a:(x.k==='k'||x.k==='d')&&x.a?1:0,u:x.u===true})).filter(x=>x.x.trim());
-  return{rec,model:st(o.model,120),dev:o.dev==='webgpu'?'webgpu':'wasm',dtype:st(o.dtype,60),at:st(o.at,60),ms:n(o.ms),dur:n(o.dur),auto:o.auto?1:0,segs}}catch(e){return null}}
+  return{rec,model:st(o.model,120),dev:o.dev==='webgpu'?'webgpu':'wasm',dtype:st(o.dtype,60),src:['depo','depo+cdn','cdn'].includes(o.src)?o.src:'',at:st(o.at,60),ms:n(o.ms),dur:n(o.dur),auto:o.auto?1:0,segs}}catch(e){return null}}
 async function trDetect(){if(trGpu)return trGpu;let w=false,f=false;try{if(navigator.gpu){const a=await navigator.gpu.requestAdapter();if(a){w=true;f=a.features.has('shader-f16')}}}catch(e){}trGpu={webgpu:w,f16:f};return trGpu}
 function trDtypes(model,dev){const big=model.includes('large');if(dev==='webgpu'){const l=[];if(trGpu&&trGpu.f16)l.push({encoder_model:'fp16',decoder_model_merged:'q4'});l.push({encoder_model:'fp32',decoder_model_merged:'q4'});if(!big)l.push('fp32');return l}return big?[{encoder_model:'q8',decoder_model_merged:'q8'},'q8']:[{encoder_model:'q8',decoder_model_merged:'q8'},'q8','fp32']}
 /* İş bitince ya da durdurulunca çalıştırıcı kapatılır: model belleği boşaltılır (8 GB'lık bilgisayarlarda ağırlaşmayı önler). */
@@ -1205,10 +1224,10 @@ function trLoad(job){return new Promise((res,rej)=>{trKill();const u=URL.createO
   trW.onerror=e=>rej(new Error(e.message||'çalıştırıcı başlatılamadı'));
   trW.onmessage=e=>{const m=e.data;
     if(m.type==='progress'){const p=m.p;let L=0,T=0;if(p.status==='progress_total'&&p.total){L=p.loaded;T=p.total}else if(p.status==='progress'&&p.file){files[p.file]={l:p.loaded||0,t:p.total||0};Object.values(files).forEach(f=>{L+=f.l;T+=f.t})}if(T&&trJob===job){job.msg='Model hazırlanıyor: '+Math.round(L/1048576)+' / '+Math.round(T/1048576)+' MB (ilk seferde indirilir, sonra bu bilgisayardan gelir)';trProgress(L/T)}return}
-    if(m.type==='loaded'){job.dtype=typeof m.dtype==='string'?m.dtype:Object.values(m.dtype).join('/');res();return}
+    if(m.type==='loaded'){job.dtype=typeof m.dtype==='string'?m.dtype:Object.values(m.dtype).join('/');job.src=typeof m.src==='string'?m.src:'';res();return}
     if(m.type==='seg'){const r=trPend[m.id];delete trPend[m.id];if(r)r.res(m.out);return}
     if(m.type==='error'){if(m.where==='load')rej(new Error(m.text));else{const r=trPend[m.id];delete trPend[m.id];if(r)r.rej(new Error(m.text))}}};
-  trW.postMessage({type:'load',lib:TR_LIB,model:job.model,device:job.dev,dtypes:trDtypes(job.model,job.dev)})})}
+  trW.postMessage({type:'load',lib:TR_LIB,local:trLocal(),stub:!!window.__PRATIKA_TJS,model:job.model,device:job.dev,dtypes:trDtypes(job.model,job.dev)})})}
 function trRunPart(audio){return new Promise((res,rej)=>{if(!trW){rej(new Error('durduruldu'));return}const id=++trSeq;trPend[id]={res,rej};trW.postMessage({type:'run',id,audio},[audio.buffer])})}
 async function trDecode(url){const buf=await fetch(url).then(r=>r.arrayBuffer());const AC=window.AudioContext||window.webkitAudioContext,ctx=new AC();let ab;try{ab=await ctx.decodeAudioData(buf)}finally{try{ctx.close()}catch(e){}}
   const len=Math.ceil(ab.duration*16000),off=new OfflineAudioContext(1,len,16000),src=off.createBufferSource();src.buffer=ab;src.connect(off.destination);src.start();return (await off.startRendering()).getChannelData(0).slice()}
@@ -1235,7 +1254,7 @@ async function trStart(){const k=S.tab,s=cur();if(trJob||trStarting||!urls[k]||!
     const ms=performance.now()-job.t1,s2=S.sessions[k];trKill();trJob=null;
     if(recIdOf(s2)!==job.rec||s2.recDeleted||!cValid(s2)){trNote={k,cls:'warn',text:'Kayıt çözümleme sırasında değiştiği için transkript kaydedilmedi.'};trRender();return}
     const r=v=>Math.round(v*100)/100;
-    s2.tr={rec:job.rec,model:job.model,dev:job.dev,dtype:job.dtype||'',at:nowStr(),ms:Math.round(ms),dur:r(job.dur),segs:job.segs.map(x=>({s:r(x.s),e:r(x.e),r:x.r,x:x.x,k:'',u:!!x.u}))};
+    s2.tr={rec:job.rec,model:job.model,dev:job.dev,src:job.src||'',dtype:job.dtype||'',at:nowStr(),ms:Math.round(ms),dur:r(job.dur),segs:job.segs.map(x=>({s:r(x.s),e:r(x.e),r:x.r,x:x.x,k:'',u:!!x.u}))};
     trNote={k,cls:'stamp',text:'Transkript hazır: '+fmt(job.dur)+' uzunluğundaki kayıt '+fmt(ms/1000)+' içinde metne döküldü; model bellekten çıkarıldı.'};save();renderAll()
   }catch(e){if(trJob!==job)return;trKill();trJob=null;const m=String(e&&e.message||e);trNote={k,cls:'warn',text:'Transkript oluşturulamadı: '+m.slice(0,240)+(/fetch|network|Failed|import/i.test(m)?' İlk kullanımda model ve kütüphane internetten indirilir; bağlantıyı ve kurumsal ağ engellerini kontrol edin.':'')};trRender()}}
 function trProgress(f){const j=trJob;if(!j)return;j.frac=f;if(S.tab!==j.k)return;const b=$('trBar'),t=$('trSt');if(b)b.style.width=Math.max(0,Math.min(1,f))*100+'%';if(t)t.textContent=j.msg}
@@ -1247,7 +1266,7 @@ function trRender(){const c=$('trCard');if(!c)return;const s=isSession()?cur():n
   const key=[S.tab,recIdOf(s),ok?s.tr.at:'-',job?job.id+job.phase:'-',other?1:0,note?note.text:''].join('|');if(c.dataset.key===key&&!job)return;c.dataset.key=key;
   let h=`<div class="trhead"><h3>Transkript</h3><span class="chip trloc">Yerel · ses bu bilgisayardan çıkmaz</span></div>`+(note?`<div class="${note.cls}" style="margin-top:8px">${esc(note.text)}</div>`:'');
   if(job){h+=`<p class="mute" id="trSt" style="margin:8px 0 0">${esc(job.msg)}</p><div class="trbar" aria-hidden="true"><i id="trBar" style="width:${(job.frac||0)*100}%"></i></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="btn2" data-tr="stop">Durdur</button><span class="mute" style="align-self:center;font-size:14px">${esc(TR_MODELS[job.model])} · ${job.dev==='webgpu'?'ekran kartı (WebGPU)':'işlemci'}. Bu sırada başka işlerle uğraşabilirsiniz; bitince model bellekten çıkarılır.</span></div><div class="trlist" id="trList">${job.segs.map((x,i)=>trRow(x,i,false)).join('')}</div>`}
-  else if(ok){const t=s.tr;h+=`${trShare(t)}<p class="mute trprov">${esc(TR_MODELS[t.model]||t.model)} · ${t.dev==='webgpu'?'WebGPU':'işlemci'}${t.dtype?' · '+esc(t.dtype):''} · ${esc(t.at)}${t.ms?' · '+fmt(t.dur)+' kayıt '+fmt(t.ms/1000)+' içinde çözüldü':''}</p><details class="mute fine"><summary>Nasıl kullanılır?</summary><p>Zamana tıklayınca kayıt o ana gider. Satırlar metne dökülünce sesin perdesine göre kendiliğinden Koç ve Koçi olarak etiketlenir; kesik çizgili etiket otomatiktir, tıklayarak düzeltilir. "Konuşmacıları ata" boş kalan satırlar için yeniden dener. Konuşmacıyı elle de işaretleyebilir, metni yerinde düzeltebilirsiniz; iki kişinin sözü aynı satırdaysa imleci araya koyup Enter ile satırı bölebilirsiniz. Mentor notlarının yanında o anın alıntısı görünür; gözlem formunda "Nottan ekle" alıntıyla birlikte de eklenebilir.</p></details><div class="trlist" id="trList">${t.segs.map((x,i)=>trRow(x,i,true)).join('')}</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn2" data-tr="auto" id="trAutoBtn">Konuşmacıları ata</button>${s.tr.segs.some(x=>x.k&&x.a)?'<button type="button" class="btn2" data-tr="okspk">Etiketleri onayla</button>':''}<button type="button" class="btn2" data-tr="copy">Metni kopyala</button><button type="button" class="btn2" data-tr="start"${other?' disabled':''}>Yeniden metne dök</button><button type="button" class="btn2 mdanger" data-tr="del">Transkripti sil</button></div>`}
+  else if(ok){const t=s.tr;h+=`${trShare(t)}<p class="mute trprov">${esc(TR_MODELS[t.model]||t.model)} · ${t.dev==='webgpu'?'WebGPU':'işlemci'}${t.dtype?' · '+esc(t.dtype):''}${t.src==='depo'?' · kod: uygulama deposu':t.src==='cdn'?' · kod: dış kaynak (jsDelivr)':t.src==='depo+cdn'?' · kod: depo ve dış kaynak':''} · ${esc(t.at)}${t.ms?' · '+fmt(t.dur)+' kayıt '+fmt(t.ms/1000)+' içinde çözüldü':''}</p><details class="mute fine"><summary>Nasıl kullanılır?</summary><p>Zamana tıklayınca kayıt o ana gider. Satırlar metne dökülünce sesin perdesine göre kendiliğinden Koç ve Koçi olarak etiketlenir; kesik çizgili etiket otomatiktir, tıklayarak düzeltilir. "Konuşmacıları ata" boş kalan satırlar için yeniden dener. Konuşmacıyı elle de işaretleyebilir, metni yerinde düzeltebilirsiniz; iki kişinin sözü aynı satırdaysa imleci araya koyup Enter ile satırı bölebilirsiniz. Mentor notlarının yanında o anın alıntısı görünür; gözlem formunda "Nottan ekle" alıntıyla birlikte de eklenebilir.</p></details><div class="trlist" id="trList">${t.segs.map((x,i)=>trRow(x,i,true)).join('')}</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn2" data-tr="auto" id="trAutoBtn">Konuşmacıları ata</button>${s.tr.segs.some(x=>x.k&&x.a)?'<button type="button" class="btn2" data-tr="okspk">Etiketleri onayla</button>':''}<button type="button" class="btn2" data-tr="copy">Metni kopyala</button><button type="button" class="btn2" data-tr="start"${other?' disabled':''}>Yeniden metne dök</button><button type="button" class="btn2 mdanger" data-tr="del">Transkripti sil</button></div>`}
   else{h+=`<p class="mute" style="margin:8px 0 0">Kaydı bu bilgisayarda metne dökün; ses dışarı çıkmaz.</p><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-top:8px"><label style="margin:0">Model<select id="trModel" style="margin-top:4px"><option value="onnx-community/whisper-large-v3-turbo"${trGpu&&!trGpu.webgpu?'':' selected'}>Whisper large-v3-turbo (önerilen, WebGPU)</option><option value="Xenova/whisper-small"${trGpu&&!trGpu.webgpu?' selected':''}>Whisper small (ekran kartı desteği yoksa)</option></select></label><button type="button" class="btn" data-tr="start"${other?' disabled':''}>Metne dök</button></div>${other?'<p class="mute" style="margin:8px 0 0">Diğer görüşmenin kaydı şu anda metne dökülüyor; bitince burada başlatabilirsiniz.</p>':''}${trGpu&&!trGpu.webgpu?'<div class="warn">Bu tarayıcıda çok yavaş çalışır; Chrome ya da Edge deneyin.</div>':''}<details class="mute fine" style="margin:8px 0 0"><summary>Nasıl çalışır?</summary><p>Model ilk kullanımda bir kez indirilir (birkaç yüz MB) ve tarayıcıda saklanır; sonra internetsiz de çalışır. 40 dakikalık bir kayıt, tümleşik ekran kartlı bir dizüstünde yaklaşık yarım saat sürer. Çözümleme sırasında başka bir sekmede model açık tutmayın. Transkript bu kayda bağlıdır; kayıt silinince ya da koçi onayını geri çekince transkript de silinir. Yapay zekâ değerlendirme yapmaz; yalnızca konuşmayı metne döker.</p></details><p hidden></p>`}
   c.innerHTML=h;trHilite(true);
   /* v0.12.1: transkriptte etiketsiz satır varsa konuşmacılar bir kez kendiliğinden atanır; düğme yeniden denemek için kalır. */
