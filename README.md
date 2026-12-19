@@ -1,6 +1,6 @@
 # Pratika Sandbox (kurulabilir web uygulaması)
 
-Bu klasör, Pratika teknik deneyinin telefona kurulabilen sürümüdür (Sandbox v0.14.0). Bir DecisionFit Analytics ürün deneyidir; güvenli ticari ürün (Pratika Academy) değildir.
+Bu klasör, Pratika teknik deneyinin telefona kurulabilen sürümüdür (Sandbox v0.14.1). Bir DecisionFit Analytics ürün deneyidir; güvenli ticari ürün (Pratika Academy) değildir.
 
 ## Ne içerir
 
@@ -17,11 +17,19 @@ Mentor görünümündeki "Gözlem formları" ekranı adayın koçluk durumu seç
 
 Sayfada hiçbir kayıt ya da kişisel veri yoktur. Görüşme kaydı kullanıcının cihazından seçilir ve sunucuya gönderilmez. Uygulama kapanıp açıldığında kaldığı yerden devam edebilmek için kaydın bir kopyası, kayıt silinene ya da deney sıfırlanana kadar yalnızca o cihazın tarayıcı depolamasında (IndexedDB) tutulur; silmenin başarılı olup olmadığı kullanıcıya gösterilir. Notlar, kararlar ve işaretler tarayıcının yerel depolamasında, sesli notlar IndexedDB'de, yalnızca o cihazda kalır. Service worker görüşme kayıtlarını ve sesli notları önbelleğe almaz.
 
-Yazılı notlar ve gözlem formları "Yedeği indir" ve "Yedeği yükle" ile başka bir cihaza taşınabilir; sesli notlar ve kayıt dosyaları yedeğe girmez.
+Yazılı notlar ve gözlem formları "Yedeği indir" ve "Yedeği yükle" ile başka bir cihaza taşınabilir; kayıt dosyaları yedeğe girmez. Olağan yedek sesli notların ses dosyalarını içermez; bunlar yalnızca "Sesli notlarla aktar" ile üretilen aktarım dosyasına girer.
 
 ## Kaydı çıkarma ve raf (v0.13.0)
 
 Mentor görünümünde, kayıt açıkken "Kaydı çıkar" düğmesi kaydı o görüşmeden kaldırır. Görüşmenin o kayda bağlı bütün çalışması (notlar, işaretler, sesli notlar, transkript, koçi onayı, karar ve turlar) kaydın içerik özetiyle birlikte bu cihazda "rafta" saklanır ve görüşme boşalır. Kayıt dosyasının kendisi rafta tutulmaz; bu cihazdaki kopyası silinir. Aynı dosya yeniden seçildiğinde (raftaki "Geri getir" düğmesiyle ya da doğrudan "Dosya seç" ile) çalışma olduğu gibi geri gelir; o sırada başka bir kayıt açıksa o da kendiliğinden rafa kalkar. Dosya, adına değil içeriğine göre tanınır. Her görüşmenin rafı ayrıdır ve en çok 20 kayıt tutar. İkinci görüşme başladıysa birinci görüşmenin kaydı çıkarılamaz, çünkü gelişim odağı o kayda dayanır. Raf, "Yedek al" ile alınan yedeğe girer ve yedek yüklenirken doğrulanır; "Tüm notları sıfırla" rafı da boşaltır. "Notlarıyla sil" bir raf kaydını kalıcı olarak siler. Gözlem formlarına daha önce aktarılmış kanıtlar formda kalır ve hangi kayıttan geldikleri gösterilir.
+
+### v0.14.1 (20.12.2026): iki cihazın notlarını birleştirme
+
+Bir görüşmeye bilgisayarda başlanıp telefonda devam edilebilir. Telefondan gelen aktarım dosyası bilgisayarda açık olan aynı kayda aitse (dosya içerik özeti aynıysa) uygulama üç seçenek sunar: notları birleştir, bu cihazdakinin yerine koy, vazgeç. Birleştirmede iki cihazın notları zamana göre tek listede toplanır; bu cihazdaki notlar, karar, transkript, gözlem formları ve açık kayıt değişmez. Aynı dosya ikinci kez yüklenirse not çoğalmaz. Bir cihazda silinen not ötekinden geri gelmez. Aynı not iki cihazda da düzenlendiyse sonradan düzenlenen tutulur ve bu sayıyla bildirilir. Koç adayı farklıysa ya da onay geçerli değilse birleştirilmez. Yazılamazsa hiçbir şey değişmez.
+
+İkinci incelemenin sesli notlarla ilgili bulguları da giderildi: metin cihaza kaydedilemezse başarı sayılmaz; işlem sürerken yeniden kaydedilen sesli nota eski metin yazılmaz; ses dosyalarının kaçının kalıcı kaydedildiği gösterilir ve eksik varsa aktarım dosyasını silmemeniz söylenir; aynı kimlik birden çok notta geçiyorsa ses alınmaz; yazıya dökme "Durdur" ile kesilebilir.
+
+Sınırlar: aktarım dosyası şifresizdir ve notları, transkriptleri, mentorun sesini içerir; gerçek kayıtlı bir pilottan önce şifreli aktarım gerekir. Birleştirme dosya taşıyarak yapılır; kendiliğinden eşitleme yoktur. Telefonda aynı kayıt dosyasının (aynı içerik) açılmış olması gerekir. Gerçek telefonla sınanmamıştır.
 
 ### v0.14.0 (20.12.2026): sesli notların yazıya dökülmesi
 
