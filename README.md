@@ -1,6 +1,6 @@
 # Pratika Sandbox (kurulabilir web uygulaması)
 
-Bu klasör, Pratika teknik deneyinin telefona kurulabilen sürümüdür (Sandbox v0.13.0). Bir DecisionFit Analytics ürün deneyidir; güvenli ticari ürün (Pratika Academy) değildir.
+Bu klasör, Pratika teknik deneyinin telefona kurulabilen sürümüdür (Sandbox v0.13.1). Bir DecisionFit Analytics ürün deneyidir; güvenli ticari ürün (Pratika Academy) değildir.
 
 ## Ne içerir
 
@@ -22,6 +22,10 @@ Yazılı notlar ve gözlem formları "Yedeği indir" ve "Yedeği yükle" ile ba�
 ## Kaydı çıkarma ve raf (v0.13.0)
 
 Mentor görünümünde, kayıt açıkken "Kaydı çıkar" düğmesi kaydı o görüşmeden kaldırır. Görüşmenin o kayda bağlı bütün çalışması (notlar, işaretler, sesli notlar, transkript, koçi onayı, karar ve turlar) kaydın içerik özetiyle birlikte bu cihazda "rafta" saklanır ve görüşme boşalır. Kayıt dosyasının kendisi rafta tutulmaz; bu cihazdaki kopyası silinir. Aynı dosya yeniden seçildiğinde (raftaki "Geri getir" düğmesiyle ya da doğrudan "Dosya seç" ile) çalışma olduğu gibi geri gelir; o sırada başka bir kayıt açıksa o da kendiliğinden rafa kalkar. Dosya, adına değil içeriğine göre tanınır. Her görüşmenin rafı ayrıdır ve en çok 20 kayıt tutar. İkinci görüşme başladıysa birinci görüşmenin kaydı çıkarılamaz, çünkü gelişim odağı o kayda dayanır. Raf, "Yedek al" ile alınan yedeğe girer ve yedek yüklenirken doğrulanır; "Tüm notları sıfırla" rafı da boşaltır. "Notlarıyla sil" bir raf kaydını kalıcı olarak siler. Gözlem formlarına daha önce aktarılmış kanıtlar formda kalır ve hangi kayıttan geldikleri gösterilir.
+
+### v0.13.1 güvenilirlik düzeltmeleri
+
+Bağımsız bir incelemenin bulguları üzerine: raftan geri getirilen kaydın aday adı artık hiçbir durumda öteki görüşmeden alınmaz; öteki görüşmede başka bir adaya ait çalışma varsa geri getirme engellenir. İkinci görüşmenin raf kaydı, değerlendirildiği birinci görüşme açık değilse geri gelmez. Rafa kaldırma ve geri getirme ancak yeni durum cihaza başarıyla yazılırsa tamamlanır; yazılamazsa çalışma olduğu gibi kalır. Geri getirirken ve yedekten yüklerken koçi onayı yeniden denetlenir; onayı geri çekilen ve silinen kayıtların özetleri ayrı bir listede tutulur, sıfırlamada korunur ve eski bir yedek bu kayıtları yeniden geçerli hâle getiremez. Raf doluyken raftaki kayıtla açık kayıt yer değiştirebilir. Cihazdaki kopya silinemezse kullanıcıya söylenir. 64 MB'ı aşan dosyalarda da dosyanın tamamının özeti alınır. Yedek yüklenirken alınamayan raf kayıtları sayılarıyla bildirilir ve onay istenir. Transkript motoru dosyalarının özeti tutmazsa işlem durur, dış kaynağa geçilmez (dosyalar hiç bulunamazsa dış kaynağa dönülür ve bu gösterilir). Uzun satırdan kesilen alıntılar "yaklaşık" diye işaretlenir; konuşma payı, etiketli satırların kapsamıyla birlikte gösterilir. Çok adaylı bağımsız veri modeli (aday kimliği, aday başına formlar ve gelişim geçmişi) bu teknik deneyin kapsamında değildir.
 
 ## Yerel transkript (masaüstü)
 

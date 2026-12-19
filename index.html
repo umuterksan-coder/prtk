@@ -111,7 +111,7 @@ button.stat:hover{border-color:var(--teal)}
 <header class="top">
   <div class="brand">
     <svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#E9E3F4"/><path d="M7 22 C 10 22, 11 15, 14 15 S 18 27, 21 27 S 25 13, 28 13 S 32 22, 34 22" fill="none" stroke="#72589F" stroke-width="2.4" stroke-linecap="round"/><circle cx="28" cy="13" r="3.2" fill="#E3BE74" stroke="#E9E3F4" stroke-width="1.2"/></svg>
-    <div><b>Pratika</b><small class="sub">Dinle. Yakala. Geliştir. <span class="ver">· Sandbox v0.13.0</span></small></div>
+    <div><b>Pratika</b><small class="sub">Dinle. Yakala. Geliştir. <span class="ver">· Sandbox v0.13.1</span></small></div>
   </div>
   <div class="seg" role="group" aria-label="Görünüm">
     <button type="button" data-view="mentor" aria-pressed="true">Mentor görünümü</button>
@@ -376,15 +376,16 @@ const COMPS=['Etik uygulamaları gösterir','Koçluk zihniyetini somutlaştırı
 const METHODS={kayit:'Kayıttan gözlem (kayıt burada incelendi)',canli:'Canlı gözlem (mentor görüşmeye katıldı)',onceden:'Önceden yapılmış gözlem (kayıt daha önce dinlendi)'};
 const TYPES={egitim:'Eğitim içi uygulama',gozlem:'Gözlemlenen koçluk görüşmesi',mentor:'Resmî mentor koçluğu'};
 const LEVELS=['Belirgin ilerleme','Kısmi ilerleme','Değişim görülmedi','Yeterli gözlem oluşmadı'];
-const NOOBS='Yeterli gözlem oluşmadı',VER='Sandbox v0.13.0 · 19.12.2026';
+const NOOBS='Yeterli gözlem oluşmadı',VER='Sandbox v0.13.1 · 19.12.2026';
 const RET={tamam:'Değerlendirme tamamlanınca silinecek',gun30:'En geç 30 gün içinde silinecek',egitim:'Eğitim programı süresince saklanacak'};
 const KEY='pratika-teknik-deney-v1';
 const blank=()=>({type:'egitim',coach:'',coachee:'',date:'',fileName:'',fileSig:'',fileHash:'',fileHashKind:'',dur:0,pos:0,notes:[],decision:'',general:'',obsMethod:'kayit',decisionDigest:'',focus:{comp:'',goal:'',version:1,history:[],evidence:null,evidenceGen:'',evidenceAt:''},focusObs:{level:'',text:'',comp:'',ver:0,goal:''},selfFocus:{level:'',text:'',comp:'',ver:0,goal:''},approval:null,approvalLog:[],consent:{status:'bekleniyor',ok:false,at:'',retention:'',by:'',hash:'',withdrawnAt:''},consentLog:[],corrections:[],rounds:[],recDeleted:null,active:0,time:{play:0,write:0,other:0,idle:0,aday:0,bg:0}});
-let S={view:'mentor',tab:'g1',screen:'home',sessions:{g1:blank(),g2:blank()},shelf:{g1:[],g2:[]}};
+let S={view:'mentor',tab:'g1',screen:'home',sessions:{g1:blank(),g2:blank()},shelf:{g1:[],g2:[]},revoked:[]};
 try{const p=JSON.parse(localStorage.getItem(KEY)||'null');if(p&&p.sessions){S.view=p.view||'mentor';S.tab=p.tab||'g1';S.screen=p.screen==='aday'?'aday':p.screen==='mcs'?'mcs':'home';S.mcs=p.mcs;S.showSamples=p.showSamples!==false;S.pk=p.pk===true;const normS=o=>{o=o&&typeof o==='object'?o:{};const b=blank();const s=Object.assign(b,o);s.focus=Object.assign(blank().focus,o.focus);s.focusObs=Object.assign(blank().focusObs,o.focusObs);s.selfFocus=Object.assign(blank().selfFocus,o.selfFocus);s.time=Object.assign(blank().time,o.time);s.consent=Object.assign(blank().consent,o.consent);if(!s.consent.status)s.consent.status=s.consent.ok?(s.consent.withdrawnAt?'geri_cekildi':'gecerli'):'bekleniyor';s.consent.ok=s.consent.status==='gecerli';if(!Array.isArray(s.consentLog))s.consentLog=[];if(!Array.isArray(s.corrections))s.corrections=[];if(!Array.isArray(s.rounds))s.rounds=[];if(!s.recDeleted||typeof s.recDeleted!=='object')s.recDeleted=null;s.tr=trClean(o.tr,s);if(!Array.isArray(s.approvalLog))s.approvalLog=[];if(s.approval&&!s.approval.parts){s.approvalLog.push({by:s.approval.by,at:s.approval.at,digest:'-',endedAt:new Date().toLocaleString('tr-TR'),why:'eski sürümde verilen onay içerik özeti taşımıyor'});s.approval=null}return s};
   ['g1','g2'].forEach(k=>{S.sessions[k]=normS(p.sessions[k])});
   /* v0.13.0: çıkarılan kayıtların rafı. Her kayıt, görüşmenin o andaki bütün çalışmasıyla (notlar, işaretler, transkript, onay, karar) birlikte saklanır; kayıt dosyası saklanmaz. */
-  S.shelf={g1:[],g2:[]};if(p.shelf&&typeof p.shelf==='object')['g1','g2'].forEach(k=>{(Array.isArray(p.shelf[k])?p.shelf[k]:[]).slice(0,20).forEach(e=>{try{if(!e||typeof e!=='object')return;const sn=normS(e.snap),rec=sn.fileHash||sn.fileSig||'';if(rec&&e.rec===rec&&!sn.recDeleted&&Array.isArray(sn.notes))S.shelf[k].push({rec,at:String(e.at||'').slice(0,60),base:String(e.base||'').slice(0,600),snap:sn})}catch(x){}})})}}catch(e){}
+  S.revoked=Array.isArray(p.revoked)?p.revoked.filter(x=>typeof x==='string'&&x&&x.length<=600).slice(-500):[];
+  S.shelf={g1:[],g2:[]};if(p.shelf&&typeof p.shelf==='object')['g1','g2'].forEach(k=>{(Array.isArray(p.shelf[k])?p.shelf[k]:[]).slice(0,20).forEach(e=>{try{if(!e||typeof e!=='object')return;const sn=normS(e.snap),rec=sn.fileHash||sn.fileSig||'';if(rec&&e.rec===rec&&!sn.recDeleted&&Array.isArray(sn.notes)&&sn.consent.status==='gecerli'&&!S.revoked.includes(rec))S.shelf[k].push({rec,at:String(e.at||'').slice(0,60),base:String(e.base||'').slice(0,600),baseName:String(e.baseName||'').slice(0,300),snap:sn})}catch(x){}})})}}catch(e){}
 /* Gelişim izi tek bir koç adayına aittir: aday adı iki görüşmede ortaktır. */
 {const a=S.sessions.g1,b=S.sessions.g2,c=a.coach||b.coach;a.coach=b.coach=c}
 let focusEdit=false,pendingFile=null,editId=null,noteFilter='all';
@@ -438,7 +439,7 @@ function recCard(s){const m=S.view==='mentor',c=s.consent,done=s.decision==='tam
   return h+'<div id="recMsg"></div></div>'}
 function deleteRecord(k,why){const s=S.sessions[k];undo=null;mGen++;$('toast').hidden=true;pendingFile=null;pendingConsent=null;pendingConsentCand=null;if(urls[k]){try{URL.revokeObjectURL(urls[k])}catch(e){}urls[k]=null}kinds[k]='';ready[k]=false;
   if(S.tab===k){['vid','aud'].forEach(id=>{const el=$(id);el.pause();el.removeAttribute('src');delete el.dataset.k;el.load()});$('stage').hidden=true}
-  dropVoices(s,true);closePocket();s.tr=null;trCancel(k);s.recDeleted={at:nowStr(),why,hash:s.fileHash||'',name:s.fileName,by:S.view==='mentor'?'mentor':'aday'};closeComposer();save();renderAll();mdelCk(k)}
+  revAdd(recIdOf(s));if(s.consent&&s.consent.hash)revAdd(s.consent.hash);dropVoices(s,true);closePocket();s.tr=null;trCancel(k);s.recDeleted={at:nowStr(),why,hash:s.fileHash||'',name:s.fileName,by:S.view==='mentor'?'mentor':'aday'};closeComposer();save();renderAll();mdelCk(k)}
 /* v0.13.0: Kaydı çıkarma ve raf. "Kaydı çıkar" görüşmenin o kayda bağlı bütün çalışmasını (notlar, işaretler, sesli notlar, transkript, onay, karar, turlar)
    kaydın içerik özetiyle birlikte rafa kaldırır ve görüşmeyi boşaltır; kayıt dosyasının bu cihazdaki kopyası silinir, dosyanın kendisi rafta tutulmaz.
    Aynı dosya yeniden seçildiğinde (raftan "Geri getir" ile ya da doğrudan "Dosya seç" ile) çalışma olduğu gibi geri gelir; o sırada açık başka bir kayıt varsa
@@ -446,7 +447,11 @@ function deleteRecord(k,why){const s=S.sessions[k];undo=null;mGen++;$('toast').h
 const SHELF_MAX=20;
 function shelfOf(k){if(!S.shelf||typeof S.shelf!=='object')S.shelf={g1:[],g2:[]};if(!Array.isArray(S.shelf[k]))S.shelf[k]=[];return S.shelf[k]}
 const sessWork=s=>s.notes.length>0||!!s.decision||!!(s.general||'').trim()||!!s.approval||(s.rounds||[]).length>0;
-function shelfBlock(k){const s=S.sessions[k];
+/* v0.13.1: onayı geri çekilen ya da silinen kayıtların özetleri ayrı ve kalıcı bir listede tutulur; raf ve yedek bu listeyi aşamaz. */
+function revHas(r){return !!r&&Array.isArray(S.revoked)&&S.revoked.includes(r)}
+function revAdd(r){if(!r)return;if(!Array.isArray(S.revoked))S.revoked=[];if(!S.revoked.includes(r)){S.revoked.push(r);if(S.revoked.length>500)S.revoked=S.revoked.slice(-500)}}
+const normName=x=>String(x||'').trim().toLocaleLowerCase('tr').replace(/\s+/g,' ');
+function shelfBlock(k,freeing){const s=S.sessions[k];
   if(!s.fileName||!recIdOf(s))return'Bu görüşmede açık bir kayıt yok.';
   if(s.recDeleted)return'Bu görüşmenin kaydı silinerek kapatıldı.';
   if(!cValid(s))return'Koçi onayı geçerli değil; kayıt rafa kaldırılamaz.';
@@ -454,44 +459,57 @@ function shelfBlock(k){const s=S.sessions[k];
   if(S.tab===k&&!$('composer').hidden)return'Önce açık notu kaydedin ya da kapatın.';
   if(trJob&&trJob.k===k)return'Kayıt şu anda metne dökülüyor; bitmesini bekleyin ya da durdurun.';
   if(k==='g1'){const g=S.sessions.g2;if(g.fileName&&!g.recDeleted||g2Started())return'İkinci görüşme bu kayda dayanan gelişim odağıyla başladı. Önce Görüşme 2\'nin kaydını çıkarın.'}
-  if(shelfOf(k).length>=SHELF_MAX&&!shelfOf(k).some(e=>e.rec===recIdOf(s)))return'Raf dolu ('+SHELF_MAX+' kayıt). Önce raftan bir kaydı silin.';
+  /* Raftan bir kayıt çıkarken açık kaydın onun yerine geçmesi kapasiteyi artırmaz. */
+  if(shelfOf(k).length-(freeing?1:0)>=SHELF_MAX&&!shelfOf(k).some(e=>e.rec===recIdOf(s)))return'Raf dolu ('+SHELF_MAX+' kayıt). Önce raftan bir kaydı silin.';
   return''}
-async function shelveRec(k){const why=shelfBlock(k);if(why){showToast(why,false);return null}
-  const s=S.sessions[k],rec=recIdOf(s);undo=null;mGen++;$('toast').hidden=true;pendingFile=null;pendingConsent=null;pendingConsentCand=null;stopVoicePlay();
+function mediaOff(k){undo=null;mGen++;$('toast').hidden=true;pendingFile=null;pendingConsent=null;pendingConsentCand=null;stopVoicePlay();
   if(urls[k]){try{URL.revokeObjectURL(urls[k])}catch(e){}urls[k]=null}kinds[k]='';ready[k]=false;sizes[k]=0;
   if(S.tab===k){['vid','aud'].forEach(id=>{const el=$(id);el.pause();el.removeAttribute('src');delete el.dataset.k;el.load()});$('stage').hidden=true;$('fname').textContent='';$('fileWarn').innerHTML='';closePocket();closeComposer()}
-  trCancel(k);sync();
-  const snap=JSON.parse(JSON.stringify(s)),sh=shelfOf(k).filter(e=>e.rec!==rec);sh.unshift({rec,at:nowStr(),base:k==='g2'?recIdOf(S.sessions.g1):'',snap});S.shelf[k]=sh;
-  const nb=blank();nb.type=s.type;nb.coach=s.coach;S.sessions[k]=nb;if(k==='g1')focusEdit=false;
-  save();await mdel(k);return true}
-async function unshelve(k,e,f,fh){const cs=S.sessions[k];
-  if(cs.recDeleted){showToast('Bu görüşmenin kaydı silinerek kapatıldı; raftaki kayıt buraya getirilemez.',false);return false}
-  if(cs.fileName&&recIdOf(cs)&&recIdOf(cs)!==e.rec){if(!(await shelveRec(k))){return false}}
-  else if(!cs.fileName&&sessWork(cs)){showToast('Bu görüşmede kayda bağlı olmayan notlar var. Önce yedek alın ya da notları silin; raftaki kayıt getirilmedi.',false);return false}
-  else{await mdel(k)}
-  if(S.tab!==k)return false;
-  const snap=JSON.parse(JSON.stringify(e.snap)),o=S.sessions[k==='g1'?'g2':'g1'];
-  /* Aday adı iki görüşmede ortaktır: öteki görüşme boşsa raftaki kaydın adı, doluysa mevcut ad geçerli olur. */
-  if(o.fileName||sessWork(o))snap.coach=o.coach;else o.coach=snap.coach;
-  S.sessions[k]=snap;S.shelf[k]=shelfOf(k).filter(x=>x!==e&&x.rec!==e.rec);if(snap.decision&&!snap.decisionDigest)snap.decisionDigest=decDigest(k);
-  undo=null;pendingFile=null;pendingConsent=null;pendingConsentCand=null;
-  applyFile(f,fh,true);renderAll();
-  const n=snap.notes.length,g1r=recIdOf(S.sessions.g1);
-  showToast('“'+(snap.fileName||f.name)+'” geri getirildi: '+n+' not'+(snap.tr?', transkript':'')+(snap.decision?', değerlendirme':'')+'.'+(k==='g2'&&e.base&&e.base!==g1r?' Bu kayıt başka bir birinci görüşmeyle birlikte değerlendirilmişti; gelişim izi uyuşmayabilir.':''),false);
+  trCancel(k)}
+const COPY_WARN=' Kaydın bu cihazdaki kopyasının silindiği doğrulanamadı; uygulama yeniden açıldığında silme yeniden denenir.';
+const shelfEntry=(k,s)=>({rec:recIdOf(s),at:nowStr(),base:k==='g2'?recIdOf(S.sessions.g1):'',baseName:k==='g2'?(S.sessions.g1.fileName||''):'',snap:JSON.parse(JSON.stringify(s))});
+/* Rafa kaldırma ancak yeni durum cihaza başarıyla yazılırsa tamamlanır; yazılamazsa çalışma olduğu gibi kalır ve kayıt oynatıcıdan kaldırılmaz. Dönüş: null engellendi, true tamam, 'kopya' tamam ama cihazdaki kopya silinemedi. */
+async function shelveRec(k){const why=shelfBlock(k);if(why){showToast(why,false);return null}
+  sync();const s=S.sessions[k],prev=shelfOf(k),en=shelfEntry(k,s),nb=blank();nb.type=s.type;nb.coach=s.coach;
+  S.shelf[k]=[en,...prev.filter(e=>e.rec!==en.rec)];S.sessions[k]=nb;
+  if(!save()){S.sessions[k]=s;S.shelf[k]=prev;save();showToast('Kayıt rafa kaldırılamadı: bu cihazın depolama alanına yazılamıyor (dolu olabilir). Çalışmanız olduğu gibi duruyor; yedek alıp raftan eski kayıtları silmeyi deneyin.',false);return null}
+  mediaOff(k);if(k==='g1')focusEdit=false;const d=await mdel(k);return d===true?true:'kopya'}
+function unshelveBlock(k,e){const cs=S.sessions[k],o=S.sessions[k==='g1'?'g2':'g1'],sn=e.snap;
+  if(cs.recDeleted)return'Bu görüşmenin kaydı silinerek kapatıldı; raftaki kayıt buraya getirilemez.';
+  if(revHas(e.rec)||(sn.consent&&revHas(sn.consent.hash)))return'Bu kaydın koçi onayı geri çekilmiş ya da kayıt silinmiş; açılamaz. Raftan “Notlarıyla sil” ile kaldırabilirsiniz.';
+  if(!sn.consent||sn.consent.status!=='gecerli')return'Bu kaydın koçi onayı geçerli değil; açılamaz.';
+  const a=normName(sn.coach),b=normName(o.coach);
+  if((o.fileName||sessWork(o))&&a&&b&&a!==b)return'Bu kayıt başka bir koç adayına ait (“'+sn.coach+'”); öteki görüşmede “'+o.coach+'” için çalışma var. Farklı adayların görüşmeleri birlikte açılamaz: önce öteki görüşmenin kaydını çıkarın.';
+  if(k==='g2'){const b1=recIdOf(S.sessions.g1);if((e.base||'')!==b1)return e.base?'Bu kayıt, Görüşme 1’de '+(e.baseName?'“'+e.baseName+'”':'başka bir kayıt')+' açıkken değerlendirildi. Gelişim izi karışmasın diye önce Görüşme 1’de o kaydı geri getirin.':'Bu kayıt, Görüşme 1 boşken değerlendirildi; Görüşme 1’de şu anda bir kayıt açık. Önce onu çıkarın.'}
+  if(k==='g1'){const g=S.sessions.g2;if((g.fileName&&!g.recDeleted)||g2Started())return'Görüşme 2’de bu birinci görüşmeye bağlı çalışma var. Önce Görüşme 2’nin kaydını çıkarın.'}
+  if(!cs.fileName&&sessWork(cs))return'Bu görüşmede kayda bağlı olmayan notlar var. Önce yedek alın ya da notları silin; raftaki kayıt getirilmedi.';
+  if(typeof pkRec!=='undefined'&&pkRec)return'Önce süren sesli notu bitirin.';
+  if(cs.fileName&&recIdOf(cs)&&recIdOf(cs)!==e.rec){const w=shelfBlock(k,true);if(w)return w}
+  return''}
+/* Geri getirme tek bir işlemdir: raftaki kayıt çıkar, açık kayıt (varsa) onun yerine rafa girer ve sonuç cihaza yazılır; yazılamazsa hiçbir şey değişmez. Aday adı hiçbir durumda başka bir görüşmeden alınmaz. */
+async function unshelve(k,e,f,fh){const why=unshelveBlock(k,e);if(why){shelfMsg=why;showToast(why,false);return false}
+  sync();const cs=S.sessions[k],o=S.sessions[k==='g1'?'g2':'g1'],prev=shelfOf(k),oCoach=o.coach,swap=!!(cs.fileName&&recIdOf(cs)&&recIdOf(cs)!==e.rec),cur0=swap?shelfEntry(k,cs):null;
+  const snap=JSON.parse(JSON.stringify(e.snap));let ns=prev.filter(x=>x!==e&&x.rec!==e.rec&&(!cur0||x.rec!==cur0.rec));if(cur0)ns=[cur0,...ns];
+  /* Boş görüşme kimlik taşımaz: öteki görüşme boşsa aday adı geri gelen kayda uyar; doluysa hiçbir ad değiştirilmez. */if(!(o.fileName||sessWork(o)))o.coach=snap.coach;
+  S.sessions[k]=snap;S.shelf[k]=ns;if(snap.decision&&!snap.decisionDigest)snap.decisionDigest=decDigest(k);
+  if(!save()){S.sessions[k]=cs;S.shelf[k]=prev;o.coach=oCoach;save();const m='Kayıt geri getirilemedi: bu cihazın depolama alanına yazılamıyor. Çalışmanız ve raf olduğu gibi duruyor.';shelfMsg=m;showToast(m,false);return false}
+  mediaOff(k);const d=await mdel(k);if(S.tab!==k)return false;
+  applyFile(f,fh,true);renderAll();const n=snap.notes.length;
+  showToast('“'+(snap.fileName||f.name)+'” geri getirildi: '+n+' not'+(snap.tr?', transkript':'')+(snap.decision?', değerlendirme':'')+'.'+(cur0?' Açık olan “'+(cur0.snap.fileName||'kayıt')+'” rafa kaldırıldı.':'')+(d===true?'':COPY_WARN),false);
   return true}
 function shelfDrop(k,rec){const e=shelfOf(k).find(x=>x.rec===rec);if(!e)return;e.snap.notes.forEach(n=>{if(n.voice&&!n.voice.deleted)vdel(n.id)});S.shelf[k]=shelfOf(k).filter(x=>x!==e);save();renderShelf()}
-function doShelve(){if(!isSession())return;const k0=S.tab,s=cur(),nm=s.fileName,n0=s.notes.length;shelveRec(k0).then(ok=>{if(!ok)return;renderAll();showToast('“'+nm+'” çıkarıldı; '+n0+' notu rafta saklanıyor. Aynı dosyayı yeniden seçince geri gelir.',false)})}
+function doShelve(){if(!isSession())return;const k0=S.tab,s=cur(),nm=s.fileName,n0=s.notes.length;shelveRec(k0).then(ok=>{if(!ok)return;renderAll();showToast('“'+nm+'” çıkarıldı; '+n0+' notu rafta saklanıyor. Aynı dosyayı yeniden seçince geri gelir.'+(ok==='kopya'?COPY_WARN:''),false)})}
 let shelfPick=null,shelfMsg='';
 function renderShelf(){let el=$('shelf');
   if(!el){const c=$('consent');if(!c)return;el=document.createElement('div');el.id='shelf';c.insertAdjacentElement('afterend',el);
     const inp=document.createElement('input');inp.type='file';inp.id='shelfFile';inp.accept='audio/*,video/*';inp.style.cssText='position:absolute;width:1px;height:1px;opacity:0';el.insertAdjacentElement('afterend',inp);
     inp.addEventListener('change',async ev=>{const f=ev.target.files[0];ev.target.value='';const p=shelfPick;shelfPick=null;if(!f||!p||S.tab!==p.k)return;const e=shelfOf(p.k).find(x=>x.rec===p.rec);if(!e)return;
-      const fh=await hashFile(f);if(S.tab!==p.k)return;const rid=fh.hash||sigOf(f);
+      let fh=await hashFile(f,x=>{shelfMsg='Kayıt doğrulanıyor: %'+Math.round(x*100);renderShelf()});if(S.tab!==p.k)return;shelfMsg='';fh=fhPick(fh,p.k);const rid=fh.hash||sigOf(f);
       if(rid!==e.rec){shelfMsg='Seçtiğiniz dosya ('+f.name+') bu kayıt değil; içeriği farklı. Notlar geri getirilmedi. “'+(e.snap.fileName||'')+'” dosyasının kendisini seçin.';renderShelf();return}
       const pr=await probeMedia(f);if(S.tab!==p.k)return;if(pr===false){shelfMsg='Bu dosya oynatılamıyor; notlar geri getirilmedi.';renderShelf();return}
-      shelfMsg='';await unshelve(p.k,e,f,fh);renderShelf()});
+      shelfMsg='';const why0=unshelveBlock(p.k,e);if(why0){shelfMsg=why0;renderShelf();return}await unshelve(p.k,e,f,fh);renderShelf()});
     el.addEventListener('click',ev=>{const b=ev.target.closest('[data-sh]');if(!b||!isSession())return;const k=S.tab,rec=b.dataset.rec;
-      if(b.dataset.sh==='back'){shelfPick={k,rec};shelfMsg='';$('shelfFile').click();return}
+      if(b.dataset.sh==='back'){const e0=shelfOf(k).find(x=>x.rec===rec),w0=e0?unshelveBlock(k,e0):'';if(w0){shelfMsg=w0;renderShelf();return}shelfPick={k,rec};shelfMsg='';$('shelfFile').click();return}
       if(b.dataset.sh==='drop'){const e=shelfOf(k).find(x=>x.rec===rec);if(!e)return;if(confirm('“'+(e.snap.fileName||'kayıt')+'” için saklanan '+e.snap.notes.length+' not, transkript ve değerlendirme kalıcı olarak silinsin mi? Bu işlem geri alınamaz.')){shelfMsg='';shelfDrop(k,rec)}}})}
   const list=isSession()&&S.view==='mentor'?shelfOf(S.tab):[];el.hidden=!list.length;if(!list.length){el.innerHTML='';return}
   el.innerHTML=`<div class="consent shelfc"><b>Çıkarılan kayıtlar (${list.length})</b><p class="mute" style="margin:4px 0 8px">Bu kayıtların notları ve değerlendirmesi bu cihazda saklanıyor; kayıt dosyaları saklanmıyor. Geri getirmek için aynı dosyayı yeniden seçin.</p>${shelfMsg?`<div class="warn" role="alert" style="margin-bottom:8px">${esc(shelfMsg)}</div>`:''}${list.map(e=>{const sn=e.snap,n=sn.notes.length;return`<div class="shrow"><div class="shinfo"><b>${esc(sn.fileName||'kayıt')}</b><span class="mute">${n} not${sn.tr?' · transkript':''}${sn.decision?' · '+esc(decLabel(sn)):''}${sn.coachee?' · koçi: '+esc(sn.coachee):''} · çıkarıldı: ${esc(e.at)}</span></div><div class="shbtn"><button type="button" class="btn2" data-sh="back" data-rec="${esc(e.rec)}">Geri getir</button><button type="button" class="btn2 mdanger" data-sh="drop" data-rec="${esc(e.rec)}">Notlarıyla sil</button></div></div>`}).join('')}</div>`}
@@ -520,10 +538,26 @@ function sync(){const m=integrity();if(m.length)showToast(m[m.length-1],false);r
 let saveFailed=false;
 function renderSaveWarn(){$('saveWarn').innerHTML=saveFailed?'<div class="warn" role="alert"><b>Notlar bu tarayıcıya kaydedilemiyor.</b> Sayfa kapanırsa çalışmanız kaybolur. <button type="button" class="btn2" data-act="export" style="margin-left:8px">Yedek al</button><div id="saveMsg"></div></div>':''}
 const save=()=>{sync();let ok=true;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){ok=false}if(ok===saveFailed){saveFailed=!ok;renderSaveWarn()}return ok};
-async function hashFile(f){try{if(!(window.crypto&&crypto.subtle))throw 0;const LIM=64*1048576,P=8*1048576;let buf,kind;
-  if(f.size<=LIM){buf=await f.arrayBuffer();kind='tam içerik'}
-  else{const a=await f.slice(0,P).arrayBuffer(),b=await f.slice(f.size-P).arrayBuffer();const u=new Uint8Array(P*2+8);u.set(new Uint8Array(a),0);u.set(new Uint8Array(b),P);new DataView(u.buffer).setFloat64(P*2,f.size);buf=u.buffer;kind='baş ve son 8 MB ile boyut'}
-  const d=await crypto.subtle.digest('SHA-256',buf);return{hash:[...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,'0')).join(''),kind}}catch(e){return{hash:'',kind:''}}}
+/* v0.13.1: 64 MB'ı aşan kayıtlarda da dosyanın tamamının SHA-256 özeti alınır (parça parça, bellek dolmadan). Önceki sürümlerde büyük dosyalar
+   baş ve son 8 MB ile tanınıyordu; o sürümlerde açılmış kayıtların yeniden tanınabilmesi için eski özet de hesaplanır (alt) ve yalnızca eşleşme aramada kullanılır. */
+function sha256s(){const K=new Uint32Array([0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2]);
+  const H=new Uint32Array([0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19]),W=new Uint32Array(64),buf=new Uint8Array(64);let bl=0,len=0;
+  const blk=(p,o)=>{for(let i=0;i<16;i++)W[i]=(p[o+i*4]<<24|p[o+i*4+1]<<16|p[o+i*4+2]<<8|p[o+i*4+3])>>>0;
+    for(let i=16;i<64;i++){const a=W[i-15],b=W[i-2];W[i]=(W[i-16]+((a>>>7|a<<25)^(a>>>18|a<<14)^(a>>>3))+W[i-7]+((b>>>17|b<<15)^(b>>>19|b<<13)^(b>>>10)))>>>0}
+    let a=H[0],b=H[1],c=H[2],d=H[3],e=H[4],f=H[5],g=H[6],h=H[7];
+    for(let i=0;i<64;i++){const t1=(h+((e>>>6|e<<26)^(e>>>11|e<<21)^(e>>>25|e<<7))+((e&f)^(~e&g))+K[i]+W[i])>>>0,t2=(((a>>>2|a<<30)^(a>>>13|a<<19)^(a>>>22|a<<10))+((a&b)^(a&c)^(b&c)))>>>0;h=g;g=f;f=e;e=(d+t1)>>>0;d=c;c=b;b=a;a=(t1+t2)>>>0}
+    H[0]=(H[0]+a)>>>0;H[1]=(H[1]+b)>>>0;H[2]=(H[2]+c)>>>0;H[3]=(H[3]+d)>>>0;H[4]=(H[4]+e)>>>0;H[5]=(H[5]+f)>>>0;H[6]=(H[6]+g)>>>0;H[7]=(H[7]+h)>>>0};
+  return{update(u){len+=u.length;let o=0;if(bl){const n=Math.min(64-bl,u.length);buf.set(u.subarray(0,n),bl);bl+=n;o=n;if(bl===64){blk(buf,0);bl=0}}for(;o+64<=u.length;o+=64)blk(u,o);if(o<u.length){buf.set(u.subarray(o),bl);bl+=u.length-o}},
+    hex(){const bits=len*8,pad=new Uint8Array((bl<56?56:120)-bl+8);pad[0]=0x80;const hi=Math.floor(bits/4294967296),lo=bits>>>0,n=pad.length;pad[n-8]=hi>>>24;pad[n-7]=hi>>>16;pad[n-6]=hi>>>8;pad[n-5]=hi;pad[n-4]=lo>>>24;pad[n-3]=lo>>>16;pad[n-2]=lo>>>8;pad[n-1]=lo;const L=len;this.update(pad);len=L;return Array.from(H).map(x=>x.toString(16).padStart(8,'0')).join('')}}}
+async function hashFile(f,onp){try{if(!(window.crypto&&crypto.subtle))throw 0;const LIM=64*1048576,P=8*1048576,hex=d=>[...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,'0')).join('');
+  if(f.size<=LIM)return{hash:hex(await crypto.subtle.digest('SHA-256',await f.arrayBuffer())),kind:'tam içerik'};
+  const a=await f.slice(0,P).arrayBuffer(),b=await f.slice(f.size-P).arrayBuffer(),u=new Uint8Array(P*2+8);u.set(new Uint8Array(a),0);u.set(new Uint8Array(b),P);new DataView(u.buffer).setFloat64(P*2,f.size);
+  const alt=hex(await crypto.subtle.digest('SHA-256',u.buffer)),h=sha256s(),C=4*1048576;
+  for(let o=0;o<f.size;o+=C){h.update(new Uint8Array(await f.slice(o,Math.min(f.size,o+C)).arrayBuffer()));if(onp)onp(Math.min(1,(o+C)/f.size))}
+  return{hash:h.hex(),kind:'tam içerik',alt,altKind:'baş ve son 8 MB ile boyut'}}catch(e){return{hash:'',kind:''}}}
+/* Eski (kısmi) özetle kayıtlı bir kayıt yeniden seçildiyse o kimlik korunur; yeni kayıtlar tam özetle tanınır. */
+function fhPick(fh,k){if(!fh||!fh.alt)return fh;const ss=S.sessions[k];if(fh.alt===(ss.fileHash||'')||(ss.consent&&ss.consent.hash===fh.alt)||shelfOf(k).some(e=>e.rec===fh.alt))return{hash:fh.alt,kind:fh.altKind};return{hash:fh.hash,kind:fh.kind}}
+const hashProg=p=>{const w=$('fileWarn');if(w)w.innerHTML='<div class="stamp" role="status">Kayıt doğrulanıyor: %'+Math.round(p*100)+' (büyük dosyalarda dosyanın tamamı okunur; ses bu cihazdan çıkmaz)</div>'};
 const urls={g1:null,g2:null},kinds={g1:'',g2:''},ready={g1:false,g2:false},sizes={g1:0,g2:0};
 /* v0.6.0: kayıt değiştiğinde (yeni dosya, silme, sıfırlama, yedek yükleme) artar; geciken geri yükleme eski kaydı yeni çalışmaya bağlayamaz. */
 let mGen=0;
@@ -609,7 +643,7 @@ function kindLabel(n){return n.kind==='guclu'?(n.who==='mentor'?'Güçlü an':'�
 function notesDocBody(){const s=cur(),k=S.tab==='g2'?'g2':'g1',no=k==='g2'?2:1,vis=[...shownNotes(s)].sort((a,b)=>a.t-b.t),mc=vis.filter(n=>n.who==='mentor'&&!n.mark);
   const gu=mc.filter(n=>n.kind==='guclu').length,comps=[...new Set(mc.map(n=>n.comp))];const show=S.view==='mentor';
   const row=(a,b)=>`<tr><th style="width:30%">${a}</th><td>${b?esc(b):'—'}</td></tr>`;
-  const q=n=>{if(!show)return'';const x=trQuote(s,n.t);return x?`<div class="pq">Transkript ${fmt(x.s)}–${fmt(x.e)}: “${esc(x.text)}”</div>`:''};
+  const q=n=>{if(!show)return'';const x=trQuote(s,n.t);return x?`<div class="pq">Transkript ${x.cut?'yaklaşık ':''}${fmt(x.s)}–${fmt(x.e)}: “${esc(x.text)}”</div>`:''};
   let d=`<h1>Mentor notları · Görüşme ${no}</h1><table class="pt">${row('Koç adayı',s.coach)}${row('Koçi',s.coachee)}${row('Tarih',s.date?new Date(s.date+'T12:00').toLocaleDateString('tr-TR'):'')}${row('Görüşme türü',TYPES[s.type])}${row('Kayıt',s.fileName)}</table>`;
   d+=`<p>${mc.length} mentor notu: ${gu} güçlü an, ${mc.length-gu} gelişim alanı${comps.length?'; '+comps.length+' yetkinlik ('+esc(comps.join(', '))+')':''}.${vis.length-mc.length?' Ayrıca '+(vis.length-mc.length)+' aday notu ya da işaret.':''}</p>`;
   d+=`<h2>Notlar</h2><table class="pt"><tr><th style="width:9%">Zaman</th><th style="width:11%">Yazan</th><th style="width:24%">Yetkinlik ve tür</th><th>Not</th></tr>${vis.map(n=>`<tr><td>${fmt(n.t)}</td><td>${n.who==='mentor'?'Mentor':'Aday'}</td><td>${n.mark?'İşaret (sınıflandırılmadı)':esc(n.comp)+'<br><i>'+esc(kindLabel(n))+'</i>'}</td><td>${n.text?esc(n.text):'—'}${q(n)}</td></tr>`).join('')}</table>`;
@@ -839,7 +873,7 @@ function applyFile(f,fh,same){const k=S.tab,s=cur();ready[k]=false;undo=null;mGe
 $('shelveBtn').addEventListener('click',doShelve);
 $('file').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const k=S.tab,s=cur();if(!cValid(s)||s.recDeleted)return;
   if(S.view!=='mentor'&&s.fileName&&s.notes.some(n=>n.who==='mentor')){$('fileWarn').innerHTML='<div class="warn" role="alert">Mentorun notları bu kayda bağlı. Kaydı mentor görünümünden değiştirebilirsiniz; kayıt ve notlar değiştirilmedi.</div>';return}
-  const fh=await hashFile(f);if(S.tab!==k)return;
+  let fh=await hashFile(f,hashProg);if(S.tab!==k)return;if(fh.alt)$('fileWarn').innerHTML='';fh=fhPick(fh,k);
   /* v0.6.0: Dosya önce sınanır; açılamıyorsa notlar, değerlendirme ve önceki kayıt hiç değiştirilmez. */
   const pr=await probeMedia(f);if(S.tab!==k)return;
   if(pr===false){pendingFile=null;$('fileWarn').innerHTML='<div class="warn" role="alert"><b>Bu dosya oynatılamıyor.</b> Dosya bozuk olabilir ya da tarayıcı bu biçimi desteklemiyor. Görüşmenin notları, değerlendirmesi ve önceki kaydı değiştirilmedi. Oynatılabilen bir kayıt seçin (MP3, WAV, M4A, MP4, WebM).</div>';return}
@@ -963,7 +997,7 @@ $('trace').addEventListener('click',e=>{
   if(b.dataset.act==='export'){exportData($('traceMsg'));return}
   if(b.dataset.act==='copy'||b.dataset.act==='copyfull'){const full=b.dataset.act==='copyfull',t=summary(full);const fallback=()=>{$('traceMsg').innerHTML=`<p class="mute">Kopyalama izni verilmedi; metni buradan seçip kopyalayın:</p><textarea style="min-height:220px">${esc(t)}</textarea>`};try{navigator.clipboard.writeText(t).then(()=>{$('traceMsg').innerHTML=full?'<div class="warn">Tam özet panoya kopyalandı. Ad ve not metni içerir; yapıştırdığınız yerden işiniz bitince silin.</div>':'<div class="stamp">Ölçüm özeti panoya kopyalandı; ad ve not metni içermez.</div>'}).catch(fallback)}catch(err){fallback()}}
   if(b.dataset.act==='reset'){$('traceMsg').innerHTML='<div class="warn">Bütün notlar, kararlar, onaylar ve odaklar silinecek; açık kayıtlar oynatıcıdan kaldırılacak. <button type="button" class="btn2" data-act="reset2" style="margin-left:8px">Evet, sıfırla</button></div>'}
-  if(b.dataset.act==='reset2'){const mcl=mclear();S.pk=false;if(pkRec)stopVoice(true);pkCapCtx=null;cqRun=null;vclear();closePocket();pendingFile=null;pendingConsent=null;pendingConsentCand=null;clearMedia();S.sessions={g1:blank(),g2:blank()};S.shelf={g1:[],g2:[]};S.mcs=mcsBlank();focusEdit=false;undo=null;$('toast').hidden=true;save();renderAll();$('traceMsg').innerHTML='<div class="stamp">Sıfırlandı: notlar, kararlar, onaylar ve odaklar silindi; kayıtlar oynatıcıdan kaldırıldı.</div><div id="resetCopy"></div>';mcl.then(ok=>{const el=$('resetCopy');if(!el)return;el.innerHTML=ok===true?'<p class="mute" style="margin:6px 0 0">Kayıtların bu cihazdaki kopyaları da silindi.</p>':'<div class="warn" role="alert">Kayıtların bu cihazdaki kopyaları '+(ok===null?'için silme doğrulanamadı':'silinemedi')+'. Uygulama yeniden açıldığında silme yeniden denenir.</div>'})}
+  if(b.dataset.act==='reset2'){const mcl=mclear();S.pk=false;if(pkRec)stopVoice(true);pkCapCtx=null;cqRun=null;vclear();closePocket();pendingFile=null;pendingConsent=null;pendingConsentCand=null;clearMedia();S.sessions={g1:blank(),g2:blank()};S.shelf={g1:[],g2:[]};S.mcs=mcsBlank();/* v0.13.1: onayı geri çekilen ve silinen kayıtların özet listesi sıfırlamada korunur. */focusEdit=false;undo=null;$('toast').hidden=true;save();renderAll();$('traceMsg').innerHTML='<div class="stamp">Sıfırlandı: notlar, kararlar, onaylar ve odaklar silindi; kayıtlar oynatıcıdan kaldırıldı.</div><div id="resetCopy"></div>';mcl.then(ok=>{const el=$('resetCopy');if(!el)return;el.innerHTML=ok===true?'<p class="mute" style="margin:6px 0 0">Kayıtların bu cihazdaki kopyaları da silindi.</p>':'<div class="warn" role="alert">Kayıtların bu cihazdaki kopyaları '+(ok===null?'için silme doğrulanamadı':'silinemedi')+'. Uygulama yeniden açıldığında silme yeniden denenir.</div>'})}
 });
 /* Yedek, yapısı ve veri tipleri doğrulandıktan sonra tek adımda yüklenir; hata olursa mevcut çalışma değişmez. */
 function parseBackup(t){
@@ -992,11 +1026,25 @@ function parseBackup(t){
   for(const k of['g1','g2'])out[k]=one(st.sessions[k],k);
   out.g2.coach=out.g1.coach=out.g1.coach||out.g2.coach;
   /* v0.13.0: raftaki kayıtlar da aynı doğrulamadan geçer; bozuk olan atlanır, yedeğin geri kalanı yüklenir. */
-  const sh={g1:[],g2:[]};if(st.shelf&&typeof st.shelf==='object')for(const k of['g1','g2'])for(const e of(Array.isArray(st.shelf[k])?st.shelf[k]:[]).slice(0,20)){try{if(!e||typeof e!=='object')continue;const b=one(e.snap,k),rec=b.fileHash||b.fileSig||'';if(!rec||b.recDeleted||sh[k].some(x=>x.rec===rec))continue;sh[k].push({rec,at:str(e.at,60),base:str(e.base,600),snap:b})}catch(err){}}
+  const sh={g1:[],g2:[]},ss={total:0,bad:0,dup:0,noc:0};if(st.shelf&&typeof st.shelf==='object')for(const k of['g1','g2']){const arr=Array.isArray(st.shelf[k])?st.shelf[k]:[];ss.total+=arr.length;
+    for(const e of arr.slice(0,20)){let b;try{if(!e||typeof e!=='object')throw 0;b=one(e.snap,k)}catch(err){ss.bad++;continue}const rec=b.fileHash||b.fileSig||'';
+      if(!rec||b.recDeleted||e.rec!==rec){ss.bad++;continue}if(sh[k].some(x=>x.rec===rec)){ss.dup++;continue}if(b.consent.status!=='gecerli'){ss.noc++;continue}
+      sh[k].push({rec,at:str(e.at,60),base:str(e.base,600),baseName:str(e.baseName,300),snap:b})}
+    if(arr.length>20)ss.bad+=arr.length-20}
+  out.shelfStat=ss;out.revoked=Array.isArray(st.revoked)?st.revoked.filter(x=>typeof x==='string'&&x&&x.length<=600).slice(-500):[];
   out.shelf=sh;return out}
 $('trace').addEventListener('change',e=>{if(e.target.id!=='importFile')return;const f=e.target.files[0];e.target.value='';if(!f)return;
-  f.text().then(t=>{const next=parseBackup(t),nm=mcsFromBackup(t),sh=next.shelf;delete next.shelf;clearMedia();S.sessions=next;S.shelf=sh;S.mcs=nm;mcsAfterLoad();['g1','g2'].forEach(k=>{const s=S.sessions[k];if(s.decision)s.decisionDigest=decDigest(k)});focusEdit=false;undo=null;cqRun=null;stopVoicePlay();
-    renderAll();vsweep();$('traceMsg').innerHTML='<div class="stamp">Yedek doğrulandı ve yüklendi. Sesli notların ses dosyaları yedekte yoktur; bu cihazda bulunmayanlar notlarda öyle gösterilir. Kayıt dosyaları ve form onayları yedekle taşınmaz; her görüşmenin kaydını yeniden seçin, gerekiyorsa formu yeniden onaylayın. Gözlem formları da doğrulanarak yüklendi; yedekte gözlem formu yoksa bu cihazdaki önceki formlar temizlendi.'+mcsImportNote()+'</div>'}).catch(()=>{$('traceMsg').innerHTML='<div class="warn">Bu dosya geçerli bir Pratika teknik deney yedeği değil ya da içeriği bozuk; mevcut çalışmanız değiştirilmedi.</div>'})});
+  f.text().then(t=>{const next=parseBackup(t),nm=mcsFromBackup(t),sh=next.shelf,ss=next.shelfStat,rv=next.revoked;delete next.shelf;delete next.shelfStat;delete next.revoked;
+    /* v0.13.1: bu cihazda onayı geri çekilmiş ya da silinmiş bir kayıt, eski bir yedekle yeniden geçerli hâle getirilemez. */
+    const live=['g1','g2'].filter(k=>{const x=next[k],r=x.fileHash||x.fileSig||'';return !x.recDeleted&&x.consent.status==='gecerli'&&(revHas(r)||revHas(x.consent.hash))});
+    if(live.length){$('traceMsg').innerHTML='<div class="warn" role="alert">Bu yedek, bu cihazda koçi onayı geri çekilmiş ya da silinmiş bir kaydı geçerli gösteriyor ('+live.map(k=>k==='g1'?'Görüşme 1':'Görüşme 2').join(', ')+'). Geri çekilmiş onay yedekle geri getirilemez; yedek yüklenmedi ve mevcut çalışmanız değiştirilmedi.</div>';return}
+    let nrev=0;['g1','g2'].forEach(k=>{sh[k]=sh[k].filter(e=>{if(revHas(e.rec)||revHas(e.snap.consent.hash)){nrev++;return false}return true})});
+    const kept=sh.g1.length+sh.g2.length,lost=ss.total-kept,detail=[ss.bad?ss.bad+' bozuk ya da doğrulanamayan':'',ss.dup?ss.dup+' yinelenen':'',ss.noc?ss.noc+' koçi onayı geçerli olmayan':'',nrev?nrev+' bu cihazda onayı geri çekilmiş ya da silinmiş':''].filter(Boolean).join(', ');
+    if(lost>0&&!confirm('Yedekteki '+ss.total+' raf kaydından '+kept+' tanesi alınabiliyor. Alınamayan '+lost+' kayıt: '+detail+'. Yine de yüklensin mi? Vazgeçerseniz mevcut çalışmanız değişmez.')){$('traceMsg').innerHTML='<div class="warn">Yedek yüklenmedi; mevcut çalışmanız değiştirilmedi. Alınamayan raf kayıtları: '+esc(detail)+'.</div>';return}
+    const nv=['g1','g2'].reduce((a,k)=>a+next[k].notes.filter(n=>n.voice&&!n.voice.deleted).length+sh[k].reduce((c,e)=>c+e.snap.notes.filter(n=>n.voice&&!n.voice.deleted).length,0),0);
+    const shelfNote=(ss.total?' Raf: '+ss.total+' kayıttan '+kept+' tanesi yüklendi'+(lost?'; alınamayan '+lost+' kayıt: '+esc(detail):'')+'.':'')+(nv?' '+nv+' sesli notun ses dosyası yedekte yoktur.':'');
+    rv.forEach(revAdd);clearMedia();S.sessions=next;S.shelf=sh;S.mcs=nm;mcsAfterLoad();['g1','g2'].forEach(k=>{const s=S.sessions[k];if(s.decision)s.decisionDigest=decDigest(k)});focusEdit=false;undo=null;cqRun=null;stopVoicePlay();
+    renderAll();vsweep();$('traceMsg').innerHTML='<div class="stamp">Yedek doğrulandı ve yüklendi. Sesli notların ses dosyaları yedekte yoktur; bu cihazda bulunmayanlar notlarda öyle gösterilir. Kayıt dosyaları ve form onayları yedekle taşınmaz; her görüşmenin kaydını yeniden seçin, gerekiyorsa formu yeniden onaylayın. Gözlem formları da doğrulanarak yüklendi; yedekte gözlem formu yoksa bu cihazdaki önceki formlar temizlendi.'+shelfNote+mcsImportNote()+'</div>'}).catch(()=>{$('traceMsg').innerHTML='<div class="warn">Bu dosya geçerli bir Pratika teknik deney yedeği değil ya da içeriği bozuk; mevcut çalışmanız değiştirilmedi.</div>'})});
 $('consent').addEventListener('click',e=>{if(e.target.closest('[data-act=redelcopy]'))mdelCk(S.tab)});
 $('consent').addEventListener('click',e=>{if(!e.target.closest('[data-act=consent]'))return;const s=cur(),ok=$('cOk').checked,r=$('cRet').value;if(!ok||!RET[r]){$('consentMsg').innerHTML='<div class="warn">Onay kutusunu işaretleyin ve saklama süresini seçin.</div>';return}const pc=pendingConsent&&pendingConsent.k===S.tab?pendingConsent:null;pendingConsent=null;const nc={status:'gecerli',ok:true,at:nowStr(),retention:r,by:S.view==='mentor'?'mentor':'aday',hash:'',withdrawnAt:''};
   if(pc){renderConsent();fileFlow(pc.f,pc.fh,nc);save();return}
@@ -1258,12 +1306,12 @@ self.onmessage=async e=>{const m=e.data;try{
   if(m.local){try{const L=m.local,C=await caches.open('tjs-motor-4.3.2').catch(()=>null);
     const get=async u=>{let r=C?await C.match(u):null;if(!r){r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error('yok');if(C)await C.put(u,r.clone()).catch(()=>{})}return new Uint8Array(await r.arrayBuffer())};
     const hex=async b=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b))).map(x=>x.toString(16).padStart(2,'0')).join('');
-    const bad=async()=>{if(C)for(const u of[L.lib,L.mjs,...L.parts])if(u)await C.delete(u).catch(()=>{});throw new Error('özet tutmuyor')};
+    const bad=async()=>{if(C)for(const u of[L.lib,L.mjs,...L.parts])if(u)await C.delete(u).catch(()=>{});throw new Error('BÜTÜNLÜK')};
     const lb=await get(L.lib);if(await hex(lb)!==L.sha.lib)await bad();
     if(L.mjs){const mb=await get(L.mjs);if(await hex(mb)!==L.sha.mjs)await bad();const ps=[];for(const u of L.parts)ps.push(await get(u));
       let n=0;for(const p of ps)n+=p.length;const wb=new Uint8Array(n);let o=0;for(const p of ps){wb.set(p,o);o+=p.length}if(await hex(wb)!==L.sha.wasm)await bad();
       wp={mjs:URL.createObjectURL(new Blob([mb],{type:'text/javascript'})),wasm:URL.createObjectURL(new Blob([wb],{type:'application/wasm'}))}}
-    lib=URL.createObjectURL(new Blob([lb],{type:'text/javascript'}));src=wp?'depo':'depo+cdn'}catch(err){lib=m.lib;wp=null;src='cdn'}}
+    lib=URL.createObjectURL(new Blob([lb],{type:'text/javascript'}));src=wp?'depo':'depo+cdn'}catch(err){if(err&&err.message==='BÜTÜNLÜK')throw err;lib=m.lib;wp=null;src='cdn'}}
   const T=await import(lib);T.env.allowLocalModels=false;if(wp){T.env.useWasmCache=false;T.env.backends.onnx.wasm.wasmPaths=wp}let last=null;
   for(const dt of m.dtypes){try{asr=await T.pipeline('automatic-speech-recognition',m.model,{device:m.device,dtype:dt,progress_callback:p=>self.postMessage({type:'progress',p:{status:p.status,file:p.file||'',loaded:p.loaded,total:p.total}})});self.postMessage({type:'loaded',dtype:dt,src});return}catch(err){last=err}}
   throw last||new Error('Model yüklenemedi')}
@@ -1312,7 +1360,7 @@ async function trStart(){const k=S.tab,s=cur();if(trJob||trStarting||!urls[k]||!
   const job={id:Date.now(),k,rec:recIdOf(s),model,dev,phase:'load',segs:[],msg:'Kayıt hazırlanıyor…',frac:0};trJob=job;trNote=null;trRender();
   try{const pcm=await trDecode(urls[k]);if(trJob!==job)return;job.dur=pcm.length/16000;job.msg='Model yükleniyor…';trProgress(0);
     /* v0.9.1: ekran kartıyla yüklenemezse işlemciyle ve küçük modelle bir kez daha denenir. */
-    try{await trLoad(job)}catch(e1){if(trJob!==job)return;if(job.dev!=='webgpu')throw e1;job.dev='wasm';job.model='Xenova/whisper-small';job.fell=true;job.msg='Ekran kartıyla yüklenemedi; işlemciyle ve küçük modelle deneniyor (daha yavaş)…';trRender();await trLoad(job)}
+    try{await trLoad(job)}catch(e1){if(trJob!==job)return;if(job.dev!=='webgpu'||/BÜTÜNLÜK/.test(String(e1&&e1.message)))throw e1;job.dev='wasm';job.model='Xenova/whisper-small';job.fell=true;job.msg='Ekran kartıyla yüklenemedi; işlemciyle ve küçük modelle deneniyor (daha yavaş)…';trRender();await trLoad(job)}
     if(trJob!==job)return;job.phase='run';job.t1=performance.now();trRender();
     const parts=trSplit(pcm);let done=0;
     for(const p of parts){if(trJob!==job)return;job.msg='Metne dökülüyor: '+fmt(p.s)+' / '+fmt(job.dur)+' · ses bu bilgisayardan çıkmıyor';trProgress(done/parts.length);
@@ -1323,7 +1371,7 @@ async function trStart(){const k=S.tab,s=cur();if(trJob||trStarting||!urls[k]||!
     const r=v=>Math.round(v*100)/100;
     s2.tr={rec:job.rec,model:job.model,dev:job.dev,src:job.src||'',dtype:job.dtype||'',at:nowStr(),ms:Math.round(ms),dur:r(job.dur),segs:job.segs.map(x=>({s:r(x.s),e:r(x.e),r:x.r,x:x.x,k:'',u:!!x.u}))};
     trNote={k,cls:'stamp',text:'Transkript hazır: '+fmt(job.dur)+' uzunluğundaki kayıt '+fmt(ms/1000)+' içinde metne döküldü.'};save();renderAll()
-  }catch(e){if(trJob!==job)return;trKill();trJob=null;const m=String(e&&e.message||e);trNote={k,cls:'warn',text:'Transkript oluşturulamadı: '+m.slice(0,240)+(/fetch|network|Failed|import/i.test(m)?' İlk kullanımda model ve kütüphane internetten indirilir; bağlantıyı ve kurumsal ağ engellerini kontrol edin.':'')};trRender()}}
+  }catch(e){if(trJob!==job)return;trKill();trJob=null;const m=String(e&&e.message||e);trNote=/BÜTÜNLÜK/.test(m)?{k,cls:'warn',text:'Transkript başlatılmadı: transkript motoru dosyalarının bütünlüğü doğrulanamadı (içerik beklenen özetle uyuşmuyor). Güvenlik nedeniyle işlem durduruldu ve dış kaynağa geçilmedi. Sayfayı yenileyip yeniden deneyin; sürerse uygulama dosyalarının yeniden yüklenmesi gerekir.'}:{k,cls:'warn',text:'Transkript oluşturulamadı: '+m.slice(0,240)+(/fetch|network|Failed|import/i.test(m)?' İlk kullanımda model ve kütüphane internetten indirilir; bağlantıyı ve kurumsal ağ engellerini kontrol edin.':'')};trRender()}}
 function trProgress(f){const j=trJob;if(!j)return;j.frac=f;if(S.tab!==j.k)return;const b=$('trBar'),t=$('trSt');if(b)b.style.width=Math.max(0,Math.min(1,f))*100+'%';if(t)t.textContent=j.msg}
 const trSpk=k=>k==='k'?'Koç':k==='d'?'Koçi':'—';
 const trRow=(x,i,ed)=>`<div class="trrow" data-i="${i}"><button type="button" class="ts" data-trseek="${x.s}" aria-label="${fmt(x.s)} konumuna git">${fmt(x.s)}</button><button type="button" class="trspk${x.k?' '+x.k:''}${x.k&&x.a?' auto':''}" data-trspk="${i}"${ed?'':' disabled'} aria-label="Konuşmacı: ${trSpk(x.k)}">${trSpk(x.k)}</button><div class="trtx${x.x!==x.r?' ed':''}${x.u?' sus':''}"${ed?' contenteditable="plaintext-only"':''} spellcheck="false" data-trtx="${i}">${esc(x.x)}</div></div>`;
@@ -1341,8 +1389,8 @@ function trRender(){const c=$('trCard');if(!c)return;const s=isSession()?cur():n
 /* v0.12.0: konuşmacıların otomatik atanması. Ses yalnızca bu bilgisayarda incelenir: her satır için ses perdesi (YIN yöntemiyle temel frekans),
    ses yüksekliği ve sıfır geçiş oranı çıkarılır; satırlar iki kümeye ayrılır. Kümelerden hangisinin koç olduğu önce elle işaretlenmiş satırlardan,
    yoksa soru cümlelerinin payından, o da eşitse daha az konuşan taraftan çıkarılır. Elle işaretlenmiş satırlara dokunulmaz. */
-function trShare(t){let a=0,b=0;for(const x of t.segs){const d=Math.max(0,x.e-x.s);if(x.k==='k')a+=d;else if(x.k==='d')b+=d}if(a+b<1)return'<p class="mute trshare" id="trShare" hidden></p>';const p=Math.round(100*a/(a+b));
-  const est=t.segs.some(x=>x.k&&x.a);return`<div class="trshare" id="trShare" aria-label="Konuşma payı${est?' (tahmini)':''}"${est?' title="Otomatik etiketlere dayanır; tahminidir."':''}><span class="k">Koç ${est?'≈':''}%${p}</span><i style="--p:${p}%"></i><span class="d">Koçi %${100-p}</span></div>`}
+function trShare(t){let a=0,b=0,tot=0;for(const x of t.segs){const d=Math.max(0,x.e-x.s);tot+=d;if(x.k==='k')a+=d;else if(x.k==='d')b+=d}if(a+b<1)return'<p class="mute trshare" id="trShare" hidden></p>';const p=Math.round(100*a/(a+b));
+  const est=t.segs.some(x=>x.k&&x.a);return`<div class="trshare" id="trShare" aria-label="Konuşma payı${est?' (tahmini)':''}"${est?' title="Otomatik etiketlere dayanır; tahminidir."':''}><span class="k">Koç ${est?'≈':''}%${p}</span><i style="--p:${p}%"></i><span class="d">Koçi %${100-p}</span></div><p class="mute fine" style="margin:2px 0 0">Etiketli satırların süresine göre${tot>0&&(a+b)/tot<0.995?'; metnin %'+Math.round(100*(a+b)/tot)+'’i etiketli, kalanı sayılmadı':''}. Satır içi sessizlikler ayrılmaz; koçluk niteliğinin ölçüsü değildir.</p>`}
 function trFeat(pcm,s,e){const SR=16000,i0=Math.max(0,Math.floor(s*SR)),i1=Math.min(pcm.length,Math.floor(e*SR));if(i1-i0<SR*0.4)return null;
   const W=640,H=640,f0=[],zc=[],en=[];let fr=0;const maxF=250,step=Math.max(1,Math.floor((i1-i0-W)/H/maxF));
   for(let j=i0;j+W<=i1;j+=H*step){let q=0,z=0;for(let n=j;n<j+W;n++){q+=pcm[n]*pcm[n];if(n>j&&(pcm[n]>=0)!==(pcm[n-1]>=0))z++}const r=Math.sqrt(q/W);if(r<0.008)continue;fr++;
@@ -1401,8 +1449,8 @@ function trQuote(s,t){if(!trValid(s))return null;const g=s.tr.segs;let b=-1;for(
   if(xs.length===1&&xs[0].e-xs[0].s>20){const x=xs[0],d=x.e-x.s,qs=Math.max(x.s,Math.min(t-6,x.e-20)),qe=Math.min(x.e,qs+20),w=x.x.split(' '),i0=Math.floor(w.length*(qs-x.s)/d),i1=Math.max(i0+1,Math.ceil(w.length*(qe-x.s)/d));
     return{s:Math.round(qs*100)/100,e:Math.round(qe*100)/100,cut:true,text:(x.k&&!x.a?trSpk(x.k)+': ':'')+(i0>0?'… ':'')+w.slice(i0,i1).join(' ')+(i1<w.length?' …':'')}}
   return{s:xs[0].s,e:xs[xs.length-1].e,text:xs.map(x=>(x.k&&!x.a?trSpk(x.k)+': ':'')+x.x).join(' ')}}
-function trNoteQ(s,n){if(S.view!=='mentor'||!trDesk())return'';const q=trQuote(s,n.t);return q?`<div class="trnq"><span class="mute">Transkript ${fmt(q.s)}–${fmt(q.e)}:</span> “${esc(q.text)}”</div>`:''}
-function trComposer(){const el=$('cTr');if(!el)return;const s=isSession()?cur():null,q=s&&S.view==='mentor'&&trDesk()?trQuote(s,compT):null;el.hidden=!q;el.innerHTML=q?`<span class="mute">Transkript ${fmt(q.s)}–${fmt(q.e)}:</span> “${esc(q.text)}” <button type="button" class="btn2 msm" id="cTrAdd" style="margin-left:6px">Alıntıyı nota ekle</button>`:''}
+function trNoteQ(s,n){if(S.view!=='mentor'||!trDesk())return'';const q=trQuote(s,n.t);return q?`<div class="trnq"><span class="mute">Transkript ${q.cut?'yaklaşık ':''}${fmt(q.s)}–${fmt(q.e)}:</span> “${esc(q.text)}”</div>`:''}
+function trComposer(){const el=$('cTr');if(!el)return;const s=isSession()?cur():null,q=s&&S.view==='mentor'&&trDesk()?trQuote(s,compT):null;el.hidden=!q;el.innerHTML=q?`<span class="mute">Transkript ${q.cut?'yaklaşık ':''}${fmt(q.s)}–${fmt(q.e)}:</span> “${esc(q.text)}” <button type="button" class="btn2 msm" id="cTrAdd" style="margin-left:6px">Alıntıyı nota ekle</button>`:''}
 $('composer').addEventListener('click',e=>{if(!e.target.closest('#cTrAdd'))return;const s=cur(),q=trQuote(s,compT);if(!q)return;const ta=$('cText'),add='“'+q.text+'”';if(!ta.value.includes(add)){ta.value=ta.value.trim()?ta.value.trim()+' '+add:add}ta.focus()});
 $('tMinus').addEventListener('click',trComposer);$('tPlus').addEventListener('click',trComposer);
 $('trCard').addEventListener('click',e=>{const sk=e.target.closest('[data-trseek]');if(sk){seek(Number(sk.dataset.trseek));const el=media();if(urls[S.tab])el.play().catch(()=>{});return}
@@ -1722,7 +1770,7 @@ mPhoneQ.addEventListener('change',()=>{if(S.screen==='mcs'&&S.view==='mentor')re
 function mSignTrack(p){const a=p.split('|');if(a[0]==='s'&&(a[2]==='signName'||a[2]==='signDate')){const s=S.mcs.sessions[+a[1]];if(s)s.signHash=s.signName.trim()&&s.signDate?mHashS(s):''}
   if(a[0]==='crf'&&(a[1]==='signName'||a[1]==='signDate'||a[1]==='attest')){const c=S.mcs.crf;c.signHash=c.signName.trim()&&c.signDate?mHashC():''}}
 $('mcs').addEventListener('input',e=>{const t=e.target.closest('[data-mf]');if(!t||t.type==='radio'||t.type==='checkbox'||t.tagName==='SELECT')return;mSet(t.dataset.mf,t.value);mSignTrack(t.dataset.mf);save();mLive()});
-$('mcs').addEventListener('change',e=>{const pl=e.target.closest('[data-mpull]');if(pl){const [i,m]=pl.dataset.mpull.split('|'),s=S.mcs.sessions[+i],wq=pl.value.startsWith('q:'),nid=wq?pl.value.slice(2):pl.value,n=s&&s.src?S.sessions[s.src].notes.find(x=>x.id===nid):null,q=n&&wq?trQuote(S.sessions[s.src],n.t):null;if(n){const line=`[${fmt(n.t)}] ${n.text}`+(q?` · Transkript ${fmt(q.s)}–${fmt(q.e)}: “${q.text}”`:''),cur0=String(s.ev[m]||'').trim();if(!cur0.includes(line)){s.ev[m]=cur0?cur0+'\n'+line:line;(s.evSrc[m]=Array.isArray(s.evSrc[m])?s.evSrc[m]:[]).push({src:s.src,note:n.id,t:n.t,rec:mRecNow(s.src),round:(S.sessions[s.src].rounds||[]).length,quote:!!q})}const ta=$('mcs').querySelector(`[data-mf="s|${i}|ev|${m}"]`);if(ta)ta.value=s.ev[m];save();mLive()}pl.value='';return}
+$('mcs').addEventListener('change',e=>{const pl=e.target.closest('[data-mpull]');if(pl){const [i,m]=pl.dataset.mpull.split('|'),s=S.mcs.sessions[+i],wq=pl.value.startsWith('q:'),nid=wq?pl.value.slice(2):pl.value,n=s&&s.src?S.sessions[s.src].notes.find(x=>x.id===nid):null,q=n&&wq?trQuote(S.sessions[s.src],n.t):null;if(n){const line=`[${fmt(n.t)}] ${n.text}`+(q?` · Transkript ${q.cut?'yaklaşık ':''}${fmt(q.s)}–${fmt(q.e)}: “${q.text}”`:''),cur0=String(s.ev[m]||'').trim();if(!cur0.includes(line)){s.ev[m]=cur0?cur0+'\n'+line:line;(s.evSrc[m]=Array.isArray(s.evSrc[m])?s.evSrc[m]:[]).push({src:s.src,note:n.id,t:n.t,rec:mRecNow(s.src),round:(S.sessions[s.src].rounds||[]).length,quote:!!q})}const ta=$('mcs').querySelector(`[data-mf="s|${i}|ev|${m}"]`);if(ta)ta.value=s.ev[m];save();mLive()}pl.value='';return}
   const t=e.target.closest('[data-mf]');if(!t)return;const p=t.dataset.mf;if(t.type==='radio'&&!t.checked)return;if(p==='status'){mSetStatus(t.value);return}mSet(p,t.type==='checkbox'?t.checked:t.value);mSignTrack(p);
   if(p==='level'){const M=S.mcs;M.sessions.forEach(s=>{if(mEmpty(s))s.fw=M.level});const k=M.sessions.filter(s=>s.fw!==M.level).length;if(k)showToast(`Yeni gözlemler ve birikimli hesap artık ${M.level} çerçevesiyle. ${k} gözlem kendi çerçevesiyle (${M.level==='PCC'?'ACC':'PCC'}) korunur ve bu hesaba girmez.`,false)}
   if(/\|src$/.test(p)){const s=S.mcs.sessions[+p.split('|')[1]];if(s)s.srcRec=s.src?mRecNow(s.src):''}
