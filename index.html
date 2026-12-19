@@ -376,7 +376,7 @@ const COMPS=['Etik uygulamaları gösterir','Koçluk zihniyetini somutlaştırı
 const METHODS={kayit:'Kayıttan gözlem (kayıt burada incelendi)',canli:'Canlı gözlem (mentor görüşmeye katıldı)',onceden:'Önceden yapılmış gözlem (kayıt daha önce dinlendi)'};
 const TYPES={egitim:'Eğitim içi uygulama',gozlem:'Gözlemlenen koçluk görüşmesi',mentor:'Resmî mentor koçluğu'};
 const LEVELS=['Belirgin ilerleme','Kısmi ilerleme','Değişim görülmedi','Yeterli gözlem oluşmadı'];
-const NOOBS='Yeterli gözlem oluşmadı',VER='Sandbox v0.13.1 · 19.12.2026';
+const NOOBS='Yeterli gözlem oluşmadı',VER='Sandbox v0.13.2 · 19.12.2026';
 const RET={tamam:'Değerlendirme tamamlanınca silinecek',gun30:'En geç 30 gün içinde silinecek',egitim:'Eğitim programı süresince saklanacak'};
 const KEY='pratika-teknik-deney-v1';
 const blank=()=>({type:'egitim',coach:'',coachee:'',date:'',fileName:'',fileSig:'',fileHash:'',fileHashKind:'',dur:0,pos:0,notes:[],decision:'',general:'',obsMethod:'kayit',decisionDigest:'',focus:{comp:'',goal:'',version:1,history:[],evidence:null,evidenceGen:'',evidenceAt:''},focusObs:{level:'',text:'',comp:'',ver:0,goal:''},selfFocus:{level:'',text:'',comp:'',ver:0,goal:''},approval:null,approvalLog:[],consent:{status:'bekleniyor',ok:false,at:'',retention:'',by:'',hash:'',withdrawnAt:''},consentLog:[],corrections:[],rounds:[],recDeleted:null,active:0,time:{play:0,write:0,other:0,idle:0,aday:0,bg:0}});
@@ -891,6 +891,13 @@ function fileFlow(f,fh,nc){const s=cur();
   /* Kayıt kimliği: içerik özeti varsa ona, yoksa ad + boyut + değişiklik zamanına bakılır. */
   const same=!s.fileName||((s.fileHash&&fh.hash)?s.fileHash===fh.hash:(s.fileSig?s.fileSig===sigOf(f):s.fileName===f.name));
   const hasWork=s.notes.length||s.decision||(s.general||'').trim()||s.approval;
+  /* v0.13.2: transkript de emektir. Notu olmayan ama transkripti olan kayıt, başka bir dosya seçilince sessizce silinmez;
+     transkriptiyle rafa kaldırılır. Rafa kaldırılamazsa kullanıcıya sorulur. */
+  if(!same&&!hasWork&&s.tr&&s.fileName){const k=S.tab,old=s.fileName;
+    shelveRec(k).then(ok=>{if(S.tab!==k)return;
+      if(!ok){pendingFile={f,fh,nc};$('fileWarn').innerHTML=`<div class="warn" role="alert"><b>Bu görüşmedeki kaydın transkripti var</b> (${esc(old)}) ve kayıt rafa kaldırılamadı. Başka bir dosyaya geçerseniz transkript silinir.<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="btn2" data-fw="cancel">Vazgeç</button><button type="button" class="btn2" data-fw="fresh">Transkripti sil ve devam et</button></div></div>`;return}
+      const s2=cur();if(nc)commitConsent(s2,nc,fh.hash||sigOf(f));else if(!cValid(s2)){renderAll();showToast('“'+old+'” transkriptiyle rafa kaldırıldı. Yeni kayıt için koçi onayını verip dosyayı yeniden seçin.',false);return}
+      applyFile(f,fh,false);renderAll();showToast('“'+old+'” transkriptiyle rafa kaldırıldı; aynı dosyayı yeniden seçince geri gelir.'+(ok==='kopya'?COPY_WARN:''),false)});return}
   if(same||!hasWork){if(nc)commitConsent(s,nc,fh.hash||sigOf(f));applyFile(f,fh,same);return}
   pendingFile={f,fh,nc};$('fileWarn').innerHTML=`<div class="warn"><b>Bu görüşmenin notları ve değerlendirmesi başka bir kayda bağlı</b> (${esc(s.fileName)}, ${s.notes.length} not). Seçtiğiniz dosyanın içeriği farklı: ${esc(f.name)}. Notlar yeni dosyaya kendiliğinden taşınmaz; birini seçin.<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="btn2" data-fw="keep">Aynı görüşme, notlar kalsın</button><button type="button" class="btn2" data-fw="fresh">Farklı görüşme, notları sil</button><button type="button" class="btn2" data-fw="cancel">Vazgeç</button></div><p class="mute" style="margin:8px 0 0">Önceki kaydın notlarını saklamak isterseniz “Vazgeç” deyip önce “Kaydı çıkar”a basın; notlar rafta kalır ve o dosyayı yeniden seçince geri gelir. Notlar korunursa karar ve form onayı düşer; yeni kayıt dinlenip yeniden değerlendirilir. Değerlendirme geçmişi her iki durumda da korunur; eski turlar önceki kayda bağlı kalır.</p></div>`}
 $('fileWarn').addEventListener('click',e=>{const c=e.target.closest('[data-fc]');if(!c||!pendingConsentCand)return;const s=cur();
