@@ -1,6 +1,6 @@
 # Pratika Sandbox (kurulabilir web uygulaması)
 
-Bu klasör, Pratika teknik deneyinin telefona kurulabilen sürümüdür (Sandbox v0.16.4). Bir DecisionFit Analytics ürün deneyidir; güvenli ticari ürün (Pratika Academy) değildir.
+Bu klasör, Pratika teknik deneyinin telefona kurulabilen sürümüdür (Sandbox v0.17.0). Bir DecisionFit Analytics ürün deneyidir; güvenli ticari ürün (Pratika Academy) değildir.
 
 ## Ne içerir
 
@@ -23,7 +23,17 @@ Yazılı notlar ve gözlem formları "Yedeği indir" ve "Yedeği yükle" ile ba�
 
 Mentor görünümünde, kayıt açıkken "Kaydı çıkar" düğmesi kaydı o görüşmeden kaldırır. Görüşmenin o kayda bağlı bütün çalışması (notlar, işaretler, sesli notlar, transkript, koçi onayı, karar ve turlar) kaydın içerik özetiyle birlikte bu cihazda "rafta" saklanır ve görüşme boşalır. Kayıt dosyasının kendisi rafta tutulmaz; bu cihazdaki kopyası silinir. Aynı dosya yeniden seçildiğinde (raftaki "Geri getir" düğmesiyle ya da doğrudan "Dosya seç" ile) çalışma olduğu gibi geri gelir; o sırada başka bir kayıt açıksa o da kendiliğinden rafa kalkar. Dosya, adına değil içeriğine göre tanınır. Her görüşmenin rafı ayrıdır ve en çok 20 kayıt tutar. İkinci görüşme başladıysa birinci görüşmenin kaydı çıkarılamaz, çünkü gelişim odağı o kayda dayanır. Raf, "Yedek al" ile alınan yedeğe girer ve yedek yüklenirken doğrulanır; "Tüm notları sıfırla" rafı da boşaltır. "Notlarıyla sil" bir raf kaydını kalıcı olarak siler. Gözlem formlarına daha önce aktarılmış kanıtlar formda kalır ve hangi kayıttan geldikleri gösterilir.
 
-### v0.16.4 (20.12.2026): aktarım düğmeleri kendi dosyasına bağlı
+### v0.17.0 (20.12.2026): gelişim izi ekranı sadeleşti
+
+Yalnızca görünüm değişti; hesaplama kuralları, veri ve diğer ekranlar aynıdır.
+
+- Mentor görünümünde "Gelişim izi" ekranı önce özet, sonra görsel, en sonda ayrıntı sırasıyla açılır: tek cümlelik özet, dört sayı kutusu (değerlendirilen görüşme, güçlü an, gelişim alanı, dönüm noktası), yetkinlik başına yatay çubuklar, "Bu dönemin odağı" kutusu, görüşmelere göre küçük bir eğilim çizgisi ve görüşme kutuları.
+- Yetkinlik ve görüşme tablosu, listelerin dayanağı, dönüm noktaları ve "Odak izi: Görüşme 1 → Görüşme 2" bölümü kapalı açılır; tıklanınca görünür.
+- Çubuklar ve eğilim çizgisi yalnızca değerlendirilen görüşmelerdeki mentor notlarının sayımıdır. Eğilim çizgisi güçlü an notlarının payını gösterir; puan ya da ölçülmüş gelişim düzeyi değildir.
+
+Sınama: t22–t36, 232 otomatik kontrol, tamamı geçiyor (yapay veri, masaüstü Chromium).
+
+## v0.16.4 (20.12.2026): aktarım düğmeleri kendi dosyasına bağlı
 
 v0.16.3 incelemesindeki dört bulgu düzeltildi; başka hiçbir işlev değişmedi.
 
