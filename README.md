@@ -1,6 +1,6 @@
 # Pratika Sandbox (kurulabilir web uygulaması)
 
-Bu klasör, Pratika teknik deneyinin telefona kurulabilen sürümüdür (Sandbox v0.14.2). Bir DecisionFit Analytics ürün deneyidir; güvenli ticari ürün (Pratika Academy) değildir.
+Bu klasör, Pratika teknik deneyinin telefona kurulabilen sürümüdür (Sandbox v0.16.0). Bir DecisionFit Analytics ürün deneyidir; güvenli ticari ürün (Pratika Academy) değildir.
 
 ## Ne içerir
 
@@ -22,6 +22,59 @@ Yazılı notlar ve gözlem formları "Yedeği indir" ve "Yedeği yükle" ile ba�
 ## Kaydı çıkarma ve raf (v0.13.0)
 
 Mentor görünümünde, kayıt açıkken "Kaydı çıkar" düğmesi kaydı o görüşmeden kaldırır. Görüşmenin o kayda bağlı bütün çalışması (notlar, işaretler, sesli notlar, transkript, koçi onayı, karar ve turlar) kaydın içerik özetiyle birlikte bu cihazda "rafta" saklanır ve görüşme boşalır. Kayıt dosyasının kendisi rafta tutulmaz; bu cihazdaki kopyası silinir. Aynı dosya yeniden seçildiğinde (raftaki "Geri getir" düğmesiyle ya da doğrudan "Dosya seç" ile) çalışma olduğu gibi geri gelir; o sırada başka bir kayıt açıksa o da kendiliğinden rafa kalkar. Dosya, adına değil içeriğine göre tanınır. Her görüşmenin rafı ayrıdır ve en çok 20 kayıt tutar. İkinci görüşme başladıysa birinci görüşmenin kaydı çıkarılamaz, çünkü gelişim odağı o kayda dayanır. Raf, "Yedek al" ile alınan yedeğe girer ve yedek yüklenirken doğrulanır; "Tüm notları sıfırla" rafı da boşaltır. "Notlarıyla sil" bir raf kaydını kalıcı olarak siler. Gözlem formlarına daha önce aktarılmış kanıtlar formda kalır ve hangi kayıttan geldikleri gösterilir.
+
+### v0.16.2 (20.12.2026): birleştirme ve ses doğrulama düzeltmeleri
+
+Yeni özellik eklenmedi; v0.16.1 incelemesindeki bulgular ele alındı.
+
+- **Silinen görüşme sonu notu geri gelmez:** alan boşaltılınca silme zamanı kaydedilir. Öteki cihazda sonradan silinen not burada da silinir (silinen metin birleştirme raporunda gösterilir); burada sonradan silinen not eski bir aktarım dosyasından geri alınmaz.
+- **Aynı metinde en yeni düzenleme zamanı korunur.** Çakışma raporunda korunmayan metin kesilmeden gösterilir.
+- **Ses içeriği doğrulanır:** aktarım dosyası her ses için SHA-256 özeti ve ses sürümü taşır. Alırken sesin ilk baytlarındaki kap imzası (WebM, MP4/M4A, Ogg, WAV, MP3, FLAC, CAF), özet ve sürüm doğrulanır; tutmayan ses alınmaz. Sesin baştan sona çözülebildiği sınanmaz.
+- **Gelişim kartı:** değerlendirilen görüşme, bunlardan yetkinlik gözlemi olan ve değerlendirilmemiş görüşme ayrı sayılır; bir yetkinliğin son gözlemi eskiyse hangi görüşmelerde yeni gözlem bulunmadığı yazılır.
+- **Hazırlık kartı:** "Bu görüşme tamamlandı" ayrı bir işarettir; not girmek görüşmeyi tamamlanmış saymaz.
+
+Sınama: t22–t35, 215 otomatik kontrol, tamamı geçiyor (yapay veri, masaüstü Chromium). Gerçek telefon ve gerçek Whisper modeliyle kabul sınaması yapılmadı. t01–t21 arası eski sınamalar bu pakette yoktur.
+
+## v0.16.1 (20.12.2026): örnek kartlar ve bağımsız inceleme düzeltmeleri
+
+Yeni özellik eklenmedi; v0.16.0 incelemesindeki bulgular ele alındı ve kartların kurgusal örneği eklendi.
+
+- **Örnek kartı göster:** "Gelişim izi" ekranındaki düğme, kurgusal koç adayı Ayşe Demir'in beş görüşmesiyle doldurulmuş gelişim kartını (mentor görünümü) ve hazırlık kartını (aday görünümü) açar. Örnek çalışma durumuna hiçbir şey yazmaz; "Örneği kapat" ile gerçek duruma dönülür.
+- **Gelişim kartı:** kararı verilmiş görüşme "değerlendirilen", verilmemiş olan "taslak"tır; taslak tabloda işaretli görünür, listelere girmez. Üç liste vardır ve her yetkinlik yalnızca birine düşer: güçlü gözlenen davranışlar, ilerleme belirtileri, üzerinde çalışılacak alanlar. Koç adayı adı girilmemiş arşiv kaydı karta alınmaz.
+- **Hazırlık kartı:** koçi seçilir (varsayılan: en son görüşmenin koçisi); koçi adı boş görüşme hiçbir karta girmez; tamamlanan görüşme, görüşme sonu notu girilmiş görüşmedir; eski adımların hangi görüşmeden kaldığı yazılır; mentorun dönüm noktaları ayrı ve kapalı bir bölümdedir; hazırlık notu koçiye özgüdür.
+- **Birleştirme:** görüşme sonu notları ve hazırlık notu alan alan birleşir; iki cihazda farklıysa sonradan yazılan tutulur, öteki metin raporda gösterilir.
+- **Sesli notlar:** arşive kaldırılmış kaydın sesli notu aktarım dosyasına girer; biçimi geçersiz ses dosyada yok sayılır, içi boş ya da kaydedilemeyen ses kimliğiyle raporlanır.
+- **Arşiv şeridi:** en yeni üç kayıt görünür, kalanı "Tüm görüşmeleri göster" altında açılır.
+
+Sınama: t22–t34, 201 otomatik kontrol, tamamı geçiyor (yapay veri, masaüstü Chromium). Gerçek telefon ve gerçek model sınaması yapılmadı.
+
+## v0.16.0 (20.12.2026): gelişim kartı ve görüşmeye hazırlık kartı
+
+İki özet kartı eklendi. İkisi de yapay zekâ kullanmaz; mentorun ve koçun kendi girdiği notların sayımı ve dökümüdür.
+
+Koç adayı gelişim kartı (mentor görünümü, "Gelişim izi" ekranının başında). Değerlendirilen görüşmeler üzerinden görüşme, mentor gözlemi ve dönüm noktası sayılarını; yetkinlik ve görüşmeye göre güçlü an ve gelişim alanı sayılarını gösteren bir tabloyu; güçlü gözlenen ve geliştirilmesi gereken alanları dayanak görüşmeleriyle; sonraki görüşmenin gelişim odağını ve dönüm noktalarını gösterir. Kaydı açık görüşmedeki dönüm noktasına tıklanınca o ana gidilir. Kart otomatik puanlama ya da ICF değerlendirmesi değildir.
+
+Görüşmeye hazırlık kartı (koç, yani aday görünümü). Koç her görüşmeden sonra dört kısa alan doldurur: bugünkü önemli keşif, alınan karar, sonraki adımlar, açık kalan konu. Kart bunlardan koçinin katettiği yolu, önceki görüşmede belirlenen adımları, açık konuları ve koçun kendi işaretlediği dönüm noktalarını derler; adımlardan ve açık konulardan kalıpla soru önerileri üretir; koçun hazırlık notu için bir alan sunar. Mentor bu kartı görmez.
+
+Sınırlar. Kartlar bu teknik deneyin tek çalışma alanındaki iki görüşmeyi ve arşivde aynı koç adayı adına kayıtlı görüşmeleri kullanır; eşleştirme ada göredir. Gerçek üründe aday ve koçi için değişmez kimlik, mentor değerlendirmeleri ile koçun koçi notlarının ayrı saklanması ve erişim yetkileri gerekir. Hazırlık kartı koçiye ait bilgi içerir; teknik deneyde yalnızca kurgusal koçi bilgisi kullanılmalıdır.
+
+### v0.15.0 (20.12.2026): dönüm noktaları, görüşme arşivi, sade ekran
+
+Dönüm noktaları. Bir not, güçlü an ya da gelişim alanı seçiminden bağımsız olarak "dönüm noktası" diye işaretlenebilir ve türü seçilir: kaçırılan fırsat, güçlü soru, güçlü meydan okuma, farkındalık anı, güçlü yansıtma, anlamlı sessizlik, duygusal değişim, yön değiştiren an. Dönüm noktaları zaman çizgisinde kırmızı yuvarlak noktayla, not listesinde etiketiyle görünür; "Dönüm noktaları" süzgeci yalnızca bu notları listeler; Word ve PDF dökümüne, yedeğe ve cihazlar arası birleştirmeye girer. İşaretlemeyi mentor yapar; uygulama kendiliğinden dönüm noktası ilan etmez.
+
+Görüşme arşivi. Çıkarılan kayıtlar artık değerlendirme ekranında değil, sol şeritte "Görüşme arşivi" başlığı altında sade bir liste olarak durur (dar ekranda küçük bir kart). Kayıtlar dosya adıyla değil, koç adayı, koçi ve görüşme tarihinden üretilen adla listelenir; dosyanın kendisi yeniden adlandırılmaz ve dosya adı ipucunda görünür. Arşiv bu teknik deneyde tek çalışma alanına aittir: adaya özgü bağımsız arşiv, değişmez aday kimliğine dayalı veri modeliyle ticari üründe (Mentor Pilot) yapılacaktır.
+
+Sade ekran. Sürüm satırı ve "gerçek giriş yoktur" notu sol şeritten "Ölçüm ve yedek" ekranına, klavye kısayolları "Not ekle" düğmesinin ipucuna, görüşme türü açıklaması tür seçiminin ipucuna taşındı.
+
+Güvenilirlik (dördüncü ve beşinci bağımsız inceleme). Not oluşturma, işareti sınıflandırma, düzenleme ve ses ekleme düzenleme zamanını günceller. Yalnızca sesi değişen not da birleştirmede güncellenir. Yeni ses sürümü ancak ses dosyası aktarım dosyasında bulunuyorsa kabul edilir; yoksa bu cihazdaki ses ve metni birlikte korunur ve bildirilir; kabul edilen ses kalıcı yazılamazsa eski ses silinir ve not "ses bu cihazda yok" diye işaretlenir. Eski sürümlerde zamansız kaydedilmiş silmeler, notun eski kopyasıyla geri gelmez. Telefondaki aktarım düğmesi yalnızca açık görüşmeyi taşır; böyle bir dosya bilgisayarda "yerine koy" ile yüklense bile öteki görüşme, arşiv ve gözlem formları kalır. Aktarım dosyası hazırlanırken çalışma durumunun anlık kopyası kullanılır. Paylaşım izni dolarsa "Şimdi paylaş" düğmesi çıkar.
+
+Kalan sınırlar: aktarım dosyası şifresizdir; öteki cihazda geri çekilen onay bu cihazda kendiliğinden uygulanmaz; eski kısmi özetle tanınmış kayıtlar birleştirilemez; gerçek telefonla uçtan uca sınama kurucu tarafından yapılmaktadır.
+
+### v0.14.3 (20.12.2026): telefonda aktarım düğmesi
+
+Kurucunun telefon denemesinde aktarım düğmesi bulunamadı: düğme yalnızca "Ölçüm ve yedek" ekranının en altındaydı. Telefonda artık not girildiği anda, "Not ekle" ve "Dinleme modu" düğmelerinin hemen altında "Notları bilgisayara aktar" düğmesi görünür ve sesli not sayısını yazar; aynı düğme Notlar bölmesinde de vardır. Basınca telefonun paylaşım menüsü açılır. Android .json uzantılı dosyayı paylaştırmadığı için dosya düz metin (.txt) olarak paylaşılır; içerik aynıdır ve bilgisayarda "Yedekten yükle" ikisini de kabul eder. Paylaşım desteklenmiyorsa dosya İndirilenler klasörüne kaydedilir.
+
+Ayrıca: olağan yedek yayındaki sitede de dosya olarak iner (önceden metin kutusunda gösteriliyordu); uygulama tarayıcıdan verisini kalıcı saklamasını ister ve sonucu "Ölçüm ve yedek" ekranında gösterir; Android (WebM/Opus) ve iPhone (MP4/AAC) biçimindeki sesli notların bilgisayar tarayıcısında açılıp yazıya dökülebildiği, ffmpeg ile üretilmiş örneklerle sınandı. Bunlar gerçek telefon kayıtları değildir.
 
 ### v0.14.2 (20.12.2026): birleştirme güvenilirliği
 
