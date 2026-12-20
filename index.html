@@ -378,7 +378,7 @@ const COMPS=['Etik uygulamaları gösterir','Koçluk zihniyetini somutlaştırı
 const METHODS={kayit:'Kayıttan gözlem (kayıt burada incelendi)',canli:'Canlı gözlem (mentor görüşmeye katıldı)',onceden:'Önceden yapılmış gözlem (kayıt daha önce dinlendi)'};
 const TYPES={egitim:'Eğitim içi uygulama',gozlem:'Gözlemlenen koçluk görüşmesi',mentor:'Resmî mentor koçluğu'};
 const LEVELS=['Belirgin ilerleme','Kısmi ilerleme','Değişim görülmedi','Yeterli gözlem oluşmadı'];
-const NOOBS='Yeterli gözlem oluşmadı',VER='Sandbox v0.16.2 · 20.12.2026';
+const NOOBS='Yeterli gözlem oluşmadı',VER='Sandbox v0.16.3 · 20.12.2026';
 try{document.querySelectorAll('.ver').forEach(e=>{e.textContent='· '+VER.split(' · ')[0]})}catch(e){}
 /* v0.14.3: tarayıcıdan bu sitenin verisini kendiliğinden silmemesi istenir (notlar, sesli notlar, kayıt kopyası). Tarayıcı reddedebilir; sonuç Ölçüm ve yedek ekranında gösterilir. */
 let persistState='';try{if(navigator.storage&&navigator.storage.persisted){navigator.storage.persisted().then(p=>{if(p){persistState='kalici';return}return navigator.storage.persist?navigator.storage.persist().then(q=>{persistState=q?'kalici':'gecici'}):(persistState='gecici')}).catch(()=>{})}}catch(e){}
@@ -1573,6 +1573,9 @@ async function vtRun(){if(vtOn)return;if(trJob||trStarting){showToast('Önce sü
 /* v0.14.0: telefondan bilgisayara aktarım dosyası. Olağan yedeğe ek olarak sesli notların ses dosyalarını da taşır. */
 const blobB64=b=>new Promise(res=>{try{const r=new FileReader();r.onload=()=>res(String(r.result||''));r.onerror=()=>res('');r.readAsDataURL(b)}catch(e){res('')}});
 let xferFile=null;
+/* v0.16.3: paylaşım menüsü açılamazsa dosya aynı yerde cihaza indirilir; hata adı gösterilir. Kullanıcı başka ekrana yönlendirilmez. */
+function xferDownload(t,name){try{const u=URL.createObjectURL(new Blob([t],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return true}catch(e){return false}}
+const xferDlMsg=(name,info,why)=>'<div class="stamp">'+(why?'<b>Paylaşım menüsü açılamadı'+(why===true?'':' ('+esc(why)+')')+'; dosya bunun yerine indirildi.</b> ':'')+'Aktarım dosyası bu cihazın İndirilenler klasörüne kaydedildi ('+esc(name)+'). '+esc(info)+' Telefonda Dosyalarım → İndirilenler içinden dosyayı bulup Quick Share, e-posta, Drive ya da USB ile bilgisayarınıza gönderin; bilgisayarda Pratika\'da “Ölçüm ve yedek” ekranında “Yedekten yükle” ile açın.</div>';
 async function exportVoices(target,scope){sync();
   /* v0.15.0: çalışma durumunun anlık kopyası alınır; dosya hazırlanırken yapılan değişiklik pakete yarım girmez. scope verilirse yalnızca o görüşme taşınır. */
   const C=JSON.parse(JSON.stringify(S)),sc=scope==='g1'||scope==='g2'?scope:'';
@@ -1588,9 +1591,12 @@ async function exportVoices(target,scope){sync();
     try{if(!navigator.canShare({files:[f]}))continue;await navigator.share({files:[f],title:'Pratika aktarım dosyası'});target.innerHTML=done(f);return}
     catch(e){if(e&&e.name==='AbortError'){target.innerHTML='<div class="warn">Paylaşım iptal edildi. Yeniden denemek için düğmeye tekrar basın.</div>';return}
       /* dosya hazırlanırken tarayıcının paylaşım izni dolduysa: dosya hazır, paylaşım için bir dokunuş daha istenir */
-      if(e&&e.name==='NotAllowedError'){xferFile={f,html:done(f)};target.innerHTML='<div class="stamp">Aktarım dosyası hazır. <button type="button" class="btn" data-xshare="1" style="margin-left:6px">Şimdi paylaş</button></div>';return}}}}
-  try{const u=URL.createObjectURL(new Blob([t],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);target.innerHTML='<div class="stamp">Aktarım dosyası bu cihazın İndirilenler klasörüne kaydedildi ('+esc(name)+'). '+esc(info)+' Dosyayı bilgisayara gönderip Pratika\'da “Ölçüm ve yedek” ekranında “Yedekten yükle” ile açın.</div>'}catch(e){target.innerHTML='<div class="warn">Aktarım dosyası oluşturulamadı.</div>'}}
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-xshare]');if(!b||!xferFile)return;const x=xferFile,box=b.closest('.stamp')||b.parentElement;try{await navigator.share({files:[x.f],title:'Pratika aktarım dosyası'});xferFile=null;box.outerHTML=x.html}catch(er){if(!(er&&er.name==='AbortError'))showToast('Paylaşım açılamadı. “Ölçüm ve yedek” ekranındaki “Sesli notlarla aktar” ile dosyayı indirebilirsiniz.',false)}});
+      if(e&&e.name==='NotAllowedError'){xferFile={f,html:done(f),t,name,info};target.innerHTML='<div class="stamp">Aktarım dosyası hazır. <span style="display:inline-flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button type="button" class="btn" data-xshare="1">Şimdi paylaş</button><button type="button" class="btn2" data-xdl="1">Dosyayı indir</button></span></div>';return}}}}
+  target.innerHTML=xferDownload(t,name)?xferDlMsg(name,info,''):'<div class="warn">Aktarım dosyası oluşturulamadı.</div>'}
+document.addEventListener('click',async e=>{const d=e.target.closest('[data-xdl]');if(d&&xferFile){const x=xferFile,box=d.closest('.stamp')||d.parentElement;if(xferDownload(x.t,x.name)){xferFile=null;box.outerHTML=xferDlMsg(x.name,x.info,'')}else showToast('Dosya indirilemedi.',false);return}
+  const b=e.target.closest('[data-xshare]');if(!b||!xferFile)return;const x=xferFile,box=b.closest('.stamp')||b.parentElement;try{await navigator.share({files:[x.f],title:'Pratika aktarım dosyası'});xferFile=null;box.outerHTML=x.html}catch(er){if(er&&er.name==='AbortError')return;
+    /* ikinci dokunuşta da açılmadıysa: dosya hemen indirilir */
+    if(xferDownload(x.t,x.name)){xferFile=null;box.outerHTML=xferDlMsg(x.name,x.info,(er&&er.name)||true)}else showToast('Paylaşım açılamadı ve dosya indirilemedi'+(er&&er.name?' ('+er.name+')':'')+'.',false)}});
 async function importVoices(txt,allow){let o;try{o=JSON.parse(txt)}catch(e){return{ok:0,fail:0,failIds:[]}}const v=o&&o.voices;if(!v||typeof v!=='object')return{ok:0,fail:0,failIds:[]};const failIds=[];const cnt={};const see=n=>{if(n.voice&&!n.voice.deleted)cnt[n.id]=(cnt[n.id]||0)+1};['g1','g2'].forEach(k=>{S.sessions[k].notes.forEach(see);shelfOf(k).forEach(e=>e.snap.notes.forEach(see))});
   /* aynı kimlik birden çok notta geçiyorsa ses hangi nota ait bilinemez: alınmaz */
   let ok=0,fail=0,tot=0;for(const id of Object.keys(v).slice(0,2000)){const d=v[id];if(!cnt[id]||(allow&&!allow.has(id)))continue;if(cnt[id]>1){fail++;continue}/* v0.16.1: biçim ve boyut hataları da ses kimliğiyle raporlanır */if(!voiceOk(d)){fail++;failIds.push(id);continue}tot+=d.length;if(tot>90*1048576){fail++;failIds.push(id);continue}

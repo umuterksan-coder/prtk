@@ -23,7 +23,16 @@ Yazılı notlar ve gözlem formları "Yedeği indir" ve "Yedeği yükle" ile ba�
 
 Mentor görünümünde, kayıt açıkken "Kaydı çıkar" düğmesi kaydı o görüşmeden kaldırır. Görüşmenin o kayda bağlı bütün çalışması (notlar, işaretler, sesli notlar, transkript, koçi onayı, karar ve turlar) kaydın içerik özetiyle birlikte bu cihazda "rafta" saklanır ve görüşme boşalır. Kayıt dosyasının kendisi rafta tutulmaz; bu cihazdaki kopyası silinir. Aynı dosya yeniden seçildiğinde (raftaki "Geri getir" düğmesiyle ya da doğrudan "Dosya seç" ile) çalışma olduğu gibi geri gelir; o sırada başka bir kayıt açıksa o da kendiliğinden rafa kalkar. Dosya, adına değil içeriğine göre tanınır. Her görüşmenin rafı ayrıdır ve en çok 20 kayıt tutar. İkinci görüşme başladıysa birinci görüşmenin kaydı çıkarılamaz, çünkü gelişim odağı o kayda dayanır. Raf, "Yedek al" ile alınan yedeğe girer ve yedek yüklenirken doğrulanır; "Tüm notları sıfırla" rafı da boşaltır. "Notlarıyla sil" bir raf kaydını kalıcı olarak siler. Gözlem formlarına daha önce aktarılmış kanıtlar formda kalır ve hangi kayıttan geldikleri gösterilir.
 
-### v0.16.2 (20.12.2026): birleştirme ve ses doğrulama düzeltmeleri
+### v0.16.3 (20.12.2026): paylaşım açılamazsa dosya indirilir
+
+Gerçek Samsung telefon denemesinde bulunan tek sorun düzeltildi; başka hiçbir işlev değişmedi.
+
+- Telefonda aktarım dosyası için paylaşım menüsü açılamazsa dosya aynı yerde İndirilenler klasörüne indirilir ve hata adı ekranda gösterilir. Önceki sürüm kullanıcıyı "Ölçüm ve yedek" ekranına yönlendiriyordu; oradaki düğme de aynı paylaşım yolunu denediği için dosya telefondan çıkarılamıyordu.
+- "Şimdi paylaş" düğmesinin yanında "Dosyayı indir" düğmesi vardır.
+
+Sınama: t22–t36, 222 otomatik kontrol, tamamı geçiyor (yapay veri, masaüstü Chromium). Paylaşım menüsünün gerçek telefonda neden açılmadığı bilinmiyor; düzeltme gerçek telefonda henüz doğrulanmadı.
+
+## v0.16.2 (20.12.2026): birleştirme ve ses doğrulama düzeltmeleri
 
 Yeni özellik eklenmedi; v0.16.1 incelemesindeki bulgular ele alındı.
 
