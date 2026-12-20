@@ -1,6 +1,6 @@
 # Pratika Sandbox (kurulabilir web uygulaması)
 
-Bu klasör, Pratika teknik deneyinin telefona kurulabilen sürümüdür (Sandbox v0.16.0). Bir DecisionFit Analytics ürün deneyidir; güvenli ticari ürün (Pratika Academy) değildir.
+Bu klasör, Pratika teknik deneyinin telefona kurulabilen sürümüdür (Sandbox v0.16.4). Bir DecisionFit Analytics ürün deneyidir; güvenli ticari ürün (Pratika Academy) değildir.
 
 ## Ne içerir
 
@@ -23,7 +23,20 @@ Yazılı notlar ve gözlem formları "Yedeği indir" ve "Yedeği yükle" ile ba�
 
 Mentor görünümünde, kayıt açıkken "Kaydı çıkar" düğmesi kaydı o görüşmeden kaldırır. Görüşmenin o kayda bağlı bütün çalışması (notlar, işaretler, sesli notlar, transkript, koçi onayı, karar ve turlar) kaydın içerik özetiyle birlikte bu cihazda "rafta" saklanır ve görüşme boşalır. Kayıt dosyasının kendisi rafta tutulmaz; bu cihazdaki kopyası silinir. Aynı dosya yeniden seçildiğinde (raftaki "Geri getir" düğmesiyle ya da doğrudan "Dosya seç" ile) çalışma olduğu gibi geri gelir; o sırada başka bir kayıt açıksa o da kendiliğinden rafa kalkar. Dosya, adına değil içeriğine göre tanınır. Her görüşmenin rafı ayrıdır ve en çok 20 kayıt tutar. İkinci görüşme başladıysa birinci görüşmenin kaydı çıkarılamaz, çünkü gelişim odağı o kayda dayanır. Raf, "Yedek al" ile alınan yedeğe girer ve yedek yüklenirken doğrulanır; "Tüm notları sıfırla" rafı da boşaltır. "Notlarıyla sil" bir raf kaydını kalıcı olarak siler. Gözlem formlarına daha önce aktarılmış kanıtlar formda kalır ve hangi kayıttan geldikleri gösterilir.
 
-### v0.16.3 (20.12.2026): paylaşım açılamazsa dosya indirilir
+### v0.16.4 (20.12.2026): aktarım düğmeleri kendi dosyasına bağlı
+
+v0.16.3 incelemesindeki dört bulgu düzeltildi; başka hiçbir işlev değişmedi.
+
+- Her hazır aktarım dosyasının kimliği vardır; "Şimdi paylaş" ve "Dosyayı indir" yalnızca kendi dosyasını gönderir. Yeni bir aktarım hazırlanınca öncekinin düğmeleri kaldırılır. Bir aktarım hazırlanırken ikincisi başlatılamaz.
+- Paylaşım ilk denemede başka bir hatayla açılmazsa (örneğin DataError) hata adı indirme bildiriminde gösterilir.
+- Bildirim "indirilmesi başlatıldı" der ve İndirilenler bölümünün kontrol edilmesini ister; uygulama indirmenin tamamlandığını göremez.
+- Bu dosyanın girişindeki sürüm numarası düzeltildi.
+
+Gerçek cihaz: v0.16.3 ile Samsung telefonda aktarım dosyasının indirilmesi gerçekleşti (kurucu denemesi, 20.12.2026). Telefon ve bilgisayar arasında yarı yarıya değerlendirme ve birleştirme denemesi henüz yapılmadı.
+
+Sınama: t22–t36, 226 otomatik kontrol, tamamı geçiyor (yapay veri, masaüstü Chromium).
+
+## v0.16.3 (20.12.2026): paylaşım açılamazsa dosya indirilir
 
 Gerçek Samsung telefon denemesinde bulunan tek sorun düzeltildi; başka hiçbir işlev değişmedi.
 
