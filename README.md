@@ -1,6 +1,6 @@
 # Pratika Sandbox (kurulabilir web uygulaması)
 
-Bu klasör, Pratika teknik deneyinin telefona kurulabilen sürümüdür (Sandbox v0.17.0). Bir DecisionFit Analytics ürün deneyidir; güvenli ticari ürün (Pratika Academy) değildir.
+Bu klasör, Pratika teknik deneyinin telefona kurulabilen sürümüdür (Sandbox v0.17.1). Bir DecisionFit Analytics ürün deneyidir; güvenli ticari ürün (Pratika Academy) değildir.
 
 ## Ne içerir
 
@@ -23,7 +23,13 @@ Yazılı notlar ve gözlem formları "Yedeği indir" ve "Yedeği yükle" ile ba�
 
 Mentor görünümünde, kayıt açıkken "Kaydı çıkar" düğmesi kaydı o görüşmeden kaldırır. Görüşmenin o kayda bağlı bütün çalışması (notlar, işaretler, sesli notlar, transkript, koçi onayı, karar ve turlar) kaydın içerik özetiyle birlikte bu cihazda "rafta" saklanır ve görüşme boşalır. Kayıt dosyasının kendisi rafta tutulmaz; bu cihazdaki kopyası silinir. Aynı dosya yeniden seçildiğinde (raftaki "Geri getir" düğmesiyle ya da doğrudan "Dosya seç" ile) çalışma olduğu gibi geri gelir; o sırada başka bir kayıt açıksa o da kendiliğinden rafa kalkar. Dosya, adına değil içeriğine göre tanınır. Her görüşmenin rafı ayrıdır ve en çok 20 kayıt tutar. İkinci görüşme başladıysa birinci görüşmenin kaydı çıkarılamaz, çünkü gelişim odağı o kayda dayanır. Raf, "Yedek al" ile alınan yedeğe girer ve yedek yüklenirken doğrulanır; "Tüm notları sıfırla" rafı da boşaltır. "Notlarıyla sil" bir raf kaydını kalıcı olarak siler. Gözlem formlarına daha önce aktarılmış kanıtlar formda kalır ve hangi kayıttan geldikleri gösterilir.
 
-### v0.17.0 (20.12.2026): gelişim izi ekranı sadeleşti
+### v0.17.1 (20.12.2026): gelişim izi kartının yeni görünümü
+
+Yalnızca görünüm değişti. Kurucunun beğendiği örnek tasarıma göre kart yeniden çizildi: büyük başlık ve tek satırlık özet, simgeli dört sayı kutusu, yetkinlik başına ince çubuk ve not sayısı, "Odak" kutusu, görüşme kutuları (güçlü an / mentor notu, dönüm noktası bayrağı, taslak işareti) ve kapalı açılan ayrıntılar. Eğilim çizgisi "Yetkinlik ve görüşme tablosu" ayrıntısına taşındı. Hesaplama kuralları aynıdır.
+
+Sınama: t22–t36, 232 otomatik kontrol, tamamı geçiyor (yapay veri, masaüstü Chromium).
+
+## v0.17.0 (20.12.2026): gelişim izi ekranı sadeleşti
 
 Yalnızca görünüm değişti; hesaplama kuralları, veri ve diğer ekranlar aynıdır.
 
