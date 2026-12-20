@@ -1,6 +1,6 @@
 # Pratika Sandbox (kurulabilir web uygulaması)
 
-Bu klasör, Pratika teknik deneyinin telefona kurulabilen sürümüdür (Sandbox v0.19.0). Bir DecisionFit Analytics ürün deneyidir; güvenli ticari ürün (Pratika Academy) değildir.
+Bu klasör, Pratika teknik deneyinin telefona kurulabilen sürümüdür (Sandbox v0.19.1). Bir DecisionFit Analytics ürün deneyidir; güvenli ticari ürün (Pratika Academy) değildir.
 
 ## Ne içerir
 
@@ -23,7 +23,15 @@ Yazılı notlar ve gözlem formları "Yedeği indir" ve "Yedeği yükle" ile ba�
 
 Mentor görünümünde, kayıt açıkken "Kaydı çıkar" düğmesi kaydı o görüşmeden kaldırır. Görüşmenin o kayda bağlı bütün çalışması (notlar, işaretler, sesli notlar, transkript, koçi onayı, karar ve turlar) kaydın içerik özetiyle birlikte bu cihazda "rafta" saklanır ve görüşme boşalır. Kayıt dosyasının kendisi rafta tutulmaz; bu cihazdaki kopyası silinir. Aynı dosya yeniden seçildiğinde (raftaki "Geri getir" düğmesiyle ya da doğrudan "Dosya seç" ile) çalışma olduğu gibi geri gelir; o sırada başka bir kayıt açıksa o da kendiliğinden rafa kalkar. Dosya, adına değil içeriğine göre tanınır. Her görüşmenin rafı ayrıdır ve en çok 20 kayıt tutar. İkinci görüşme başladıysa birinci görüşmenin kaydı çıkarılamaz, çünkü gelişim odağı o kayda dayanır. Raf, "Yedek al" ile alınan yedeğe girer ve yedek yüklenirken doğrulanır; "Tüm notları sıfırla" rafı da boşaltır. "Notlarıyla sil" bir raf kaydını kalıcı olarak siler. Gözlem formlarına daha önce aktarılmış kanıtlar formda kalır ve hangi kayıttan geldikleri gösterilir.
 
-### v0.19.0 (20.12.2026): v0.18.1 sayfaları ile v0.17 yazı karakteri
+### v0.19.1 (20.12.2026)
+
+- **Arşivdeki kayıt artık görünür.** v0.18.1'den kalan bir kural masaüstünde "Görüşme arşivi" kartını gizliyordu; kayıt çıkarıldıktan sonra geri getirme önerisi hiç görünmüyordu. Kart şimdi görüşme sayfasının en üstünde, "Kaydı geri getir" düğmesiyle ve beklenen dosya adıyla çıkar.
+- **Arşiv ve kayıtlar sayfası.** "Geri getir" düğmesinin ne yapacağı (dosya seçme penceresi açılır, hangi dosya seçilmeli, pencere kapatılırsa nereden devam edilir) seçili kayıt kartında yazar.
+- **Notlar, Değerlendirme ve Kayıt sekmeleri aynı düzende açılır.** Önceden Değerlendirme sekmesi özet ve oynatıcı yerlerini değiştiriyordu.
+- **Ana sayfa renkleri.** Üstteki dört kutu, süzgeç düğmeleri ve satırlardaki durum etiketleri aynı rengi kullanır: bekleyen sarı, yeniden çalışmada kırmızı, tamamlanan yeşil, koçi onayı bekleyen gri.
+- Boş "Öne çıkanlar" kartı tek satıra indi.
+
+## v0.19.0 (20.12.2026): v0.18.1 sayfaları ile v0.17 yazı karakteri
 
 v0.17.3 üzerine kurulan v0.18.1 sürümü temel alındı ve v0.17'nin yazı karakteri ile boşlukları geri getirildi. Hesaplama kuralları ve veri aynıdır.
 
