@@ -1,6 +1,6 @@
 # Pratika Sandbox (kurulabilir web uygulaması)
 
-Bu klasör, Pratika teknik deneyinin telefona kurulabilen sürümüdür (Sandbox v0.17.3). Bir DecisionFit Analytics ürün deneyidir; güvenli ticari ürün (Pratika Academy) değildir.
+Bu klasör, Pratika teknik deneyinin telefona kurulabilen sürümüdür (Sandbox v0.19.0). Bir DecisionFit Analytics ürün deneyidir; güvenli ticari ürün (Pratika Academy) değildir.
 
 ## Ne içerir
 
@@ -23,7 +23,18 @@ Yazılı notlar ve gözlem formları "Yedeği indir" ve "Yedeği yükle" ile ba�
 
 Mentor görünümünde, kayıt açıkken "Kaydı çıkar" düğmesi kaydı o görüşmeden kaldırır. Görüşmenin o kayda bağlı bütün çalışması (notlar, işaretler, sesli notlar, transkript, koçi onayı, karar ve turlar) kaydın içerik özetiyle birlikte bu cihazda "rafta" saklanır ve görüşme boşalır. Kayıt dosyasının kendisi rafta tutulmaz; bu cihazdaki kopyası silinir. Aynı dosya yeniden seçildiğinde (raftaki "Geri getir" düğmesiyle ya da doğrudan "Dosya seç" ile) çalışma olduğu gibi geri gelir; o sırada başka bir kayıt açıksa o da kendiliğinden rafa kalkar. Dosya, adına değil içeriğine göre tanınır. Her görüşmenin rafı ayrıdır ve en çok 20 kayıt tutar. İkinci görüşme başladıysa birinci görüşmenin kaydı çıkarılamaz, çünkü gelişim odağı o kayda dayanır. Raf, "Yedek al" ile alınan yedeğe girer ve yedek yüklenirken doğrulanır; "Tüm notları sıfırla" rafı da boşaltır. "Notlarıyla sil" bir raf kaydını kalıcı olarak siler. Gözlem formlarına daha önce aktarılmış kanıtlar formda kalır ve hangi kayıttan geldikleri gösterilir.
 
-### v0.17.3 (20.12.2026): örnek tasarıma daha yakın kart ve yeşil-teal tema
+### v0.19.0 (20.12.2026): v0.18.1 sayfaları ile v0.17 yazı karakteri
+
+v0.17.3 üzerine kurulan v0.18.1 sürümü temel alındı ve v0.17'nin yazı karakteri ile boşlukları geri getirildi. Hesaplama kuralları ve veri aynıdır.
+
+- **v0.18.1'den gelenler:** mor ağırlıklı renk paleti, simgeler ve görseller; "Arşiv ve kayıtlar" sayfası; "Aktarım ve transkript" sayfası; değerlendirme sekmesinin yanında mentor özeti; aday menüsünde ayrı "Hazırlık kartı" satırı; görüşme bilgileri ve transkript kapalı açılır bölümlerde.
+- **v0.17'den gelenler:** başlıklarda serifli yazı karakteri, 15 piksellik gövde yazısı, daha geniş boşluklar; taşlı gelişim izi kartı.
+- **Düzeltme:** arşiv sol şeritten sayfaya taşınınca, geri getirirken yanlış dosya seçildiğinde çıkan uyarı görünmüyordu; artık bildirim olarak ve arşiv sayfasında gösterilir.
+- **Düzeltme:** dar ekranda menü satırları üst üste biniyordu; menü yatay kaydırılır.
+
+Sınama: t22–t37, 243 otomatik kontrol, tamamı geçiyor (yapay veri, masaüstü Chromium). İşlev sınamaları kapalı açılır bölümleri açık tutarak çalışır (tests/pwpatch.py); bölümlerin varsayılan durumu t37'de sınanır. Gerçek telefon denemesi bu sürümle yapılmadı.
+
+## v0.17.3 (20.12.2026): örnek tasarıma daha yakın kart ve yeşil-teal tema
 
 Yalnızca görünüm. Gelişim izi kartı kurucunun gönderdiği örnek tasarıma yaklaştırıldı: kısa yetkinlik adları, tek renkli ince çubuklar (koyu yeşil: yalnızca güçlü an; açık yeşil: ikisi de; turuncu: gelişim alanı ağırlıklı), "Odak" kutusunda yetkinlik adı ve taş görseli, sayı kutularında yalnızca sayı ve ad. Ayrıntı bilgileri ipuçlarına ve kapalı bölümlere taşındı. Uygulamanın vurgu rengi mordan yeşil-teale çevrildi. Hesaplama kuralları aynıdır.
 
