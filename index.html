@@ -111,7 +111,7 @@ button.stat:hover{border-color:var(--teal)}
 <header class="top">
   <div class="brand">
     <svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#E9E3F4"/><path d="M7 22 C 10 22, 11 15, 14 15 S 18 27, 21 27 S 25 13, 28 13 S 32 22, 34 22" fill="none" stroke="#72589F" stroke-width="2.4" stroke-linecap="round"/><circle cx="28" cy="13" r="3.2" fill="#E3BE74" stroke="#E9E3F4" stroke-width="1.2"/></svg>
-    <div><b>Pratika</b><small class="sub">Dinle. Yakala. Geliştir. <span class="ver">· Sandbox v0.20.0</span></small></div>
+    <div><b>Pratika</b><small class="sub">Dinle. Yakala. Geliştir. <span class="ver">· Sandbox v0.20.1</span></small></div>
   </div>
   <div class="ref-top-title" id="refTopTitle">Çalışma alanı</div><div class="seg" role="group" aria-label="Görünüm">
     <button type="button" data-view="mentor" aria-pressed="true">Mentor görünümü</button>
@@ -378,7 +378,7 @@ const COMPS=['Etik uygulamaları gösterir','Koçluk zihniyetini somutlaştırı
 const METHODS={kayit:'Kayıttan gözlem (kayıt burada incelendi)',canli:'Canlı gözlem (mentor görüşmeye katıldı)',onceden:'Önceden yapılmış gözlem (kayıt daha önce dinlendi)'};
 const TYPES={egitim:'Eğitim içi uygulama',gozlem:'Gözlemlenen koçluk görüşmesi',mentor:'Resmî mentor koçluğu'};
 const LEVELS=['Belirgin ilerleme','Kısmi ilerleme','Değişim görülmedi','Yeterli gözlem oluşmadı'];
-const NOOBS='Yeterli gözlem oluşmadı',VER='Sandbox v0.20.0 · 21.12.2026';
+const NOOBS='Yeterli gözlem oluşmadı',VER='Sandbox v0.20.1 · 21.12.2026';
 try{document.querySelectorAll('.ver').forEach(e=>{e.textContent='· '+VER.split(' · ')[0]})}catch(e){}
 /* v0.14.3: tarayıcıdan bu sitenin verisini kendiliğinden silmemesi istenir (notlar, sesli notlar, kayıt kopyası). Tarayıcı reddedebilir; sonuç Ölçüm ve yedek ekranında gösterilir. */
 let persistState='';try{if(navigator.storage&&navigator.storage.persisted){navigator.storage.persisted().then(p=>{if(p){persistState='kalici';return}return navigator.storage.persist?navigator.storage.persist().then(q=>{persistState=q?'kalici':'gecici'}):(persistState='gecici')}).catch(()=>{})}}catch(e){}
@@ -515,6 +515,7 @@ function goListen(){try{if(matchMedia('(max-width:900px)').matches){const b=docu
 function doShelve(){if(!isSession())return;const k0=S.tab,s=cur(),nm=s.fileName,n0=s.notes.length,tr0=!!s.tr;shelveRec(k0).then(ok=>{if(!ok)return;renderAll();goListen();showToast('“'+nm+'” çıkarıldı; '+n0+' notu'+(tr0?' ve transkripti':'')+' rafta saklanıyor. Aynı dosyayı yeniden seçince geri gelir.'+(ok==='kopya'?COPY_WARN:''),false)})}
 let shelfPick=null,shelfMsg='';
 let shelfMsgShown='';
+let shOpen=false;
 function renderShelf(){/* v0.19.0: arşiv sol şeritten sayfaya taşındığı için geri getirme uyarıları bildirim olarak da gösterilir */if(shelfMsg!==shelfMsgShown){shelfMsgShown=shelfMsg;if(shelfMsg&&!/doğrulanıyor/.test(shelfMsg)){const d=document.createElement('div');d.innerHTML=shelfMsg;showToast(d.textContent,false)}}let el=$('shelf');
   if(!el){const c=$('refRecordInfo')||$('consent');if(!c)return;el=document.createElement('div');el.id='shelf';c.insertAdjacentElement($('refRecordInfo')?'beforebegin':'afterend',el);
     const inp=document.createElement('input');inp.type='file';inp.id='shelfFile';inp.accept='audio/*,video/*';inp.style.cssText='position:absolute;width:1px;height:1px;opacity:0';el.insertAdjacentElement('afterend',inp);
@@ -524,13 +525,15 @@ function renderShelf(){/* v0.19.0: arşiv sol şeritten sayfaya taşındığı i
       const pr=await probeMedia(f);if(S.tab!==p.k)return;if(pr===false){shelfMsg='Bu dosya oynatılamıyor; notlar geri getirilmedi.';renderShelf();return}
       shelfMsg='';const why0=unshelveBlock(p.k,e);if(why0){shelfMsg=why0;renderShelf();return}await unshelve(p.k,e,f,fh);renderShelf()});
     el.addEventListener('click',ev=>{const b=ev.target.closest('[data-sh]');if(!b||!isSession())return;const k=S.tab,rec=b.dataset.rec;
-      if(b.dataset.sh==='see'){const n=document.querySelector('#side [data-nav=archive]');if(n)n.click();return}
+      if(b.dataset.sh==='see'){shOpen=!shOpen;renderShelf();return}
+      if(b.dataset.sh==='page'){const n=document.querySelector('#side [data-nav=archive]');if(n)n.click();return}
       if(b.dataset.sh==='back'){const e0=shelfOf(k).find(x=>x.rec===rec),w0=e0?unshelveBlock(k,e0):'';if(w0){shelfMsg=w0;renderShelf();return}shelfPick={k,rec};shelfMsg='';$('shelfFile').click();return}
       if(b.dataset.sh==='drop'){const e=shelfOf(k).find(x=>x.rec===rec);if(!e)return;if(confirm('“'+shelfName(e)+'” için saklanan '+e.snap.notes.length+' not, transkript ve değerlendirme kalıcı olarak silinsin mi? Bu işlem geri alınamaz.')){shelfMsg='';shelfDrop(k,rec)}}})}
   {const ss=$('sideShelf');if(ss)ss.outerHTML=sideShelfHtml()}
   const list=isSession()&&S.view==='mentor'?shelfOf(S.tab):[];el.hidden=!list.length;if(!list.length){el.innerHTML='';return}
   /* dar ekranda (sol şerit yokken) aynı liste sade bir kart olarak görünür */
-  el.innerHTML=`<div class="shbanner" role="region" aria-label="Arşivdeki kayıt">${list.length>1?'<div class="shhd"><b>Bu görüşmenin '+list.length+' kaydı arşivde</b></div>':''}${shelfMsg?`<div class="warn" role="alert" style="margin:0 0 8px">${esc(shelfMsg)}</div>`:''}${list.map(e=>`<div class="shrow"><span class="shic" aria-hidden="true">ⓘ</span><div class="shinfo"><b>Bu görüşmenin kaydı arşivde.</b><span class="mute"> Notlarınız saklanıyor · ${esc(shelfName(e))}${e.snap.fileName?' · dosya: '+esc(e.snap.fileName):''}</span></div><div class="shbtn"><button type="button" class="lnk" data-sh="see">Kayıtları gör</button><button type="button" class="btn" data-sh="back" data-rec="${esc(e.rec)}">↩ Kaydı geri getir</button><button type="button" class="btn2 mdanger" data-sh="drop" data-rec="${esc(e.rec)}" aria-label="Notlarıyla sil">Sil</button></div></div>`).join('')}</div>`}
+  const nn=list.length,bk=e=>`<button type="button" class="btn" data-sh="back" data-rec="${esc(e.rec)}">↩ Kaydı geri getir</button>`;
+  el.innerHTML=`<div class="shbanner" role="region" aria-label="Arşivdeki kayıt"><div class="shbar"><span class="shic" aria-hidden="true">ⓘ</span><div class="shinfo"><b>Arşivde ${nn} kayıt</b><span class="mute"> · notlarınız saklanıyor</span></div><div class="shbtn">${nn===1?bk(list[0]):''}<button type="button" class="lnk" data-sh="see" aria-expanded="${shOpen}">${shOpen?'Gizle':'Kayıtları gör'}</button></div></div>${shelfMsg?`<div class="warn" role="alert" style="margin:6px 0 0">${esc(shelfMsg)}</div>`:''}<div class="shpanel"${shOpen?'':' hidden'}>${list.map(e=>`<div class="shrow"><div class="shinfo"><b>${esc(shelfName(e))}</b><span class="mute">${esc(shelfSub(e))}${e.snap.fileName?' · dosya: '+esc(e.snap.fileName):''}</span></div><div class="shbtn">${nn>1?bk(e):''}<button type="button" class="btn2 mdanger" data-sh="drop" data-rec="${esc(e.rec)}" aria-label="Notlarıyla sil">Sil</button></div></div>`).join('')}<div class="shfoot"><button type="button" class="lnk" data-sh="page">Arşiv sayfasında aç</button></div></div></div>`}
 /* v0.15.0: raftaki kayıt, dosya adı yerine koç adayı, koçi ve görüşme tarihinden üretilen adla gösterilir; dosya adı ipucunda kalır. */
 function shelfName(e){const sn=e.snap||{},co=(sn.coach||'').trim(),ce=(sn.coachee||'').trim(),m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(sn.date||''),dt=m?m[3]+'.'+m[2]+'.'+m[1]:'';
   if(!ce&&!dt)return sn.fileName||'kayıt';return[(co||'Aday')+(ce?' – '+ce:''),dt].filter(Boolean).join(' · ')}
@@ -2978,15 +2981,18 @@ body{background:var(--bg);font-size:14px;letter-spacing:-.012em}.top{background:
 .side .grp.sec2{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:10.5px}
 .side .grp.sec2~button{font-size:13px;color:var(--mute);min-height:38px}
 #shelf .shbanner{display:block;padding:0;margin:0;border:0;background:none;box-shadow:none}
-#shelf .shhd{margin:0 0 6px;font-size:13px}
-#shelf .shrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:7px 8px 7px 14px;margin:0 0 6px;background:var(--accent-bg);border:0;border-radius:12px}
+#shelf .shbar{display:flex;align-items:center;gap:10px;padding:5px 8px 5px 14px;background:var(--accent-bg);border-radius:12px}
 #shelf .shic{color:var(--accent);font-size:16px;line-height:1;flex:none}
-#shelf .shinfo{flex:1 1 260px;display:block;min-width:0;font-size:13.5px;line-height:1.35}
-#shelf .shinfo b{font-weight:700;color:var(--ink)}#shelf .shinfo .mute{font-size:12.5px}
+#shelf .shinfo{flex:1 1 auto;min-width:0;font-size:13.5px;line-height:1.35}#shelf .shinfo b{font-weight:700;color:var(--ink)}#shelf .shinfo .mute{font-size:12.5px}
 #shelf .shbtn{display:flex;align-items:center;gap:8px;flex:none}
-#shelf .shbtn .lnk{background:none;border:0;padding:4px 6px;min-height:0;color:var(--accent);font-weight:600;font-size:13px;text-decoration:underline;cursor:pointer}
-#shelf .shbtn .btn{min-height:32px;padding:4px 14px;font-size:13px;border-radius:999px}
-#shelf .shbtn .btn2{min-height:30px;padding:3px 10px;font-size:12.5px;background:transparent;border-color:transparent;color:var(--mute)}
+#shelf .lnk{background:none;border:0;padding:4px 6px;min-height:0;color:var(--accent);font-weight:600;font-size:13px;text-decoration:underline;cursor:pointer}
+#shelf .shbtn .btn{min-height:30px;padding:3px 14px;font-size:13px;border-radius:999px}
+#shelf .shbtn .btn2{min-height:28px;padding:2px 10px;font-size:12.5px;background:transparent;border-color:transparent;color:var(--mute)}
+#shelf .shpanel{margin:6px 0 0;padding:4px 14px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+#shelf .shpanel[hidden]{display:none}
+#shelf .shrow{display:flex;align-items:center;gap:12px;padding:8px 0;margin:0;background:none;border:0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+#shelf .shrow .shinfo b{display:block}#shelf .shrow .shinfo .mute{display:block;word-break:break-all}
+#shelf .shfoot{padding:6px 0 4px;text-align:right}
 /* notlar: sıkı, tek satırlık liste */
 #notes{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
 #notes>*{flex:0 0 100%;min-width:0}
@@ -3026,7 +3032,23 @@ body{background:var(--bg);font-size:14px;letter-spacing:-.012em}.top{background:
 .ref-player-title p{color:var(--mute)}
 }
 @media(max-width:700px){.nl li>div:not(.acts){grid-template-columns:minmax(0,1fr)}.nl li .tags{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;grid-column:1;grid-row:2}.nl li .tags .chip.ccomp{order:3}}
-@media(max-width:900px){.side .grp.sec2{display:none}.side .grp.sec2~button{color:inherit}#shelf .shrow{padding:8px 10px}}
+@media(max-width:900px){.side .grp.sec2{display:none}.side .grp.sec2~button{color:inherit}#shelf .shbar{flex-wrap:wrap}}
+</style>
+<style id="pratika-v0201">@media(min-width:901px){
+.desk>div:first-child{padding-top:14px;padding-bottom:10px}
+#refPlayerTitle{margin:0 0 8px;gap:0}
+#refPlayerTitle .ref-icon{display:none}
+#refPlayerTitle>div{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+#refPlayerTitle h2{font-size:19px;margin:0}#refPlayerTitle p{margin:0;font-size:13px}
+.stage .ctrl .playb{width:44px;height:44px;min-height:0}.stage .ctrl .skip{width:40px;height:40px;min-height:0}
+.stage .ctrl{margin-bottom:0}
+.stage .tl{margin-top:2px}.stage .tlx{margin-top:0}.stage .tlg{margin:2px 0 0;font-size:11px}
+.desk>div:first-child>.add{margin-top:8px}.desk>div:first-child>.add .btn,.desk>div:first-child>.add .btn2{min-height:38px;padding-top:6px;padding-bottom:6px}
+.desk>div:first-child>.ref-record-info{margin-top:6px}
+.pane>.seg{padding:6px 10px;margin:0}.pane>.seg button{min-height:34px}
+#notes{padding-top:10px}
+.desk{gap:10px}
+}
 </style>
 </body>
 </html>

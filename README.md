@@ -1,6 +1,10 @@
 # Pratika Sandbox (kurulabilir web uygulaması)
 
-Bu klasör, Pratika teknik deneyinin telefona kurulabilen sürümüdür (Sandbox v0.20.0). Bir DecisionFit Analytics ürün deneyidir; güvenli ticari ürün (Pratika Academy) değildir.
+Bu klasör, Pratika teknik deneyinin telefona kurulabilen sürümüdür (Sandbox v0.20.1). Bir DecisionFit Analytics ürün deneyidir; güvenli ticari ürün (Pratika Academy) değildir.
+
+## v0.20.1
+
+Arşiv bilgisi, kayıt sayısından bağımsız tek ince şerit oldu ("Arşivde N kayıt", tek kayıtta "Kaydı geri getir" şeritte, "Kayıtları gör" ile açılan panelde dosya adları, Sil ve arşiv sayfası bağlantısı). Oynatıcı kartının dikey boşlukları azaltıldı; mentor notları ilk ekranda daha yukarıda başlıyor.
 
 ## v0.20.0
 
