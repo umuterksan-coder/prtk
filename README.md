@@ -1,6 +1,10 @@
 # Pratika Sandbox (kurulabilir web uygulaması)
 
-Bu klasör, Pratika teknik deneyinin telefona kurulabilen sürümüdür (Sandbox v0.19.3). Bir DecisionFit Analytics ürün deneyidir; güvenli ticari ürün (Pratika Academy) değildir.
+Bu klasör, Pratika teknik deneyinin telefona kurulabilen sürümüdür (Sandbox v0.20.0). Bir DecisionFit Analytics ürün deneyidir; güvenli ticari ürün (Pratika Academy) değildir.
+
+## v0.20.0
+
+Görüşme çalışma ekranı sadeleştirildi: arşiv bilgisi tek satırlık ince şeritte ("Kayıtları gör" ve "Kaydı geri getir"), başlık "Ad · Görüşme N" ve altında tarih, notlar zaman, not ve etiket olarak kompakt liste (transkript alıntısı satıra tıklayınca açılır), süzgeçler Tümü, Güçlü, Gelişim, Dönüm noktaları, sağ panel üç ayrı kart (Aday özeti, Bu görüşmenin odağı, Hızlı geçişler), sol menüde beş ana madde ve "Diğer" altında ikincil maddeler.
 
 ## v0.19.3
 
