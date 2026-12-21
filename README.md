@@ -1,6 +1,6 @@
 # Pratika Sandbox (kurulabilir web uygulaması)
 
-Bu klasör, Pratika teknik deneyinin telefona kurulabilen sürümüdür (Sandbox v0.19.1). Bir DecisionFit Analytics ürün deneyidir; güvenli ticari ürün (Pratika Academy) değildir.
+Bu klasör, Pratika teknik deneyinin telefona kurulabilen sürümüdür (Sandbox v0.19.2). Bir DecisionFit Analytics ürün deneyidir; güvenli ticari ürün (Pratika Academy) değildir.
 
 ## Ne içerir
 
@@ -23,7 +23,12 @@ Yazılı notlar ve gözlem formları "Yedeği indir" ve "Yedeği yükle" ile ba�
 
 Mentor görünümünde, kayıt açıkken "Kaydı çıkar" düğmesi kaydı o görüşmeden kaldırır. Görüşmenin o kayda bağlı bütün çalışması (notlar, işaretler, sesli notlar, transkript, koçi onayı, karar ve turlar) kaydın içerik özetiyle birlikte bu cihazda "rafta" saklanır ve görüşme boşalır. Kayıt dosyasının kendisi rafta tutulmaz; bu cihazdaki kopyası silinir. Aynı dosya yeniden seçildiğinde (raftaki "Geri getir" düğmesiyle ya da doğrudan "Dosya seç" ile) çalışma olduğu gibi geri gelir; o sırada başka bir kayıt açıksa o da kendiliğinden rafa kalkar. Dosya, adına değil içeriğine göre tanınır. Her görüşmenin rafı ayrıdır ve en çok 20 kayıt tutar. İkinci görüşme başladıysa birinci görüşmenin kaydı çıkarılamaz, çünkü gelişim odağı o kayda dayanır. Raf, "Yedek al" ile alınan yedeğe girer ve yedek yüklenirken doğrulanır; "Tüm notları sıfırla" rafı da boşaltır. "Notlarıyla sil" bir raf kaydını kalıcı olarak siler. Gözlem formlarına daha önce aktarılmış kanıtlar formda kalır ve hangi kayıttan geldikleri gösterilir.
 
-### v0.19.1 (20.12.2026)
+### v0.19.2 (21.12.2026)
+
+- Telefonda kayıt çıkarılınca ya da arşivden geri getirme başlatılınca Dinle sekmesi kendiliğinden açılır; böylece "Kaydı geri getir" kartı Kayıt veya başka bir sekmedeyken de görünür kalır.
+- Aday satırlarındaki durum etiketleri ana sayfadaki dört kutuyla aynı renkleri kullanır: "Koçi onayı bekliyor" ve "Henüz başlamadı" kutudaki gri, "Form onayı bekliyor" "Sizi bekleyen" sarısı.
+
+## v0.19.1 (20.12.2026)
 
 - **Arşivdeki kayıt artık görünür.** v0.18.1'den kalan bir kural masaüstünde "Görüşme arşivi" kartını gizliyordu; kayıt çıkarıldıktan sonra geri getirme önerisi hiç görünmüyordu. Kart şimdi görüşme sayfasının en üstünde, "Kaydı geri getir" düğmesiyle ve beklenen dosya adıyla çıkar.
 - **Arşiv ve kayıtlar sayfası.** "Geri getir" düğmesinin ne yapacağı (dosya seçme penceresi açılır, hangi dosya seçilmeli, pencere kapatılırsa nereden devam edilir) seçili kayıt kartında yazar.
