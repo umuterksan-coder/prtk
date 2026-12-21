@@ -111,7 +111,7 @@ button.stat:hover{border-color:var(--teal)}
 <header class="top">
   <div class="brand">
     <svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#E9E3F4"/><path d="M7 22 C 10 22, 11 15, 14 15 S 18 27, 21 27 S 25 13, 28 13 S 32 22, 34 22" fill="none" stroke="#72589F" stroke-width="2.4" stroke-linecap="round"/><circle cx="28" cy="13" r="3.2" fill="#E3BE74" stroke="#E9E3F4" stroke-width="1.2"/></svg>
-    <div><b>Pratika</b><small class="sub">Dinle. Yakala. Geliştir. <span class="ver">· Sandbox v0.19.2</span></small></div>
+    <div><b>Pratika</b><small class="sub">Dinle. Yakala. Geliştir. <span class="ver">· Sandbox v0.19.3</span></small></div>
   </div>
   <div class="ref-top-title" id="refTopTitle">Çalışma alanı</div><div class="seg" role="group" aria-label="Görünüm">
     <button type="button" data-view="mentor" aria-pressed="true">Mentor görünümü</button>
@@ -378,7 +378,7 @@ const COMPS=['Etik uygulamaları gösterir','Koçluk zihniyetini somutlaştırı
 const METHODS={kayit:'Kayıttan gözlem (kayıt burada incelendi)',canli:'Canlı gözlem (mentor görüşmeye katıldı)',onceden:'Önceden yapılmış gözlem (kayıt daha önce dinlendi)'};
 const TYPES={egitim:'Eğitim içi uygulama',gozlem:'Gözlemlenen koçluk görüşmesi',mentor:'Resmî mentor koçluğu'};
 const LEVELS=['Belirgin ilerleme','Kısmi ilerleme','Değişim görülmedi','Yeterli gözlem oluşmadı'];
-const NOOBS='Yeterli gözlem oluşmadı',VER='Sandbox v0.19.2 · 20.12.2026';
+const NOOBS='Yeterli gözlem oluşmadı',VER='Sandbox v0.19.3 · 21.12.2026';
 try{document.querySelectorAll('.ver').forEach(e=>{e.textContent='· '+VER.split(' · ')[0]})}catch(e){}
 /* v0.14.3: tarayıcıdan bu sitenin verisini kendiliğinden silmemesi istenir (notlar, sesli notlar, kayıt kopyası). Tarayıcı reddedebilir; sonuç Ölçüm ve yedek ekranında gösterilir. */
 let persistState='';try{if(navigator.storage&&navigator.storage.persisted){navigator.storage.persisted().then(p=>{if(p){persistState='kalici';return}return navigator.storage.persist?navigator.storage.persist().then(q=>{persistState=q?'kalici':'gecici'}):(persistState='gecici')}).catch(()=>{})}}catch(e){}
@@ -2954,5 +2954,23 @@ body{background:var(--bg);font-size:14px;letter-spacing:-.012em}.top{background:
 .ref-highlights .ref-card:not(:has(.ref-highlight)){padding:12px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;box-shadow:none}
 .ref-highlights .ref-card:not(:has(.ref-highlight)) h3{margin:0;font-size:15px}.ref-highlights .ref-card:not(:has(.ref-highlight)) p{margin:0;font-size:13px}
 }</style>
+<style id="pratika-v0193">@media screen{
+.stats{gap:10px;margin-top:18px}
+.stats .stat{min-height:0;padding:10px 16px;border-radius:12px;box-shadow:none;border:1px solid transparent;flex-direction:row-reverse;align-items:center;justify-content:flex-end;gap:12px}
+.stats .stat b{font-size:24px;font-weight:600;font-family:var(--serif);line-height:1}
+.stats .stat span{font-size:13px;font-weight:500;color:var(--ink)}
+.stats .stat:hover{border-color:var(--line)}
+.fchips button[data-filter=pending]{background:var(--amberbg);border-color:transparent;color:var(--ink)}
+.fchips button[data-filter=redo]{background:light-dark(#fbebeb,#3a1d1b);border-color:transparent;color:var(--ink)}
+.fchips button[data-filter=done]{background:light-dark(#e5f4e4,#1d3a22);border-color:transparent;color:var(--ink)}
+.fchips button[data-filter=consent]{background:light-dark(#eceef2,#2a2f36);border-color:transparent;color:var(--ink)}
+.fchips button[data-filter][aria-pressed=true]{font-weight:700;box-shadow:inset 0 0 0 1.5px currentColor}
+.fchips button[data-filter=pending][aria-pressed=true]{color:var(--amber);border-color:transparent}
+.fchips button[data-filter=redo][aria-pressed=true]{color:var(--danger);border-color:transparent}
+.fchips button[data-filter=done][aria-pressed=true]{color:light-dark(#256b2b,#8fd69a);border-color:transparent}
+.fchips button[data-filter=consent][aria-pressed=true]{color:var(--ink);border-color:transparent}
+}
+@media(max-width:600px){.stats .stat{padding:9px 12px;gap:9px}.stats .stat b{font-size:21px}.stats .stat span{font-size:11.5px}}
+</style>
 </body>
 </html>
