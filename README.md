@@ -1,6 +1,13 @@
 # Pratika Sandbox (kurulabilir web uygulaması)
 
-Bu klasör, Pratika teknik deneyinin telefona kurulabilen sürümüdür (Sandbox v0.20.2). Bir DecisionFit Analytics ürün deneyidir; güvenli ticari ürün (Pratika Academy) değildir.
+Bu klasör, Pratika teknik deneyinin telefona kurulabilen sürümüdür (Sandbox v0.22.1). Bir DecisionFit Analytics ürün deneyidir; güvenli ticari ürün (Pratika Academy) değildir.
+
+## v0.22.1
+Staj ve koç öz değerlendirme kartı (Gelişim izi sayfasında, aday görünümünde). Staj sayacı (10 görüşme, aynı koçiyle en fazla 3, 30 ile 60 dk süre uyarısı, 8. görüşmeden sonra mentor koçluğu hatırlatması, 31.05.2027 geri sayımı), teslim dosya adı üreticisi (G.n_Koç_Koçi_Tarih, her zaman gerçek adlarla), yazılı anlaşma ve izin listesi, kayıt temiz başladı kutusu ve 6 maddelik genel koçluk öz değerlendirmesi. İçerik, çekirdekten ayrı bir paket nesnesindedir (PACK) ve herhangi bir akademiye ya da yönteme ait değildir. Sorular taslaktır. Form'a otomatik gönderim yoktur, metin kopyalanır. Veri yalnızca bu cihazdadır ve yedek dosyasına girmez.
+
+## v0.21.0
+
+Takma adlandırma: üst çubuktaki "Adlar görünür / Adlar gizli" anahtarı. Açıkken ekranda koçi "Koçi A", koç adayı "Aday 1" gibi sabit kodlarla görünür. Notlarda ve transkriptte geçen kayıtlı adlar da maskelenir (tam ad ve ad parçaları, çekim eki apostrofla ayrılmışsa). Ad kutuları kodu gösterir ve salt okunur olur. Word, PDF (yazdır), ICF formu ve özet kopyası kimliksiz çıkar, dosya adı da kodlanır. Gerçek adlar durumda değişmeden durur. Yedek ve cihazlar arası aktarım dosyası adlı kalır (geri yüklemede ad kaybolmasın). Kod-ad eşleşmesi yalnızca adlar görünürken "Ölçüm ve yedek" sayfasındaki "Takma ad kodları" bölümünde listelenir. Bu anonimleştirme değil takma adlandırmadır: ses kaydı, kayıtlı olmayan adlar ve çekim ekiyle bitişik yazılmış adlar maskelenmeyebilir. Yeni test: t41.
 
 ## v0.20.2
 
