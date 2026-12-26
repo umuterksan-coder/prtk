@@ -1,6 +1,9 @@
 # Pratika Sandbox (kurulabilir web uygulaması)
 
-Bu klasör, Pratika teknik deneyinin telefona kurulabilen sürümüdür (Sandbox v0.22.1). Bir DecisionFit Analytics ürün deneyidir; güvenli ticari ürün (Pratika Academy) değildir.
+Bu klasör, Pratika teknik deneyinin telefona kurulabilen sürümüdür (Sandbox v0.22.2). Bir DecisionFit Analytics ürün deneyidir; güvenli ticari ürün (Pratika Academy) değildir.
+
+## v0.22.2
+Dış incelemeden gelen düzeltmeler. Staj verisi artık yedek dosyasına girer ve geri yüklemede bu cihazdakilerle id'ye göre birleşir (önceki README bunu yanlış belirtiyordu). Genel sıfırlama staj kayıtlarını ve takma ad eşleşme listesini de siler. Staj kartındaki koçi adları "Adlar gizli" kapsamına alındı; ekranda kodlu dosya adı görünür, kopyalanan ad gerçek adlıdır. Sayaç ikiye ayrıldı: girilen görüşme ve koşulları sağlayan görüşme (süre, anlaşma, izinler, kayıt temiz başladı, koçi başına en fazla 3); eksiklerin nedeni görüşme bazında listelenir. Staj kuralları (toplam, koçi başına sınır, süre aralığı, mentor eşiği, bitiş tarihi) PACK.rules içine taşındı. Koşulları sağlamak akademinin nihai onayı anlamına gelmez. Takma adlandırma anonimleştirme değildir.
 
 ## v0.22.1
 Staj ve koç öz değerlendirme kartı (Gelişim izi sayfasında, aday görünümünde). Staj sayacı (10 görüşme, aynı koçiyle en fazla 3, 30 ile 60 dk süre uyarısı, 8. görüşmeden sonra mentor koçluğu hatırlatması, 31.05.2027 geri sayımı), teslim dosya adı üreticisi (G.n_Koç_Koçi_Tarih, her zaman gerçek adlarla), yazılı anlaşma ve izin listesi, kayıt temiz başladı kutusu ve 6 maddelik genel koçluk öz değerlendirmesi. İçerik, çekirdekten ayrı bir paket nesnesindedir (PACK) ve herhangi bir akademiye ya da yönteme ait değildir. Sorular taslaktır. Form'a otomatik gönderim yoktur, metin kopyalanır. Veri yalnızca bu cihazdadır ve yedek dosyasına girmez.
